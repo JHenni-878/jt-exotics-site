@@ -1,0 +1,4 @@
+# Local-only preview data (old board, sample photos). Never published.
+_preview/
+.DS_Store
+node_modules/

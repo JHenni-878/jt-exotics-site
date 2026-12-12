@@ -1,29 +1,52 @@
-# JT Exotics — Inventory Site
+# jtexotics.co
 
-Static one-page catalog. No backend, no logins, no trackers. `noindex` is ON until the LF502 license is filed (remove the `<meta name="robots">` line in `index.html` to go public-search visible).
+The public website for JT Exotics, an independent vehicle-leasing intermediary. Static files on GitHub Pages (branch `main`, custom domain through Cloudflare). No framework, no bundler, nothing to install.
 
-## How Jude updates inventory (phone, no code)
-1. Open the **JT Exotics Inventory** Google Sheet (built from `inventory-seed.csv`).
-2. Change the **Status** column: `AVAILABLE` / `PENDING` (shows "Deposit Pending") / `SOLD` (greys out, sinks to bottom).
-3. Site refreshes itself on next load (published CSV caches ~5 min).
-4. New car = new row. Delete a row to remove a car entirely.
+**This repo is public.** Never commit an owner's name, an owner's price, a markup, a client's details, a contract, or any phone number other than the business line (832-995-6761).
 
-## Sheet columns
-`Status | Car | Down | Monthly | Term | Miles | City | Photos | Notes`
-- **Down/Monthly**: plain numbers fine (8000) — site formats them.
-- **Term**: leave blank → shows "Flexible — ask". ⚠️ Only put months if the OWNER's exact wording confirms it.
-- **City**: drives the filter chips. Use metro form: "Houston, TX", "Phoenix, AZ".
-- **Photos**: comma-separated filenames that exist in `/img/`, e.g. `urus-se-1.jpg, urus-se-2.jpg`. First one = card hero. Blank = classy placeholder.
+## Pages
+| Address | File | What it is |
+|---|---|---|
+| `/` | `index.html` | Home |
+| `/inventory/` | `inventory/index.html` | Every car, with tabs, sliders, search and sort |
+| `/cars/<slug>/` | generated | One page per car, with its own link preview |
+| `/cars/?c=<slug>` | `cars/index.html` | The same page for a car that is in the sheet but not built yet |
+| `/how-it-works/` | `how-it-works/index.html` | How lease-to-own works, and the questions people ask |
+| `/request/` | `request/index.html` | Request a vehicle (builds a text message; nothing is sent to a server) |
+| any other address | `404.html` | Not found (also forwards old car links) |
 
-## Wiring the Sheet (one-time)
-1. In the Sheet: File → Share → **Publish to web** → select the tab → **CSV** → Publish. Copy URL.
-2. Paste it into `SHEET_CSV_URL` at the top of the `<script>` in `index.html`.
-3. Until then the site uses the baked-in inventory in `index.html`.
+## Where the cars come from
+1. **The Google Sheet** "JT Exotics Inventory v8" is the truth for status, prices, term, miles, city and notes. The site reads it on every visit. Changing a Status cell changes the site within a few minutes, with no code.
+2. **`assets/js/inventory-data.js`** (the baked list) is the only place photo filenames live, and the fallback if the sheet cannot be reached. A car's name here must match the sheet's Car cell.
 
-## Deploy
-GitHub repo (JHenni-878) → Settings → Pages → deploy from main. Custom domain later (jtexotics.com/.co) — same flow as allsetsupply.co.
+A reachable sheet with no rows means an empty showroom. The rules that turn a sheet row into a car (tabs, sliders, sort, wording of the pre-typed texts) live in `assets/js/jt.js` and are covered by `node tools/test.js`.
 
-## Guardrails baked in
-- No owner names/contacts anywhere. Only CTA = IG DM (@JT_Exotics via ig.me deep link). No phone number on site.
-- McLaren listed at Jude's $49,000 quote (never owner net).
-- No "licensed/authorized/guaranteed approval" language. Footer says vehicles listed on behalf of private owners.
+## Add a car
+```bash
+node tools/photos.js "../photos/2023 BMW M4 CSL" m4csl --first 3   # photos -> img/m4csl-1.jpg ... (upright, max 1600px, hidden data removed)
+```
+Paste the `photos:[...]` line it prints into a new entry in `assets/js/inventory-data.js` (the entry shapes are documented at the top of that file), add the matching row to the sheet, then:
+```bash
+node tools/build.js      # card photos, the car's own page, its link-preview card, fresh ?v= stamps
+```
+```bash
+node tools/check.js      # must pass before every push
+```
+Commit and push. Pages publishes in about a minute. The car's link is `https://jtexotics.co/cars/<slug>/` (the build prints it).
+
+Remove a car for good: delete its entry and its photos, then build, check, push. Mark it sold: set the sheet's Status cell to `SOLD`; no code. A sold car keeps showing under Sold for as long as it has photos; a sold row with no photos is left off the site entirely (that is how the old board, parked as `SOLD` in the sheet, stays invisible).
+
+## Change the site
+- Shared header, footer and `<head>`: `tools/partials/*.html`, stamped into every page by the build. Never edit them inside a page.
+- Design system and shared components: `assets/css/site.css`, `assets/js/ui.js`. How to use them: `docs/CONTRACT.md`.
+- Page-specific styles and scripts: `assets/css/<page>.css`, `assets/js/<page>.js`.
+- Run `node tools/build.js` after any change (it re-stamps the `?v=` hashes so browsers never mix old and new files), then `node tools/check.js`.
+
+## Preview on this computer
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory .
+```
+Open http://127.0.0.1:8765/. On localhost only, a small ribbon switches the data: **Sample cars** (`?preview=demo`, needs the git-ignored `_preview/` folder), **No photos** (`?preview=bare`, the sample cars with their photos taken away), **Empty** (`?preview=empty`), **New cars** (`?preview=baked`, only what is in `inventory-data.js`), **Live sheet** (`?preview=live`, exactly what the public site does). None of that code runs on the real domain.
+
+## Rules the checker enforces
+`node tools/check.js` fails when: a page loses its `noindex` tag (it stays until the lease-facilitator licence is filed); a word the business must not use about itself appears; any phone number but the business line appears; a price is typed into a page instead of coming from the data; a local link or file is missing; the local-only `_preview/` data is tracked or referenced; a third-party script is loaded; a script does not parse; the tests fail; or the build is out of date.

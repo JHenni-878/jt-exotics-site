@@ -1,0 +1,317 @@
+#!/usr/bin/env node
+/* Unit tests for the data rules in assets/js/jt.js. Run: node tools/test.js
+ * No dependencies. Exits 1 on the first failing group so a broken rule never ships quietly. */
+'use strict';
+const assert = require('assert');
+const path = require('path');
+
+globalThis.JT_BAKED = [];
+const JT = require(path.join(__dirname, '..', 'assets', 'js', 'jt.js'));
+const _ = JT._;
+
+let passed = 0, failed = 0;
+function test(name, fn) {
+  try { fn(); passed++; }
+  catch (e) { failed++; console.error('✗ ' + name + '\n    ' + String(e && e.message || e).split('\n').join('\n    ')); }
+}
+const eq = assert.deepStrictEqual;
+
+const HEAD = 'Status,Car,Down,Monthly,Term,Miles,City,Photos,Notes,Sale';
+const build = (csv, baked) => _.finalize(_.mergeBaked(_.parseSheet(csv), baked || []));
+
+/* ---------------------------------------------------------------- CSV */
+test('csv: plain rows', () => eq(_.parseCSV('a,b,c\n1,2,3'), [['a', 'b', 'c'], ['1', '2', '3']]));
+test('csv: quoted fields with commas, quotes and newlines', () => {
+  eq(_.parseCSV('"a,1","say ""hi""","line1\nline2"\nx,y,z'), [['a,1', 'say "hi"', 'line1\nline2'], ['x', 'y', 'z']]);
+});
+test('csv: CRLF, trailing newline, blank lines and BOM', () => {
+  eq(_.parseCSV('﻿a,b\r\n\r\n1,2\r\n,\r\n3,4\r\n'), [['a', 'b'], ['1', '2'], ['3', '4']]);
+});
+test('csv: empty and whitespace-only input', () => { eq(_.parseCSV(''), []); eq(_.parseCSV('\n \n'), []); eq(_.parseCSV(null), []); });
+test('csv: keeps empty cells in position', () => eq(_.parseCSV('a,,c,\n'), [['a', '', 'c', '']]));
+
+/* -------------------------------------------------------------- sheet */
+test('sheet: header only means an empty lot, not a failure', () => {
+  eq(_.parseSheet(HEAD), []);
+  eq(_.parseSheet(HEAD + '\r\n'), []);
+  eq(_.parseSheet('"Status","Car","Down","Monthly","Term","Miles","City","Photos","Notes","Sale"\n'), []);
+});
+test('sheet: not our sheet returns null (so the next source is tried)', () => {
+  eq(_.parseSheet(''), null);
+  eq(_.parseSheet('<!DOCTYPE html><html><body>Sign in</body></html>'), null);
+  eq(_.parseSheet('Name,Price\nX,1'), null);
+  eq(_.parseSheet(undefined), null);
+});
+test('sheet: maps a row, trims, upper-cases status, defaults', () => {
+  const rows = _.parseSheet(HEAD + '\n available , 2023 BMW M4 CSL ,25750,3300,6 or 12 months,"3,578","Miami, FL",,Clean title,119995\n,2020 Test Car,,,,,,,,');
+  eq(rows.length, 2);
+  eq(rows[0].status, 'AVAILABLE'); eq(rows[0].car, '2023 BMW M4 CSL'); eq(rows[0].down, '25750'); eq(rows[0].monthly, '3300');
+  eq(rows[0].miles, '3,578'); eq(rows[0].city, 'Miami, FL'); eq(rows[0].note, 'Clean title'); eq(rows[0].salePrice, '119995');
+  eq(rows[0].sale, false); eq(rows[0].order, 0);
+  eq(rows[1].status, 'AVAILABLE'); eq(rows[1].term, 'Flexible — ask'); eq(rows[1].order, 1);
+});
+test('sheet: rows without a car name are dropped; columns may be reordered or missing', () => {
+  const rows = _.parseSheet('Car,Status,Down\n,SOLD,1\nA Car,sold,5000\n');
+  eq(rows.length, 1); eq(rows[0].car, 'A Car'); eq(rows[0].status, 'SOLD'); eq(rows[0].monthly, ''); eq(rows[0].salePrice, '');
+});
+test('sheet: "For sale" term marks a sale-only car, any case', () => {
+  const rows = _.parseSheet(HEAD + '\nAVAILABLE,Car A,160000,,for sale,,,,,\nAVAILABLE,Car B,160000,,For Sale · Cash,,,,,\nAVAILABLE,Car C,1,2,Not for sale,,,,,');
+  eq(rows.map(r => r.sale), [true, true, false]);
+});
+test('sheet: short rows do not throw', () => {
+  const rows = _.parseSheet(HEAD + '\nAVAILABLE,Short Car');
+  eq(rows[0].car, 'Short Car'); eq(rows[0].note, '');
+});
+
+/* -------------------------------------------------------------- money */
+test('money: parse', () => {
+  eq(_.parseMoney('24995'), 24995); eq(_.parseMoney('$24,995'), 24995); eq(_.parseMoney('24,995.00'), 24995);
+  eq(_.parseMoney(' 3300 '), 3300); eq(_.parseMoney(3300), 3300); eq(_.parseMoney('25k'), 25000); eq(_.parseMoney('2.5K'), 2500);
+  eq(_.parseMoney(''), null); eq(_.parseMoney(null), null); eq(_.parseMoney(undefined), null); eq(_.parseMoney('0'), null);
+  eq(_.parseMoney('Call'), null); eq(_.parseMoney('$2,400/mo'), 2400);
+});
+test('money: display', () => {
+  eq(JT.money(25750), '$25,750'); eq(JT.money('119995'), '$119,995'); eq(JT.money(''), 'Ask'); eq(JT.money(null), 'Ask');
+  eq(JT.money('0'), 'Ask'); eq(JT.money('Call'), 'Call'); eq(JT.money('$1,000'), '$1,000');
+});
+
+/* --------------------------------------------------------------- kind */
+const one = (csvRow, baked) => build(HEAD + '\n' + csvRow, baked)[0];
+test('kind: lease, both, sale, soon, sold', () => {
+  eq(one('AVAILABLE,A,10000,2000,6 months,,,,,').kind, 'lease');
+  eq(one('AVAILABLE,A,10000,2000,6 months,,,,,99000').kind, 'both');
+  eq(one('AVAILABLE,A,160000,,For sale,,,,,').kind, 'sale');
+  eq(one('AVAILABLE,A,160000,,For sale,,,,,160000').kind, 'sale');
+  eq(one('COMING SOON,A,10000,2000,,,,,,').kind, 'soon');
+  eq(one('AVAILABLE,A,,,,,,,,').kind, 'soon');
+  eq(one('AVAILABLE,A,0,0,,,,,,').kind, 'soon');
+  eq(one('SOLD,A,10000,2000,,,,a-1.jpg,,').kind, 'sold');
+  eq(one('SOLD,A,160000,,For sale,,,a-1.jpg,,').kind, 'sold');
+  eq(one('PENDING,A,10000,2000,,,,,,').kind, 'lease');
+  eq(one('AVAILABLE,A,,2000,,,,,,').kind, 'lease');
+});
+test('status: labels, tones and unknown statuses', () => {
+  eq(JT.statusLabel(one('PENDING,A,1,1,,,,,,')), 'Deposit Pending');
+  eq(JT.statusLabel(one('coming soon,A,,,,,,,,')), 'Coming Soon');
+  eq(JT.statusLabel(one('on hold,A,1,1,,,,,,')), 'On Hold');
+  eq(JT.statusTone(one('on hold,A,1,1,,,,,,')), 'other');
+  eq(JT.statusTone(one('SOLD,A,1,1,,,,a-1.jpg,,')), 'sold');
+  eq(one('on hold,A,1000,100,,,,,,').kind, 'lease');
+});
+
+/* -------------------------------------------------------------- slugs */
+test('slug: basic', () => {
+  eq(_.slugify('2023 BMW M4 CSL'), '2023-bmw-m4-csl');
+  eq(_.slugify('  2021 Rolls-Royce Cullinan (Black Badge) '), '2021-rolls-royce-cullinan-black-badge');
+  eq(_.slugify('Lamborghini Huracán EVO'), 'lamborghini-huracan-evo');
+  eq(_.slugify('Mercedes-AMG G63 & S580'), 'mercedes-amg-g63-and-s580');
+  eq(_.slugify(''), 'car'); eq(_.slugify('!!!'), 'car');
+});
+test('slug: photo stem', () => {
+  eq(_.photoStem('urusw-1.jpg'), 'urusw'); eq(_.photoStem('m4csl-12.JPG'), 'm4csl'); eq(_.photoStem('g63.jpg'), 'g63'); eq(_.photoStem(''), 'car');
+});
+test('slug: same-name cars stay unique and stable', () => {
+  const baked = [{ car: '2022 Lamborghini Urus', photos: ['urus-1.jpg'] }, { car: '2022 Lamborghini Urus', photos: ['urusb-1.jpg'] }];
+  const cars = build(HEAD + '\nSOLD,2022 Lamborghini Urus,1,1,,,,,,\nAVAILABLE,2022 Lamborghini Urus,2,2,,,,"urusw-1.jpg, urusw-2.jpg",,\nAVAILABLE,2022 Lamborghini Urus,3,3,,,,,,', baked);
+  eq(cars.map(c => c.slug), ['2022-lamborghini-urus', '2022-lamborghini-urus-urusw', '2022-lamborghini-urus-2']);
+  eq(cars[1].photos, ['urusw-1.jpg', 'urusw-2.jpg']); eq(cars[1].photosFromCell, true);
+});
+test('slug: explicit baked slug wins and is reserved', () => {
+  const baked = [{ car: 'Car A', photos: ['a-1.jpg'], slug: 'the-a' }, { car: 'The A', photos: ['x-1.jpg'] }];
+  const cars = build(HEAD + '\nAVAILABLE,The A,1,1,,,,,,\nAVAILABLE,Car A,1,1,,,,,,', baked);
+  eq(cars.map(c => c.slug), ['the-a-2', 'the-a']);
+});
+test('slug: every slug unique on a messy list', () => {
+  const rows = []; for (let i = 0; i < 30; i++) rows.push('AVAILABLE,' + ['Same Car', 'same car', 'Same  Car!', 'Other'][i % 4] + ',1,1,,,,,,');
+  const cars = build(HEAD + '\n' + rows.join('\n'));
+  eq(new Set(cars.map(c => c.slug)).size, cars.length);
+});
+
+/* ------------------------------------------------------------- photos */
+test('photos: baked photos join by name, any case', () => {
+  const baked = [{ car: '2023 BMW M4 CSL', photos: ['m4csl-1.jpg', 'm4csl-2.jpg'], focus: '50% 60%', featured: true }];
+  const c = one('AVAILABLE,2023 bmw m4 csl,1,1,,,,,,', baked);
+  eq(c.photos, ['m4csl-1.jpg', 'm4csl-2.jpg']); eq(c.focus, '50% 60%'); eq(c.featured, true); eq(c.photosFromCell, false);
+});
+test('photos: a Photos cell overrides the baked list', () => {
+  const baked = [{ car: 'Car', photos: ['old-1.jpg'] }];
+  eq(one('AVAILABLE,Car,1,1,,,,"new-1.jpg , new-2.jpg,",,', baked).photos, ['new-1.jpg', 'new-2.jpg']);
+});
+test('photos: same-name rows take baked entries in order and never share one by accident', () => {
+  const baked = [{ car: 'Twin', photos: ['a-1.jpg'] }, { car: 'Twin', photos: ['b-1.jpg'] }];
+  let cars = build(HEAD + '\nAVAILABLE,Twin,1,1,,,,,,\nAVAILABLE,Twin,2,2,,,,,,', baked);
+  eq(cars.map(c => c.photos[0]), ['a-1.jpg', 'b-1.jpg']);
+  cars = build(HEAD + '\nAVAILABLE,Twin,1,1,,,,a-1.jpg,,\nAVAILABLE,Twin,2,2,,,,,,', baked);
+  eq(cars.map(c => c.photos[0]), ['a-1.jpg', 'b-1.jpg']);
+  cars = build(HEAD + '\nAVAILABLE,Twin,1,1,,,,,,\nAVAILABLE,Twin,2,2,,,,a-1.jpg,,', baked);
+  eq(cars.map(c => c.photos[0]), ['b-1.jpg', 'a-1.jpg']);
+  cars = build(HEAD + '\nAVAILABLE,Twin,1,1,,,,,,\nAVAILABLE,Twin,2,2,,,,,,\nAVAILABLE,Twin,3,3,,,,,,', baked);
+  eq(cars.map(c => c.photos[0]), ['a-1.jpg', 'b-1.jpg', 'a-1.jpg']);
+});
+test('photos: a car that is not baked has no photos and still lists', () => {
+  const c = one('AVAILABLE,Brand New Car,5000,900,,,,,,', [{ car: 'Other', photos: ['o-1.jpg'] }]);
+  eq(c.photos, []); eq(c.kind, 'lease'); eq(c.slug, 'brand-new-car');
+});
+test('photos: a sold car with no photos is not listed at all; with photos it is', () => {
+  eq(build(HEAD + '\nSOLD,Old Car,1,1,,,,,,').length, 0);
+  eq(build(HEAD + '\nsold,Old Car,1,1,,,,,,\nAVAILABLE,New Car,2,2,,,,,,').map(c => c.car), ['New Car']);
+  eq(build(HEAD + '\nSOLD,Old Car,1,1,,,,,,', [{ car: 'Old Car', photos: ['o-1.jpg'] }]).map(c => c.kind), ['sold']);
+  eq(build(HEAD + '\nSOLD,Old Car,1,1,,,,o-1.jpg,,').length, 1);
+  eq(JT.counts(build(HEAD + '\nSOLD,A,1,1,,,,,,\nSOLD,B,1,1,,,,,,\nPENDING,C,1,1,,,,,,')), { all: 1, both: 0, lease: 1, sale: 0, soon: 0, sold: 0 });
+  eq(_.finalize(_.fromBaked([{ status: 'SOLD', car: 'Baked Sold', photos: [] }, { status: 'SOLD', car: 'Baked Sold 2', photos: ['b-1.jpg'] }])).map(c => c.car), ['Baked Sold 2']);
+});
+test('photos: when a name has fewer photo sets than rows, the unsold rows get them', () => {
+  const baked = [{ car: 'G63', photos: ['new-1.jpg'], featured: true }];
+  // an old row parked as SOLD sits above the new listing of the same name: the new car keeps its photos, the old row vanishes
+  let cars = build(HEAD + '\nSOLD,G63,1,1,,,,,,\nAVAILABLE,G63,2,2,,,,,,', baked);
+  eq(cars.map(c => [c.status, c.photos[0], c.slug, c.featured]), [['AVAILABLE', 'new-1.jpg', 'g63', true]]);
+  cars = build(HEAD + '\nSOLD,G63,1,1,,,,,,\nSOLD,G63,1,1,,,,,,\nPENDING,G63,2,2,,,,,,\nAVAILABLE,G63,3,3,,,,,,', baked);
+  eq(cars.map(c => [c.status, c.photos[0]]), [['PENDING', 'new-1.jpg'], ['AVAILABLE', 'new-1.jpg']]);
+  // enough sets for everyone: plain sheet order, so a sold car keeps its own photos
+  const two = [{ car: 'G63', photos: ['old-1.jpg'] }, { car: 'G63', photos: ['new-1.jpg'] }];
+  cars = build(HEAD + '\nSOLD,G63,1,1,,,,,,\nAVAILABLE,G63,2,2,,,,,,', two);
+  eq(cars.map(c => [c.status, c.photos[0]]), [['SOLD', 'old-1.jpg'], ['AVAILABLE', 'new-1.jpg']]);
+  // a sold row never borrows a set that a Photos cell already points at
+  cars = build(HEAD + '\nSOLD,G63,1,1,,,,,,\nAVAILABLE,G63,2,2,,,,new-1.jpg,,', baked);
+  eq(cars.map(c => [c.status, c.photos[0]]), [['AVAILABLE', 'new-1.jpg']]);
+});
+test('baked: fromBaked reads the documented entry shapes', () => {
+  const cars = _.finalize(_.fromBaked([
+    { status: 'AVAILABLE', car: '2023 BMW M4 CSL', down: 25750, monthly: 3300, salePrice: 119995, term: '6 or 12 months · Lease to own', miles: '3,578', city: 'Miami, FL', photos: ['m4csl-1.jpg'], note: 'n' },
+    { status: 'AVAILABLE', car: 'Sale Car', sale: true, down: 160000, monthly: '', term: 'For sale', photos: [] },
+    { car: 'Bare' }, null, { car: '  ' }
+  ]));
+  eq(cars.length, 3);
+  eq([cars[0].kind, cars[0].downNum, cars[0].moNum, cars[0].saleNum], ['both', 25750, 3300, 119995]);
+  eq([cars[1].kind, cars[1].downNum, cars[1].moNum], ['sale', 160000, null]);
+  eq([cars[2].kind, cars[2].status, cars[2].term], ['soon', 'AVAILABLE', 'Flexible — ask']);
+});
+
+/* ----------------------------------------------------- tabs / filters */
+const LOT = build(HEAD + '\n' + [
+  'AVAILABLE,Lease Cheap,5000,1000,6 months,,"Dallas, TX",,,',
+  'AVAILABLE,Lease Pricey,40000,6000,12 months,,"Miami, FL",,,',
+  'AVAILABLE,Both Mid,20000,3000,6 months,,"Miami, FL",,,90000',
+  'AVAILABLE,Sale Only,150000,,For sale,,,,,',
+  'PENDING,Pending Lease,8000,1500,,,,,,',
+  'COMING SOON,Soon Car,,,,,,,,',
+  'AVAILABLE,No Numbers,,,,,,,,',
+  'SOLD,Sold Small,3000,900,,,,ss-1.jpg,,',
+  'SOLD,Sold Big,90000,9000,,,,sb-1.jpg,,',
+  'AVAILABLE,Monthly Only,,2500,,,,,,'
+].join('\n'));
+const names = list => list.map(c => c.car);
+test('tabs: counts', () => eq(JT.counts(LOT), { all: 6, both: 1, lease: 4, sale: 1, soon: 2, sold: 2 }));
+test('tabs: All hides sold and coming soon, keeps deposit pending', () => {
+  eq(names(JT.filter(LOT, { tab: 'all' })).sort(), ['Both Mid', 'Lease Cheap', 'Lease Pricey', 'Monthly Only', 'Pending Lease', 'Sale Only']);
+  eq(names(JT.filter(LOT, {})).length, 6);
+  eq(names(JT.filter(LOT, { tab: 'soon' })).sort(), ['No Numbers', 'Soon Car']);
+  eq(names(JT.filter(LOT, { tab: 'sold' })).sort(), ['Sold Big', 'Sold Small']);
+  eq(names(JT.filter(LOT, { tab: 'sale' })), ['Sale Only']);
+  eq(names(JT.filter(LOT, { tab: 'both' })), ['Both Mid']);
+});
+test('sliders: cap lease cars only; sale-only always passes; missing number passes', () => {
+  eq(names(JT.filter(LOT, { tab: 'all', maxDown: 10000 })).sort(), ['Lease Cheap', 'Monthly Only', 'Pending Lease', 'Sale Only']);
+  eq(names(JT.filter(LOT, { tab: 'all', maxMonthly: 2000 })).sort(), ['Lease Cheap', 'Pending Lease', 'Sale Only']);
+  eq(names(JT.filter(LOT, { tab: 'all', maxDown: 20000, maxMonthly: 3000 })).sort(), ['Both Mid', 'Lease Cheap', 'Monthly Only', 'Pending Lease', 'Sale Only']);
+  eq(names(JT.filter(LOT, { tab: 'lease', maxDown: 1 })), ['Monthly Only']);
+});
+test('sliders: no cap when missing, null, NaN or Infinity; ignored on sale / soon / sold tabs', () => {
+  const all = JT.filter(LOT, { tab: 'all' }).length;
+  [undefined, null, NaN, Infinity].forEach(v => eq(JT.filter(LOT, { tab: 'all', maxDown: v, maxMonthly: v }).length, all));
+  eq(JT.filter(LOT, { tab: 'sold', maxDown: 1, maxMonthly: 1 }).length, 2);
+  eq(JT.filter(LOT, { tab: 'soon', maxDown: 1 }).length, 2);
+  eq(JT.filter(LOT, { tab: 'sale', maxDown: 1 }).length, 1);
+  eq([JT.slidersApply('all'), JT.slidersApply('lease'), JT.slidersApply('both'), JT.slidersApply('sale'), JT.slidersApply('sold'), JT.slidersApply('soon')], [true, true, true, false, false, false]);
+});
+test('search: every word must match name or city, any case', () => {
+  eq(names(JT.filter(LOT, { q: 'lease' })).sort(), ['Lease Cheap', 'Lease Pricey', 'Pending Lease']);
+  eq(names(JT.filter(LOT, { q: '  PRICEY lease ' })), ['Lease Pricey']);
+  eq(names(JT.filter(LOT, { q: 'miami' })).sort(), ['Both Mid', 'Lease Pricey']);
+  eq(JT.filter(LOT, { q: 'zzz' }), []);
+});
+test('sort: default groups by status then lowest down, no-down last', () => {
+  eq(names(JT.sort(JT.filter(LOT, { tab: 'all' }))), ['Lease Cheap', 'Both Mid', 'Lease Pricey', 'Sale Only', 'Monthly Only', 'Pending Lease']);
+});
+test('sort: other modes', () => {
+  const all = JT.filter(LOT, { tab: 'all' });
+  eq(names(JT.sort(all, 'down-desc')), ['Sale Only', 'Lease Pricey', 'Both Mid', 'Lease Cheap', 'Monthly Only', 'Pending Lease']);
+  eq(names(JT.sort(all, 'monthly-asc')), ['Lease Cheap', 'Monthly Only', 'Both Mid', 'Lease Pricey', 'Sale Only', 'Pending Lease']);
+  eq(names(JT.sort(all, 'newest')), ['Monthly Only', 'Sale Only', 'Both Mid', 'Lease Pricey', 'Lease Cheap', 'Pending Lease']);
+});
+test('sort: sold tab defaults to highest down first; input array is not mutated', () => {
+  const sold = JT.filter(LOT, { tab: 'sold' }); const before = names(sold);
+  eq(names(JT.sort(sold, 'default', 'sold')), ['Sold Big', 'Sold Small']);
+  eq(names(JT.sort(sold, undefined, 'sold')), ['Sold Big', 'Sold Small']);
+  eq(names(JT.sort(sold, 'default')), ['Sold Small', 'Sold Big']);
+  eq(names(sold), before);
+});
+
+/* ------------------------------------------------- featured / similar */
+test('featured: only available cars with photos; flagged first; spread across the range', () => {
+  const baked = []; const rows = [];
+  for (let i = 1; i <= 10; i++) { baked.push({ car: 'Car ' + i, photos: ['c' + i + '-1.jpg'], featured: i === 7 }); rows.push('AVAILABLE,Car ' + i + ',' + (i * 1000) + ',500,,,,,,'); }
+  rows.push('SOLD,Sold One,1,1,,,,x-1.jpg,,', 'PENDING,Pending One,1,1,,,,y-1.jpg,,', 'AVAILABLE,No Photo,1,1,,,,,,', 'COMING SOON,Soon,,,,,,z-1.jpg,,');
+  const cars = build(HEAD + '\n' + rows.join('\n'), baked);
+  const picks = JT.pickFeatured(cars, 4);
+  eq(names(picks), ['Car 7', 'Car 1', 'Car 5', 'Car 10']);
+  eq(JT.pickFeatured(cars, 50).length, 10);
+  eq(JT.pickFeatured([], 6), []);
+  eq(new Set(names(JT.pickFeatured(cars, 6))).size, 6);
+});
+test('similar: nearest in price, never the car itself, available only', () => {
+  const rows = []; for (let i = 1; i <= 8; i++) rows.push('AVAILABLE,Car ' + i + ',' + (i * 1000) + ',500,,,,p' + i + '-1.jpg,,');
+  rows.push('SOLD,Gone,4100,1,,,,g-1.jpg,,');
+  const cars = build(HEAD + '\n' + rows.join('\n'));
+  eq(names(JT.similar(cars[3], cars, 4)), ['Car 3', 'Car 5', 'Car 2', 'Car 6']);
+  eq(JT.similar(cars[3], [cars[3]], 4), []);
+});
+
+/* ----------------------------------------------------------- messages */
+test('messages: links', () => {
+  eq(JT.sms('Yo Jude! A & B?'), 'sms:+18329956761?&body=Yo%20Jude!%20A%20%26%20B%3F');
+  eq(JT.tel, 'tel:+18329956761');
+  eq(JT.smsQr('Yo Jude! A & B?'), 'SMSTO:+18329956761:Yo Jude! A & B?');
+});
+test('messages: car wording follows status', () => {
+  eq(JT.msg.car(one('AVAILABLE,2023 BMW M4 CSL,1,1,,,,,,')), "Yo Jude! I'm interested in the 2023 BMW M4 CSL. Is it still available?");
+  eq(JT.msg.car(one('PENDING,X,1,1,,,,,,')), "Yo Jude! I'm interested in the X. Let me know if it frees up.");
+  eq(JT.msg.car(one('COMING SOON,X,,,,,,,,')), 'Yo Jude! I want first dibs on the X. What are the numbers?');
+  eq(JT.msg.car(one('AVAILABLE,X,,,,,,,,')), 'Yo Jude! What are the numbers on the X?');
+  eq(JT.msg.car(one('SOLD,X,1,1,,,,x-1.jpg,,')), 'Yo Jude! I missed the X. Got anything like it?');
+  eq(JT.msg.general(), 'Yo Jude! Came from your site, looking at the inventory.');
+  eq(JT.msg.emptyHunt(), 'Yo Jude! Looking for a car — can you help me find one?');
+});
+test('messages: garage', () => {
+  const a = one('AVAILABLE,A Car,1,1,,,,,,'), b = one('AVAILABLE,B Car,1,1,,,,,,');
+  eq(JT.msg.garage([]), JT.msg.general());
+  eq(JT.msg.garage([a]), JT.msg.car(a));
+  eq(JT.msg.garage([a, null, b]), "Yo Jude! I'm looking at these: A Car, B Car. What's still available?");
+});
+test('messages: request form builds only from filled fields', () => {
+  eq(JT.msg.request({ name: ' Mike ', want: '2023+ G63, black on black.' }), "Yo Jude! My name is Mike. I'm looking for 2023+ G63, black on black.");
+  eq(JT.msg.request({ name: 'Mike', want: 'a Urus', city: 'Houston, TX', down: '$15K–$30K', monthly: 'Not sure yet', when: 'This month' }),
+    "Yo Jude! My name is Mike. I'm looking for a Urus. Trying to get it in Houston, TX. Working with about $15K–$30K down. Timing: this month.");
+  eq(JT.msg.request({ name: 'Mike', want: 'a Urus', monthly: 'Under $2,500', down: 'Not sure yet', when: '' }),
+    "Yo Jude! My name is Mike. I'm looking for a Urus. Looking to stay around Under $2,500 a month.");
+  eq(JT.msg.request({ want: 'a Urus' }), "Yo Jude! I'm looking for a Urus.");
+  eq(JT.msg.request({}), "Yo Jude! I'm looking for a car.");
+});
+
+/* -------------------------------------------------------------- misc */
+test('esc: neutralises markup from the sheet', () => {
+  eq(JT.esc('<img src=x onerror="alert(1)">&\''), '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&#39;');
+  eq(JT.esc(null), ''); eq(JT.esc(5), '5');
+});
+test('urls: car links and photos', () => {
+  eq(JT.carUrl({ slug: 'a-b' }), '/cars/?c=a-b');
+  eq(JT.photo('x-1.jpg'), { src: '/img/x-1.jpg', thumb: null, w: null, h: null, tw: null, th: null });
+  eq(JT.photo('with space.jpg').src, '/img/with%20space.jpg');
+  eq(JT.photo('https://example.com/a.jpg'), { src: 'https://example.com/a.jpg', thumb: null, w: null, h: null, tw: null, th: null });
+});
+test('node: no browser state leaks (ready never resolves, inventory is the baked list)', () => {
+  eq(JT.inventory(), []); eq(JT.source(), 'baked'); eq(JT.preview, null); eq(JT.isLocal, false);
+});
+
+console.log((failed ? '✗ ' : '✓ ') + passed + ' passed' + (failed ? ', ' + failed + ' failed' : ''));
+process.exit(failed ? 1 : 0);
