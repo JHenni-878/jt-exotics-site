@@ -1,2 +1,53 @@
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"></header>
+<header class="site-header">
+  <div class="container site-header__bar">
+    <a class="site-header__brand" href="/" aria-label="JT Exotics home">
+      <img class="site-header__mark" src="/assets/brand/jt-mark.png" width="480" height="180" alt="">
+      <img class="site-header__word" src="/assets/brand/jt-wordmark.png" width="847" height="73" alt="">
+    </a>
+    <nav class="site-header__nav" aria-label="Main">
+      <a href="/inventory/" data-nav="/inventory/">Inventory</a>
+      <a href="/how-it-works/" data-nav="/how-it-works/">How It Works</a>
+      <a href="/request/" data-nav="/request/">Request a Car</a>
+    </nav>
+    <a class="site-header__inv" href="/inventory/" data-nav="/inventory/">Inventory</a>
+    <button class="icon-btn site-header__garage" type="button" data-garage-open data-count="0" aria-haspopup="dialog" aria-controls="jt-garage">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/></svg>
+      <span class="site-header__garage-label">Garage</span>
+      <span class="icon-btn__count" data-garage-count>0</span>
+    </button>
+    <a class="btn btn--secondary btn--sm site-header__text" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>Text or call Jude</a>
+    <button class="icon-btn site-header__menu" type="button" data-menu-toggle aria-haspopup="dialog" aria-controls="jt-menu" aria-expanded="false" aria-label="Menu">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h18M8 15.5h13"/></svg>
+    </button>
+  </div>
+</header>
+<dialog class="menu" id="jt-menu" data-menu aria-label="Menu">
+  <div class="menu__inner">
+    <div class="menu__top">
+      <a class="site-header__brand" href="/" aria-label="JT Exotics home">
+        <img class="site-header__mark" src="/assets/brand/jt-mark.png" width="480" height="180" alt="">
+      </a>
+      <button class="icon-btn" type="button" data-close aria-label="Close menu" autofocus>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <nav class="menu__nav" aria-label="Menu">
+      <a href="/" data-nav="/">Home</a>
+      <a href="/inventory/" data-nav="/inventory/">Inventory</a>
+      <a href="/how-it-works/" data-nav="/how-it-works/">How It Works</a>
+      <a href="/request/" data-nav="/request/">Request a Car</a>
+    </nav>
+    <div class="menu__actions">
+      <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+        Text Jude
+      </a>
+      <a class="btn btn--secondary btn--block" href="tel:+18329956761">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
+        Call 832-995-6761
+      </a>
+    </div>
+    <img class="menu__lockup" src="/assets/brand/jt-lockup-tagline.png" width="859" height="506" alt="JT Exotics. Rent | Lease | Drive More" loading="lazy" decoding="async">
+  </div>
+</dialog>

@@ -11,13 +11,16 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=4990bda9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap">
+<link rel="stylesheet" href="/assets/css/site.css?v=8e4b3c6f">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
 <script defer src="/assets/js/jt.js?v=422a3b8d"></script>
 <script defer src="/assets/js/qr.js?v=ce172c89"></script>
-<script defer src="/assets/js/ui.js?v=cb3f784b"></script>
+<script defer src="/assets/js/ui.js?v=55e39dae"></script>
 <!-- /jt:head -->
 <!-- jt:meta -->
 <title>Available Inventory — JT Exotics</title>
@@ -38,12 +41,157 @@
 <body data-page="inventory">
 <!-- jt:header -->
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"></header>
+<header class="site-header">
+  <div class="container site-header__bar">
+    <a class="site-header__brand" href="/" aria-label="JT Exotics home">
+      <img class="site-header__mark" src="/assets/brand/jt-mark.png" width="480" height="180" alt="">
+      <img class="site-header__word" src="/assets/brand/jt-wordmark.png" width="847" height="73" alt="">
+    </a>
+    <nav class="site-header__nav" aria-label="Main">
+      <a href="/inventory/" data-nav="/inventory/">Inventory</a>
+      <a href="/how-it-works/" data-nav="/how-it-works/">How It Works</a>
+      <a href="/request/" data-nav="/request/">Request a Car</a>
+    </nav>
+    <a class="site-header__inv" href="/inventory/" data-nav="/inventory/">Inventory</a>
+    <button class="icon-btn site-header__garage" type="button" data-garage-open data-count="0" aria-haspopup="dialog" aria-controls="jt-garage">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/></svg>
+      <span class="site-header__garage-label">Garage</span>
+      <span class="icon-btn__count" data-garage-count>0</span>
+    </button>
+    <a class="btn btn--secondary btn--sm site-header__text" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>Text or call Jude</a>
+    <button class="icon-btn site-header__menu" type="button" data-menu-toggle aria-haspopup="dialog" aria-controls="jt-menu" aria-expanded="false" aria-label="Menu">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h18M8 15.5h13"/></svg>
+    </button>
+  </div>
+</header>
+<dialog class="menu" id="jt-menu" data-menu aria-label="Menu">
+  <div class="menu__inner">
+    <div class="menu__top">
+      <a class="site-header__brand" href="/" aria-label="JT Exotics home">
+        <img class="site-header__mark" src="/assets/brand/jt-mark.png" width="480" height="180" alt="">
+      </a>
+      <button class="icon-btn" type="button" data-close aria-label="Close menu" autofocus>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <nav class="menu__nav" aria-label="Menu">
+      <a href="/" data-nav="/">Home</a>
+      <a href="/inventory/" data-nav="/inventory/">Inventory</a>
+      <a href="/how-it-works/" data-nav="/how-it-works/">How It Works</a>
+      <a href="/request/" data-nav="/request/">Request a Car</a>
+    </nav>
+    <div class="menu__actions">
+      <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+        Text Jude
+      </a>
+      <a class="btn btn--secondary btn--block" href="tel:+18329956761">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
+        Call 832-995-6761
+      </a>
+    </div>
+    <img class="menu__lockup" src="/assets/brand/jt-lockup-tagline.png" width="859" height="506" alt="JT Exotics. Rent | Lease | Drive More" loading="lazy" decoding="async">
+  </div>
+</dialog>
 <!-- /jt:header -->
 <main id="main">
 </main>
 <!-- jt:footer -->
-<footer class="site-footer"></footer>
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <img class="site-footer__lockup" src="/assets/brand/jt-lockup-tagline.png" width="859" height="506" alt="JT Exotics. Rent | Lease | Drive More" loading="lazy" decoding="async">
+      <p><span>Texas · Arizona · Florida · California —</span> <span>delivery available</span></p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Footer">
+      <a href="/inventory/">Inventory</a>
+      <a href="/how-it-works/">How It Works</a>
+      <a href="/request/">Request a Car</a>
+    </nav>
+    <p class="site-footer__contact">
+      <span>Text or call <a class="num" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>832-995-6761</a></span>
+      <span>Instagram <a href="https://instagram.com/exoticsbyjt" rel="noopener">@exoticsbyjt</a></span>
+    </p>
+    <p class="fine site-footer__fine">JT Exotics is an independent vehicle-leasing intermediary. Vehicles are listed on behalf of their respective owners and fleet partners, and every lease agreement is executed directly between the vehicle's owner and the client. Availability and terms subject to change — text to confirm.</p>
+  </div>
+</footer>
+<div class="textbar is-away" data-textbar role="group" aria-label="Text or call Jude">
+  <a class="btn btn--primary textbar__main" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-textbar-link>
+    <span class="textbar__label" data-textbar-label>Text Jude</span>
+    <span class="textbar__sub" data-textbar-sub hidden></span>
+  </a>
+  <a class="textbar__call" href="tel:+18329956761" aria-label="Call Jude">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
+  </a>
+</div>
+<dialog class="sheet" id="jt-text" data-text-dialog aria-labelledby="jt-text-title">
+  <div class="sheet__inner">
+    <h2 class="display display--3" id="jt-text-title">Text or call Jude</h2>
+    <a class="sheet__number num" href="tel:+18329956761">832-995-6761</a>
+    <div class="slip">
+      <p class="slip__head"><span class="label">To</span> Jude</p>
+      <p class="slip__body slip__msg" data-text-message>Yo Jude! Came from your site, looking at the inventory.</p>
+    </div>
+    <div class="sheet__actions">
+      <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text-send autofocus>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+        Text Jude
+      </a>
+      <a class="btn btn--secondary btn--block" href="tel:+18329956761">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
+        Call Jude
+      </a>
+      <button class="btn btn--secondary btn--sm" type="button" data-copy="message">Copy message</button>
+      <button class="btn btn--secondary btn--sm" type="button" data-copy="number">Copy number</button>
+      <a class="btn btn--quiet" href="https://ig.me/m/exoticsbyjt" rel="noopener">DM @exoticsbyjt on Instagram</a>
+    </div>
+    <p class="visually-hidden" role="status" data-text-status></p>
+    <div class="sheet__qr" data-text-qr hidden>
+      <div class="sheet__qr-code" data-text-qr-code></div>
+      <p class="fine">Scan with your phone's camera to text Jude.</p>
+    </div>
+    <button class="icon-btn sheet__close" type="button" data-close aria-label="Close">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+</dialog>
+<dialog class="drawer" id="jt-garage" data-garage aria-labelledby="jt-garage-title">
+  <div class="drawer__inner">
+    <div class="drawer__head">
+      <h2 class="display display--3" id="jt-garage-title">Your garage</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close garage">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <ul class="drawer__list" data-garage-list hidden></ul>
+    <div class="drawer__empty" data-garage-empty>
+      <p class="lede">Save the cars you like, then text Jude the whole list.</p>
+      <a class="btn btn--secondary" href="/inventory/">View Available Inventory</a>
+    </div>
+    <div class="drawer__foot" data-garage-foot hidden>
+      <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-garage-text>Text Jude my garage</a>
+    </div>
+  </div>
+</dialog>
+<dialog class="lightbox" id="jt-lightbox" data-lightbox aria-label="Photos">
+  <div class="lightbox__inner">
+    <div class="segments" data-lightbox-segments aria-hidden="true"></div>
+    <div class="lightbox__top">
+      <p class="lightbox__count num" data-lightbox-count aria-live="polite"></p>
+      <button class="icon-btn" type="button" data-close aria-label="Close photos">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div class="lightbox__stage" data-lightbox-stage></div>
+    <button class="icon-btn lightbox__prev" type="button" data-lightbox-prev aria-label="Previous photo">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="icon-btn lightbox__next" type="button" data-lightbox-next aria-label="Next photo">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</dialog>
+<div class="toast" data-toast role="status" aria-live="polite"></div>
 <!-- /jt:footer -->
 <script defer src="/assets/js/inventory.js?v=4c6eda85"></script>
 </body>
