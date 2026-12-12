@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=8e4b3c6f">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
-<script defer src="/assets/js/jt.js?v=422a3b8d"></script>
+<script defer src="/assets/js/jt.js?v=91ba60f3"></script>
 <script defer src="/assets/js/qr.js?v=ce172c89"></script>
 <script defer src="/assets/js/ui.js?v=55e39dae"></script>
 <!-- /jt:head -->
@@ -36,7 +36,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /jt:meta -->
-<link rel="stylesheet" href="/assets/css/home.css?v=2305d4a3">
+<link rel="stylesheet" href="/assets/css/home.css?v=f75a6573">
 </head>
 <body data-page="home">
 <!-- jt:header -->
@@ -95,6 +95,243 @@
 </dialog>
 <!-- /jt:header -->
 <main id="main">
+
+  <section class="home-hero" aria-labelledby="home-title" data-textbar-yield>
+    <div class="container home-hero__grid">
+      <div class="home-hero__copy">
+        <h1 class="display home-title" id="home-title">Lease to own.<br>No&nbsp;bank.</h1>
+        <p class="home-lede">Exotic and luxury cars, 6 or 12&nbsp;months. No credit check. Your down payment is your&nbsp;approval.</p>
+      </div>
+
+      <div class="home-show" data-home-show>
+        <div class="home-slide is-on" data-home-loading aria-hidden="true">
+          <div class="home-stage"><div class="bay home-bay skeleton"></div></div>
+          <div class="floor home-cap">
+            <p class="home-cap__name"><span class="skeleton skeleton--line"></span></p>
+            <p class="home-cap__line"><span class="skeleton skeleton--line skeleton--short"></span></p>
+          </div>
+        </div>
+        <div class="home-slide is-on" data-home-restock hidden>
+          <div class="home-stage">
+            <div class="bay bay--open home-bay">
+              <div class="bay__placard">
+                <p class="kicker">Restocking</p>
+                <p class="display display--3">The floor is&nbsp;clear.<br>New&nbsp;cars are&nbsp;landing.</p>
+              </div>
+            </div>
+          </div>
+          <div class="floor home-cap">
+            <p class="home-cap__note">Text Jude what you're hunting and get first&nbsp;look.</p>
+          </div>
+        </div>
+        <div class="segments home-segments" data-home-segments aria-hidden="true" hidden></div>
+      </div>
+
+      <div class="home-hero__actions">
+        <div class="home-swap">
+          <a class="slab" href="/inventory/" data-home-slab>
+            <span class="slab__text">
+              <span class="slab__label">View Available Inventory</span>
+              <span class="slab__sub" data-home-count>&nbsp;</span>
+            </span>
+            <span class="slab__go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="slab is-off" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-home-hunt>
+            <span class="slab__text">
+              <span class="slab__label">Text Jude what you're hunting</span>
+              <span class="slab__sub"><span class="num">832-995-6761</span></span>
+            </span>
+            <span class="slab__go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg></span>
+          </a>
+        </div>
+        <a class="btn btn--secondary btn--block btn--split" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-home-text>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+          Text Jude <span class="btn__meta">832-995-6761</span>
+        </a>
+        <a class="btn btn--secondary btn--block" href="/request/" data-home-request hidden>Request a Vehicle</a>
+        <div class="home-foot">
+          <p class="label" data-home-cities hidden></p>
+          <a class="btn btn--secondary btn--sm btn--block btn--split" href="/inventory/" data-home-quiet hidden>View Available Inventory <span class="btn__meta">Restocking</span></a>
+        </div>
+      </div>
+
+      <dl class="facts home-facts">
+        <div><dt>Credit check</dt><dd>None</dd></div>
+        <div><dt>Bank</dt><dd>None</dd></div>
+        <div><dt>Approval</dt><dd>Your down payment</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="home-proof">
+    <ul class="container home-proof__list">
+      <li class="label">No credit check</li>
+      <li class="label">6 or 12 month terms</li>
+      <li class="label">Buyout option on most cars</li>
+      <li class="label">Insured enclosed delivery</li>
+    </ul>
+  </div>
+
+  <section class="section home-floor" aria-labelledby="home-floor-title" data-home-floor>
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Lit right now</p>
+        <h2 class="display" id="home-floor-title">On the&nbsp;floor</h2>
+        <a class="btn btn--quiet section-head__link" href="/inventory/" data-home-all hidden>
+          <span data-home-all-label></span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </a>
+      </header>
+      <div class="card-grid" data-home-grid></div>
+    </div>
+  </section>
+
+  <section class="section home-bays" aria-labelledby="home-bays-title" data-home-bays hidden>
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Lights are on</p>
+        <h2 class="display" id="home-bays-title">The bays are&nbsp;open</h2>
+        <p class="lede">Tap the one you want&nbsp;filled.</p>
+      </header>
+      <div class="card-grid card-grid--short">
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a G-Wagon">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a G-Wagon?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Urus">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a Urus?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Lamborghini">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a Lamborghini?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Rolls-Royce">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a Rolls-Royce?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Corvette">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a Corvette?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="/request/">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting something else?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Request a Vehicle <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line home-trust" aria-labelledby="home-trust-title">
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Real cars. Real numbers.</p>
+        <h2 class="display" id="home-trust-title">Is this&nbsp;legit?</h2>
+        <p class="lede">Fair question. Straight answers.</p>
+      </header>
+      <ol class="steps home-qa">
+        <li data-reveal>
+          <h3 class="steps__title">Who am I dealing with?</h3>
+          <p>Jude. One person, one number. You deal with him from your first text to delivery: <a class="link link--tap" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>832-995-6761</a>, or <a class="link link--tap" href="https://instagram.com/exoticsbyjt" rel="noopener">@exoticsbyjt</a> on Instagram.</p>
+        </li>
+        <li data-reveal style="--i:1">
+          <h3 class="steps__title">Whose cars are these?</h3>
+          <p>Private owners and fleet partners. JT Exotics is an independent vehicle-leasing intermediary: we don't own the cars listed here, and your lease agreement is directly with the car's owner.</p>
+        </li>
+        <li data-reveal style="--i:2">
+          <h3 class="steps__title">Why no credit check?</h3>
+          <p>Because your down payment is your approval. No credit pull and no bank.</p>
+        </li>
+        <li data-reveal style="--i:3">
+          <h3 class="steps__title">Are the cars real?</h3>
+          <p>Every car <span data-home-real>that lands here</span> is a real car with a real owner, and the photos come from them, not from a catalog. The down payment and the monthly are posted on the car.</p>
+        </li>
+      </ol>
+      <ul class="cluster home-ledger" data-home-ledger aria-label="The floor right now" hidden></ul>
+    </div>
+  </section>
+
+  <section class="section section--line home-gone" aria-labelledby="home-gone-title" data-home-gone hidden>
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Lights off</p>
+        <h2 class="display" id="home-gone-title">Already&nbsp;gone</h2>
+        <a class="btn btn--quiet section-head__link" href="/inventory/?tab=sold">
+          See what's sold
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </a>
+      </header>
+      <div class="card-grid card-grid--rail" data-home-gone-grid></div>
+    </div>
+  </section>
+
+  <section class="section section--line home-how" aria-labelledby="home-how-title">
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">How it works</p>
+        <h2 class="display" id="home-how-title">Money down. Fixed monthly.&nbsp;Drive.</h2>
+        <a class="btn btn--quiet section-head__link" href="/how-it-works/">
+          How it works, start to finish
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </a>
+      </header>
+      <ol class="steps home-beats">
+        <li data-reveal>
+          <h3 class="steps__title">Pick your car.</h3>
+          <p>Browse what's available, or tell Jude what you're hunting.</p>
+        </li>
+        <li data-reveal style="--i:1">
+          <h3 class="steps__title">Put money down.</h3>
+          <p>Your down payment is your approval. No credit check, no bank.</p>
+        </li>
+        <li data-reveal style="--i:2">
+          <h3 class="steps__title">Drive it.</h3>
+          <p>A flat monthly for 6 or 12 months. At the end, buy it out, renew, or hand back the keys.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--line home-end" aria-label="Request a vehicle, or text Jude">
+    <div class="container home-end__grid">
+      <div class="bay empty" data-reveal>
+        <p class="kicker">Open bay</p>
+        <h2 class="display">Don't see your&nbsp;car?</h2>
+        <p class="lede">Tell Jude what you're hunting and he'll source it.</p>
+        <div class="cluster"><a class="btn btn--secondary" href="/request/">Request a Vehicle</a></div>
+      </div>
+      <div class="bay empty" data-reveal style="--i:1">
+        <p class="kicker">One person. One number.</p>
+        <h2 class="display">Ready when you&nbsp;are.</h2>
+        <p class="lede">Text Jude and he'll tell you what's available today.</p>
+        <div class="cluster">
+          <a class="btn btn--primary" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+            Text Jude
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </main>
 <!-- jt:footer -->
 <footer class="site-footer">
@@ -193,6 +430,6 @@
 </dialog>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 <!-- /jt:footer -->
-<script defer src="/assets/js/home.js?v=3968c6a4"></script>
+<script defer src="/assets/js/home.js?v=ff94bdd5"></script>
 </body>
 </html>

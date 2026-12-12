@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=8e4b3c6f">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
-<script defer src="/assets/js/jt.js?v=422a3b8d"></script>
+<script defer src="/assets/js/jt.js?v=91ba60f3"></script>
 <script defer src="/assets/js/qr.js?v=ce172c89"></script>
 <script defer src="/assets/js/ui.js?v=55e39dae"></script>
 <!-- /jt:head -->
@@ -36,7 +36,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /jt:meta -->
-<link rel="stylesheet" href="/assets/css/inventory.css?v=ac4ed9bc">
+<link rel="stylesheet" href="/assets/css/inventory.css?v=e2bf908f">
 </head>
 <body data-page="inventory">
 <!-- jt:header -->
@@ -95,6 +95,213 @@
 </dialog>
 <!-- /jt:header -->
 <main id="main">
+  <section class="section section--top inv is-holding" data-inv>
+    <div class="container">
+      <header class="section-head inv__head">
+        <p class="kicker">The showroom</p>
+        <h1 class="display display--1">Inventory</h1>
+        <p class="badge badge--available inv__now" data-inv-now></p>
+      </header>
+    </div>
+
+    <div class="inv__floor" data-inv-floor>
+      <div class="container inv__hold" aria-hidden="true">
+        <span class="skeleton skeleton--line"></span>
+        <span class="skeleton skeleton--line"></span>
+        <span class="skeleton skeleton--line skeleton--short"></span>
+      </div>
+      <div class="sticky-bar">
+        <div class="container">
+          <div class="tabs">
+            <div class="tabs__list" role="tablist" aria-label="Inventory filter" data-inv-tabs>
+              <button class="tab" type="button" role="tab" id="inv-tab-all" aria-selected="true" aria-controls="inv-panel" data-tab="all">All <span class="tab__n"></span></button>
+              <button class="tab" type="button" role="tab" id="inv-tab-both" aria-selected="false" aria-controls="inv-panel" data-tab="both" tabindex="-1">Lease &amp; Buy <span class="tab__n"></span></button>
+              <button class="tab" type="button" role="tab" id="inv-tab-lease" aria-selected="false" aria-controls="inv-panel" data-tab="lease" tabindex="-1">Lease <span class="tab__n"></span></button>
+              <button class="tab" type="button" role="tab" id="inv-tab-sale" aria-selected="false" aria-controls="inv-panel" data-tab="sale" tabindex="-1">For Sale Only <span class="tab__n"></span></button>
+              <button class="tab" type="button" role="tab" id="inv-tab-soon" aria-selected="false" aria-controls="inv-panel" data-tab="soon" tabindex="-1">Coming Soon <span class="tab__n"></span></button>
+              <button class="tab" type="button" role="tab" id="inv-tab-sold" aria-selected="false" aria-controls="inv-panel" data-tab="sold" tabindex="-1">Sold <span class="tab__n"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="inv__filters">
+          <div class="inv__slot">
+            <div class="inv__ranges">
+              <div class="range">
+                <div class="range__head inv__range-head">
+                  <label class="label" for="inv-down">Max down</label>
+                  <output class="range__out" for="inv-down" aria-live="off" data-inv-out="down">Any</output>
+                </div>
+                <input class="range__input" id="inv-down" type="range" min="0" max="49" step="1" value="49" aria-valuetext="Any" autocomplete="off" data-inv-range="down">
+              </div>
+              <div class="range">
+                <div class="range__head inv__range-head">
+                  <label class="label" for="inv-mo">Max monthly</label>
+                  <output class="range__out" for="inv-mo" aria-live="off" data-inv-out="mo">Any</output>
+                </div>
+                <input class="range__input" id="inv-mo" type="range" min="0" max="29" step="1" value="29" aria-valuetext="Any" autocomplete="off" data-inv-range="mo">
+              </div>
+            </div>
+            <p class="inv__note" data-inv-note="sale" hidden><b class="label">Outright sale</b> <span class="fine">Ask about financing.</span></p>
+            <p class="inv__note" data-inv-note="soon" hidden><b class="label">On the way</b> <span class="fine">Text Jude for first dibs.</span></p>
+            <p class="inv__note" data-inv-note="sold" hidden><b class="label">These are gone</b> <span class="fine">Text Jude for something like them.</span></p>
+          </div>
+
+          <div class="inv__find" id="inv-find" data-inv-find>
+            <div class="inv__field inv__field--q">
+              <label class="label" for="inv-q">Search</label>
+              <div class="search">
+                <svg class="icon search__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"/></svg>
+                <input class="input input--sm search__input" id="inv-q" type="search" placeholder="Search make or model" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60">
+                <button class="search__clear" type="button" aria-label="Clear search" data-inv-clear hidden>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="inv__field inv__field--sort">
+              <label class="label" for="inv-sort">Sort</label>
+              <select class="select input--sm" id="inv-sort" autocomplete="off">
+                <option value="default">Lowest down</option>
+                <option value="down-desc">Highest down</option>
+                <option value="monthly-asc">Lowest monthly</option>
+                <option value="newest">Just added</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="inv-panel" role="tabpanel" aria-labelledby="inv-tab-all">
+          <div class="inv__tally">
+            <p class="label inv__count"><span class="inv__count-in"><span data-inv-count></span><span class="inv__count-tag" data-inv-filtered hidden>filtered</span></span></p>
+            <button class="btn btn--quiet btn--sm inv__reset" type="button" data-inv-reset hidden>Reset</button>
+            <a class="btn btn--primary btn--sm inv__budget" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-inv-budget hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+              Text Jude this budget
+            </a>
+            <button class="icon-btn inv__find-toggle" type="button" aria-label="Search and sort" aria-expanded="false" aria-controls="inv-find" data-inv-find-toggle>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"/></svg>
+            </button>
+          </div>
+          <p class="visually-hidden" role="status" aria-live="polite" data-inv-live></p>
+
+          <div class="card-grid inv__grid" aria-busy="true" data-inv-grid>
+            <div class="card card--skeleton" aria-hidden="true" data-textbar-yield><div class="bay card__bay skeleton"></div><p class="card__status"><span class="skeleton skeleton--line skeleton--short"></span></p><p class="card__name"><span class="skeleton skeleton--line"></span></p><p class="card__meta"><span class="skeleton skeleton--line skeleton--short"></span></p><div class="card__price price-box"><span class="skeleton"></span></div></div>
+            <div class="card card--skeleton" aria-hidden="true"><div class="bay card__bay skeleton"></div><p class="card__status"><span class="skeleton skeleton--line skeleton--short"></span></p><p class="card__name"><span class="skeleton skeleton--line"></span></p><p class="card__meta"><span class="skeleton skeleton--line skeleton--short"></span></p><div class="card__price price-box"><span class="skeleton"></span></div></div>
+            <div class="card card--skeleton" aria-hidden="true"><div class="bay card__bay skeleton"></div><p class="card__status"><span class="skeleton skeleton--line skeleton--short"></span></p><p class="card__name"><span class="skeleton skeleton--line"></span></p><p class="card__meta"><span class="skeleton skeleton--line skeleton--short"></span></p><div class="card__price price-box"><span class="skeleton"></span></div></div>
+            <div class="card card--skeleton" aria-hidden="true"><div class="bay card__bay skeleton"></div><p class="card__status"><span class="skeleton skeleton--line skeleton--short"></span></p><p class="card__name"><span class="skeleton skeleton--line"></span></p><p class="card__meta"><span class="skeleton skeleton--line skeleton--short"></span></p><div class="card__price price-box"><span class="skeleton"></span></div></div>
+            <div class="card card--skeleton" aria-hidden="true"><div class="bay card__bay skeleton"></div><p class="card__status"><span class="skeleton skeleton--line skeleton--short"></span></p><p class="card__name"><span class="skeleton skeleton--line"></span></p><p class="card__meta"><span class="skeleton skeleton--line skeleton--short"></span></p><div class="card__price price-box"><span class="skeleton"></span></div></div>
+            <div class="card card--skeleton" aria-hidden="true"><div class="bay card__bay skeleton"></div><p class="card__status"><span class="skeleton skeleton--line skeleton--short"></span></p><p class="card__name"><span class="skeleton skeleton--line"></span></p><p class="card__meta"><span class="skeleton skeleton--line skeleton--short"></span></p><div class="card__price price-box"><span class="skeleton"></span></div></div>
+            <div class="card card--skeleton" aria-hidden="true"><div class="bay card__bay skeleton"></div><p class="card__status"><span class="skeleton skeleton--line skeleton--short"></span></p><p class="card__name"><span class="skeleton skeleton--line"></span></p><p class="card__meta"><span class="skeleton skeleton--line skeleton--short"></span></p><div class="card__price price-box"><span class="skeleton"></span></div></div>
+            <div class="card card--skeleton" aria-hidden="true"><div class="bay card__bay skeleton"></div><p class="card__status"><span class="skeleton skeleton--line skeleton--short"></span></p><p class="card__name"><span class="skeleton skeleton--line"></span></p><p class="card__meta"><span class="skeleton skeleton--line skeleton--short"></span></p><div class="card__price price-box"><span class="skeleton"></span></div></div>
+          </div>
+
+          <div class="bay empty inv__none" data-inv-none hidden>
+            <p class="kicker">Open bay</p>
+            <h2 class="display" data-inv-none-title></h2>
+            <p class="lede" data-inv-none-line></p>
+            <div class="cluster">
+              <button class="btn btn--secondary" type="button" data-inv-reset hidden>Reset filters</button>
+              <a class="btn btn--primary" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-inv-none-text>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+                <span data-inv-none-label>Text Jude</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container inv__vacant" data-inv-vacant hidden>
+      <div class="inv__sign">
+        <div class="inv__sign-words">
+          <p class="kicker">Restocking</p>
+          <h2 class="display inv__sign-title">The floor is&nbsp;clear.<br>New&nbsp;cars are&nbsp;landing.</h2>
+        </div>
+        <div class="inv__sign-go">
+          <p class="lede">Lights are on and the bays are open. Tap the one you want filled, or text Jude what you're hunting and get first&nbsp;look.</p>
+          <div class="inv__sign-btns">
+            <a class="btn btn--primary" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+              Text Jude what you're hunting
+            </a>
+            <a class="btn btn--secondary" href="/request/">Request a Vehicle</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-grid card-grid--short">
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a G-Wagon">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a G-Wagon?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Urus">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a Urus?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Lamborghini">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a Lamborghini?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Rolls-Royce">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a Rolls-Royce?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Corvette">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting a Corvette?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="card" href="/request/">
+          <div class="bay card__bay bay--open"></div>
+          <p class="card__status"><span class="kicker">Open bay</span></p>
+          <h3 class="card__name">Hunting something else?</h3>
+          <p class="card__meta"></p>
+          <span class="card__price card__cta">Request a Vehicle <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line" aria-labelledby="inv-gone-title" data-inv-gone hidden>
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Lights off</p>
+        <h2 class="display" id="inv-gone-title">Already&nbsp;gone</h2>
+        <p class="label" data-inv-gone-count></p>
+      </header>
+      <div class="card-grid" data-inv-gone-grid></div>
+    </div>
+  </section>
+
+  <section class="section section--line" data-inv-ask>
+    <div class="container">
+      <a class="bay inv-ask" href="/request/">
+        <div class="inv-ask__words">
+          <h2 class="display">Don't see your&nbsp;car?</h2>
+          <p class="lede">Tell Jude what you're hunting and he'll source&nbsp;it.</p>
+        </div>
+        <span class="inv-ask__go">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </div>
+  </section>
 </main>
 <!-- jt:footer -->
 <footer class="site-footer">
@@ -193,6 +400,6 @@
 </dialog>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 <!-- /jt:footer -->
-<script defer src="/assets/js/inventory.js?v=4c6eda85"></script>
+<script defer src="/assets/js/inventory.js?v=2da83a7a"></script>
 </body>
 </html>

@@ -1,1 +1,279 @@
-/* car page styles. Shared components live in site.css. */
+/* Car page. Shared components live in site.css; this file arranges them:
+   the first screen (name, photo, numbers), the stage with its strip of
+   photos, the buy block, the contact sheet, and the sign that stands in for
+   a car that is off the board.
+
+   Contents
+    1. First screen and head
+    2. Stage: one bay, a strip of slides, the floor under it
+    3. Numbers, button, actions
+    4. Facts, details, contact sheet
+    5. Next steps and the off-the-board sign
+    6. Tablet and desktop
+    7. Hover, focus, motion
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   1. First screen and head
+   On a phone the head and the photo share what the first screen has left
+   once the header, the text bar and the down / monthly row are counted.
+   The stage is the part that gives, so the whole photo and the numbers are
+   both on the first screen whatever the photo's shape or the name's length.
+   -------------------------------------------------------------------------- */
+.car-top { padding-bottom: var(--s-7); }
+/* Until the list is in, this block fills the screen: what the list adds
+   lands on open floor, and nothing already in view is pushed down. */
+.car-top--waiting { min-height: calc(100vh - var(--header-h)); }
+@supports (height: 1svh) {
+  .car-top--waiting { min-height: calc(100svh - var(--header-h)); }
+}
+.car-first {
+  --car-peek: 76px;
+  display: flex; flex-direction: column;
+  max-height: max(420px, calc(100vh - var(--header-h) - var(--safe-t) - var(--textbar-h, 0px) - var(--car-peek)));
+}
+@supports (height: 1svh) {
+  .car-first { max-height: max(420px, calc(100svh - var(--header-h) - var(--safe-t) - var(--textbar-h, 0px) - var(--car-peek))); }
+}
+.car-head { flex: none; }
+.car-crumb { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--tap); }
+.car-back { gap: 6px; margin-left: -2px; }
+.car-title { margin-bottom: var(--s-3); }
+
+/* Bars the size of the words they hold the place of, and a block that keeps
+   the exact shape of the numbers it stands in for without showing any. */
+.car-wait { display: inline-block; vertical-align: baseline; }
+.car-wait--year { width: 3.2em; height: .78em; }
+.car-wait--name { width: min(100%, 12em); height: .78em; }
+.car-hold > * { visibility: hidden; }
+
+/* --------------------------------------------------------------------------
+   2. Stage
+   One bay for the whole set, in the shape of what stands on it (--now, set
+   by the script). On a phone that is the current photo's own shape, so a
+   landscape photo never stands under a wall of black; every photo is one
+   slide and the strip snaps. The plate reads the stage's real height
+   (100cqb), so a photo taller than the first screen allows stands narrower
+   instead of being cut.
+   Before the script has run the stage waits square, halfway between a tall
+   first photo and a wide one. A page that knows its first photo's shape can
+   say so with --car-first (width / height) on <html>, and then nothing
+   moves.
+   -------------------------------------------------------------------------- */
+.car-gallery {
+  position: relative; flex: 0 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  margin-inline: calc(var(--pad) * -1);
+}
+.car-stage {
+  --now: var(--car-first, 1); --frame: var(--now);
+  flex: 0 1 auto; min-height: 200px; aspect-ratio: var(--now);
+  overflow: visible;
+}
+@supports (height: 1cqb) {
+  .car-stage { container-type: size; --bay-h: 100cqb; }
+}
+.car-stage.skeleton { --lamp-level: .3; overflow: hidden; }
+
+.car-track {
+  position: absolute; z-index: 1; inset: 0;
+  display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+  transform-origin: 50% 100%;
+}
+.car-track::-webkit-scrollbar { display: none; }
+.car-view { display: contents; }
+.car-slide {
+  position: relative; flex: 0 0 100%; min-width: 0; height: 100%;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  cursor: zoom-in;
+}
+.car-slide--blank { cursor: auto; }
+
+.car-count {
+  position: absolute; z-index: 3; left: var(--s-2); top: var(--s-2);
+  padding: 6px 8px 5px; background: rgba(var(--c-room-rgb), .72);
+  font-size: var(--fs-label); line-height: 1; color: var(--c-silver-1);
+  pointer-events: none;
+}
+.car-arrow {
+  position: absolute; z-index: 3; top: 50%; display: none;
+  width: 48px; height: 64px; margin-top: -32px;
+  background-color: rgba(var(--c-room-rgb), .72);
+}
+.car-arrow--prev { left: 0; }
+.car-arrow--next { right: 0; }
+
+/* The floor the stage stands on: its line, its glow and, under a dark photo,
+   the reflection. It lies under whatever comes next (the numbers on a phone,
+   the thumbnails on a desktop) and takes no taps. */
+.car-floor { position: absolute; z-index: 0; left: 0; right: 0; top: 100%; height: 96px; pointer-events: none; }
+.car-segments { position: absolute; left: max(var(--pad), var(--safe-l)); right: max(var(--pad), var(--safe-r)); top: 0; }
+.car-strip { display: none; }
+
+/* --------------------------------------------------------------------------
+   3. Numbers, button, actions
+   -------------------------------------------------------------------------- */
+.car-buy { position: relative; z-index: 1; }
+.car-price .price--ask { margin-top: var(--s-3); }
+.car-approval { margin-top: var(--s-3); }
+.car-state {
+  margin-top: var(--s-4); padding-left: var(--s-3); border-left: 2px solid var(--c-silver-2);
+  font-weight: 500; line-height: 1.4; color: var(--c-silver-1);
+}
+.car-cta { display: grid; gap: var(--s-2); margin-top: var(--s-5); }
+.car-cta__note { text-align: center; }
+.car-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-4); }
+.car-actions > .btn { padding-inline: 10px; }
+.car-save[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--c-silver-1); }
+.car-save[aria-pressed="true"] .icon { fill: currentColor; }
+
+/* --------------------------------------------------------------------------
+   4. Facts, details, contact sheet
+   -------------------------------------------------------------------------- */
+.car-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); margin-top: var(--s-7); }
+.car-details { display: grid; align-content: start; gap: var(--s-3); }
+.car-note { display: grid; gap: var(--s-4); }
+.car-note__lead { font-size: 1.1875rem; font-weight: 500; line-height: 1.4; color: var(--c-silver-1); }
+.car-note__text { max-width: 62ch; color: var(--c-silver-1); }
+.car-note__list { border-top: 1px solid var(--c-line); }
+.car-note__list > li {
+  position: relative; padding: 11px 0 11px 22px; border-bottom: 1px solid var(--c-line);
+  line-height: 1.4; color: var(--c-silver-2);
+}
+.car-note__list > li::before { content: ""; position: absolute; left: 0; top: 1.3em; width: 10px; height: 1px; background: var(--c-silver-3); }
+
+/* Every photo, whole, in rows of one height: a tall photo takes one column
+   and a wide one takes two, so nothing is cropped to make the rows even. */
+.car-photos { container-type: inline-size; }
+.car-photos > .section-head { margin-bottom: var(--s-5); }
+.car-sheet {
+  --cols: 4; --gap: 8px;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap); grid-auto-flow: dense;
+}
+.car-tile { aspect-ratio: 3 / 4; --frame: .75; --lamp-level: 0; cursor: zoom-in; }
+@supports (width: 1cqi) {
+  .car-sheet {
+    --unit: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    grid-auto-rows: calc(var(--unit) / .75);
+  }
+  .car-tile { aspect-ratio: auto; --bay-h: calc(var(--unit) / .75); }
+  .car-tile--wide { grid-column: span 2; }
+}
+@media (min-width: 600px) {
+  .car-sheet { --cols: 6; }
+}
+
+/* --------------------------------------------------------------------------
+   5. Next steps and the off-the-board sign
+   The sign is the 404 page's: an open bay with the lamp off.
+   -------------------------------------------------------------------------- */
+.car-next__steps { margin-top: var(--s-5); }
+.car-next__link { margin-top: var(--s-4); }
+.car-next__fine { max-width: 64ch; margin-top: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--c-line); }
+
+.car-gone {
+  display: grid; grid-template-rows: 7fr 3fr;
+  min-height: min(68vh, 600px);
+  min-height: min(68svh, 600px);
+}
+.car-gone__sign {
+  position: relative; z-index: 3;
+  display: grid; align-content: center; justify-items: center; gap: var(--s-5);
+  padding: var(--s-7) var(--s-4) var(--s-4);
+  text-align: center;
+}
+.car-gone__words { display: grid; justify-items: center; gap: var(--s-3); max-width: 100%; }
+.car-gone__go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); }
+@media (max-width: 479.98px) {
+  .car-gone__go { justify-self: stretch; }
+  .car-gone__go > .btn { flex: 1 1 auto; }
+}
+
+/* --------------------------------------------------------------------------
+   6. Tablet and desktop
+   From 768px the stage is a 3:2 frame. Photos keep their own shape in it:
+   two tall photos stand side by side, a wide photo takes the frame, and a
+   photo wider than the frame makes the stage its own shape (the script sets
+   --now), so there is no wall above it. Arrows and thumbnails come in; the
+   segments go.
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .car-top { padding-top: var(--s-2); }
+  .car-first { display: block; max-height: none; }
+  .car-gallery { display: block; margin-inline: 0; }
+  /* The width is stated, so a short window makes the frame wider, not smaller. */
+  .car-stage { --now: max(1.5, var(--car-first, 1.5)); width: 100%; min-height: 280px; max-height: calc(100vh - var(--header-h) - 230px); }
+  .car-view { display: flex; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .car-view--pair { gap: 4px; }
+  .car-view--pair > .car-slide { --frame: .75; }
+  .car-slide { flex: 1 1 0; scroll-snap-align: none; }
+  .car-count { left: var(--s-3); top: var(--s-3); }
+  .car-arrow { display: inline-flex; }
+  .car-segments { display: none; }
+
+  /* The strip has its row before the thumbnails are in it, so nothing under it moves when they arrive. */
+  .car-strip {
+    --thumb: 64px;
+    position: relative; z-index: 1;
+    display: flex; gap: var(--s-2); min-height: calc(var(--thumb) + 2 * var(--s-3)); padding-block: var(--s-3);
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .car-strip::-webkit-scrollbar { display: none; }
+  .car-thumb {
+    flex: none; min-width: var(--tap); height: var(--thumb); aspect-ratio: var(--ar, 1.3333);
+    --bay-h: var(--thumb); --lamp-level: 0; opacity: .6;
+  }
+  .car-thumb.is-on { --lamp-level: 1; opacity: 1; }
+
+  .car-buy { margin-top: var(--s-3); }
+  .car-more { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
+  .car-next__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .car-photos { grid-column: 1 / -1; }
+  .car-more--solo > .car-facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
+}
+@supports (height: 1svh) {
+  @media (min-width: 768px) {
+    .car-stage { max-height: calc(100svh - var(--header-h) - 230px); }
+  }
+}
+
+/* Two columns: the photos on the left, the name and the buy block on the
+   right. The buy block stays in view while the left column scrolls. */
+@media (min-width: 900px) {
+  .car-top {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 31vw, 420px); grid-template-rows: auto auto 1fr auto;
+    column-gap: clamp(28px, 4vw, 56px); align-items: start;
+  }
+  .car-first, .car-head { display: contents; }
+  .car-crumb { grid-area: 1 / 1 / 2 / -1; }
+  .car-title { grid-area: 2 / 2; }
+  .car-gallery { grid-area: 2 / 1 / 4 / 2; }
+  .car-buy { grid-area: 3 / 2 / 5 / 3; position: sticky; top: calc(var(--header-h) + var(--s-5)); margin-top: 0; }
+  .car-more { grid-area: 4 / 1; margin-top: var(--s-6); }
+}
+@supports (grid-template-columns: subgrid) {
+  @media (min-width: 900px) {
+    .car-crumb { display: grid; grid-template-columns: subgrid; column-gap: normal; justify-items: start; }
+  }
+}
+/* Four steps: two rows of two until all four fit in one. */
+@media (min-width: 1100px) {
+  .car-next__steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------------------------
+   7. Hover, focus, motion
+   The stage's change of shape is eased by the script (transform only), and
+   only when motion is welcome.
+   -------------------------------------------------------------------------- */
+.car-slide:focus-visible { outline-offset: -4px; }
+.car-tile:focus-visible { --lamp-level: 1; }
+@media (hover: hover) {
+  .car-thumb:hover { opacity: 1; }
+  .car-tile:hover { --lamp-level: 1; }
+  .car-arrow:hover { background-color: var(--c-ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .car-thumb { transition: opacity var(--dur-fast); }
+}

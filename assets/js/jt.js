@@ -188,8 +188,12 @@
    * A row with its own Photos cell keeps those photos. Rows that share a name take the baked entries
    * of that name in order, skipping any entry a Photos cell already points at. When a name has fewer
    * photo sets than rows, the rows that are not sold are served first: a car on the floor must never
-   * lose its photos to a sold row that happens to sit above it in the sheet. */
-  function mergeBaked(rows, baked) {
+   * lose its photos to a sold row that happens to sit above it in the sheet.
+   * knows(file), when given, says whether a photo named in a Photos cell is really on the site. A name it
+   * does not know is dropped (the row does not fall back to the baked photos: its cell asked for a set of
+   * its own), so a stale cell shows "Photos coming" instead of a broken image, and a sold row left with
+   * nothing disappears like any other sold car without photos. */
+  function mergeBaked(rows, baked, knows) {
     var byName = {};
     (baked || []).forEach(function (b) {
       if (!b || !b.car) return;
@@ -232,7 +236,8 @@
       var b = match[i] || null;
       var copy = {};
       for (var key in r) if (Object.prototype.hasOwnProperty.call(r, key)) copy[key] = r[key];
-      copy.photos = cells[i].length ? cells[i] : (b && Array.isArray(b.photos) ? b.photos.slice() : []);
+      copy.photos = cells[i].length ? (typeof knows === 'function' ? cells[i].filter(function (f) { return knows(f); }) : cells[i])
+        : (b && Array.isArray(b.photos) ? b.photos.slice() : []);
       copy.photosFromCell = cells[i].length > 0;
       copy.slug = (b && b.slug) ? String(b.slug) : '';
       copy.focus = (b && b.focus) ? String(b.focus) : '';
@@ -466,12 +471,31 @@
       var name = clean(f.name).replace(/[.!\s]+$/, '');
       var out = 'Yo Jude! ' + (name ? 'My name is ' + name + '. ' : '') + "I'm looking for " + (want || 'a car') + '.';
       if (!skip(f.city)) out += ' Trying to get it in ' + clean(f.city).replace(/[.\s]+$/, '') + '.';
-      if (!skip(f.down)) out += ' Working with about ' + clean(f.down) + ' down.';
-      if (!skip(f.monthly)) out += ' Looking to stay around ' + clean(f.monthly) + ' a month.';
+      if (!skip(f.down)) {
+        var d = budgetChoice(f.down);
+        out += ' Working with ' + (d.kind === 'under' ? 'under ' + d.amount : d.kind === 'over' ? d.amount + ' or more' : 'about ' + d.amount) + ' down.';
+      }
+      if (!skip(f.monthly)) {
+        var m = budgetChoice(f.monthly);
+        out += m.kind === 'under' ? ' Looking to stay under ' + m.amount + ' a month.'
+          : m.kind === 'over' ? ' Can do ' + m.amount + ' or more a month.'
+          : ' Looking to stay around ' + m.amount + ' a month.';
+      }
       if (!skip(f.when)) out += ' Timing: ' + clean(f.when).toLowerCase() + '.';
       return out;
     }
   };
+
+  /* A budget choice from the request form, so the text reads like a person wrote it:
+   * "Under $15K" or "$15K or less" -> under, "$50K+" or "$50K or more" -> over, anything else -> about. */
+  function budgetChoice(v) {
+    v = clean(v).replace(/[.\s]+$/, '');
+    var m = /^under\s+(.+)$/i.exec(v) || /^(.+?)\s+or\s+less$/i.exec(v);
+    if (m) return { kind: 'under', amount: m[1] };
+    m = /^(.+?)\s*\+$/.exec(v) || /^(.+?)\s+or\s+more$/i.exec(v);
+    if (m) return { kind: 'over', amount: m[1] };
+    return { kind: 'about', amount: v };
+  }
 
   /* ------------------------------------------------------------ runtime state */
   var BAKED = (win && Array.isArray(win.JT_BAKED)) ? win.JT_BAKED : [];
@@ -528,7 +552,7 @@
     if (inflight) return inflight;
     inflight = fetchSheet().then(function (rows) {
       inflight = null;
-      if (rows) { writeCache(rows); commit(mergeBaked(rows, BAKED), 'sheet'); }
+      if (rows) { writeCache(rows); commit(mergeBaked(rows, BAKED, knownPhoto), 'sheet'); }
       else settle(); // sheet unreachable: whatever we already show (cache or baked) stands
       return cars;
     });
@@ -564,7 +588,7 @@
     var c = readCache();
     var age = c ? Date.now() - c.t : Infinity;
     if (c && age >= 0 && age < config.cacheFreshMs) {
-      commit(mergeBaked(c.rows, BAKED), 'cache');
+      commit(mergeBaked(c.rows, BAKED, knownPhoto), 'cache');
       if (age > config.cacheRevalidateMs) refresh();
     } else {
       setTimeout(settle, cars.length ? config.readyTimeoutMs : config.readyTimeoutEmptyMs);
@@ -599,9 +623,15 @@
     });
   }
 
+  /* Is a photo named in the sheet really on the site? Yes when the build has measured it (photo-meta.js lists
+   * every file in img/), and for a full web address, which cannot be checked from here. */
+  function knownPhoto(file) {
+    file = String(file || '');
+    return /^https?:\/\//i.test(file) || Object.prototype.hasOwnProperty.call(photoMeta, file);
+  }
   /* { src, thumb, w, h, tw, th } for a photo filename (w/h = full size, tw/th = card-photo size).
-   * thumb and the sizes are null when the build has not measured the file yet (a photo named in the sheet
-   * before the next build, or a full web address), so callers must cope without them. */
+   * thumb and the sizes are null for a full web address and for a file the build has not measured,
+   * so callers must cope without them. */
   function photo(file) {
     file = String(file || '');
     var none = { src: file, thumb: null, w: null, h: null, tw: null, th: null };

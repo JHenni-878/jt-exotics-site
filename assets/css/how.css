@@ -1,1 +1,222 @@
-/* how page styles. Shared components live in site.css. */
+/* ==========================================================================
+   How It Works
+   Page layout only. Type, buttons, the fact list, the bay and the section
+   header are the design system's (site.css) and keep their looks here. The
+   only sizes set on them are the page title's, fitted to its box, and those
+   of the two figures in the display face: the phone number and the range.
+
+   Contents
+    1. Title, intro and the deal sheet
+    2. The seven steps: seven lamps, one more lit at every step
+    3. What you need, delivery
+    4. Questions
+    5. The closing bay
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Title, intro and the deal sheet
+   The title breaks once, after "lease-", and "to-own works" stays whole.
+   That line is 12.66em wide, a few pixels more than a phone's column at the
+   hero size, so the size gives way just enough for it to fit the box it is
+   in (.how-fit is that box). A browser that cannot measure the box lets the
+   title wrap where it likes instead.
+   The deal sheet is a lit bay with the whole offer in six rows. On a phone
+   it stands straight under the first line, so the first screen answers
+   before anyone scrolls, and the longer paragraph follows it. From 768px it
+   stands beside the words, and from 1240px beside the title as well, which
+   gives up a little size to make room until the page is wide enough for
+   both. The last row of the grid takes up the slack, so the words stay
+   together when the sheet is the taller.
+   -------------------------------------------------------------------------- */
+.how-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+@supports (width: 1cqi) {
+  .how-fit { container-type: inline-size; }
+  .how-title { font-size: min(var(--fs-d1), calc(100cqi / 12.7)); }
+  .how-keep { white-space: nowrap; }
+}
+.how-hero__more { max-width: 34em; margin-top: var(--s-5); }
+.how-hero__more, .how-step p, .how-q__body > p, .how-ship { text-wrap: pretty; }
+.how-deal { margin-top: var(--s-5); padding: var(--s-6) var(--s-4) var(--s-2); }
+.how-deal > * { position: relative; z-index: 3; }
+.how-deal > .kicker { margin-bottom: var(--s-3); }
+.how-hero__skip { justify-self: start; margin-top: var(--s-2); }
+@media (min-width: 768px) {
+  .how-hero { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto auto 1fr; column-gap: var(--s-7); }
+  .how-hero__head { grid-column: 1 / -1; }
+  .how-hero__lede, .how-hero__more, .how-hero__skip { grid-column: 1; }
+  .how-hero__more { grid-row: 3; margin-top: var(--s-3); }
+  .how-hero__skip { grid-row: 4; align-self: start; margin-top: var(--s-3); }
+  .how-deal { grid-column: 2; grid-row: 2 / span 3; align-self: start; margin-top: 0; }
+}
+@media (min-width: 1240px) {
+  .how-hero { grid-template-columns: minmax(0, 1fr) 400px; column-gap: var(--s-8); }
+  .how-hero__head { grid-column: 1; }
+  .how-deal { grid-row: 1 / span 4; padding-inline: var(--s-5); }
+}
+
+/* --------------------------------------------------------------------------
+   2. The seven steps
+   Seven lamps hang over every step, and each step switches one more on, so
+   the row fills as the page goes down: one lit over "Find your car", all
+   seven over "Drive". The lamp that is new at a step is marked .is-now; the
+   ones after it are still off. A lit lamp is drawn like every other light
+   on the site: a white line with a shallow glow hugging it. The step's
+   number stands under the first lamps in a pool of their light, drawn in
+   outline, once dark and once lit.
+   Where the browser can tie an animation to scrolling, the first step is
+   lit when you arrive and each later one switches on, lamp and number, as
+   it rises into view, the steps of one row one after the other. Everywhere
+   else they are simply on.
+   -------------------------------------------------------------------------- */
+.how-steps {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7) var(--s-6);
+  counter-reset: how-step;
+}
+.how-step { min-width: 0; counter-increment: how-step; }
+
+.how-lamps { display: flex; gap: 3px; }
+.how-lamps > i { position: relative; flex: 1; height: 2px; background: #fff; }
+.how-lamps > i::after {
+  content: ""; position: absolute; inset: 100% 0 auto; height: 14px; pointer-events: none;
+  background: radial-gradient(ellipse 60% 100% at 50% 0, rgba(255, 255, 255, .26), transparent 75%);
+}
+.how-lamps > .is-now ~ i { background: rgba(255, 255, 255, .24); }
+.how-lamps > .is-now ~ i::after { content: none; }
+
+.how-step__num {
+  position: relative; display: block; padding-top: 22px;
+  font: 400 2.75rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--c-silver-3);
+}
+.how-step__num::before, .how-step__num::after { content: counter(how-step, decimal-leading-zero); }
+.how-step__num::before { display: block; }
+.how-step__num::after {
+  position: absolute; inset: 0; padding-top: inherit; color: var(--c-silver-1);
+  background: radial-gradient(ellipse 1.6em 100% at 1.15em 0, rgba(255, 255, 255, .13), transparent 70%);
+}
+@supports (-webkit-text-stroke: 1px #fff) {
+  .how-step__num::before { color: transparent; -webkit-text-stroke: 1px var(--c-silver-4); }
+  .how-step__num::after { color: rgba(255, 255, 255, .06); -webkit-text-stroke: 1px var(--c-silver-1); }
+}
+.how-step__title { margin-top: var(--s-4); font: 600 1.25rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
+.how-step p { margin-top: 6px; max-width: 34em; }
+/* The number in the section's lede: Michroma runs large beside the text face. */
+.how-tel { font-size: .8em; }
+
+/* The last step ends three ways, and each way out has a lamp of its own. */
+.how-exits { display: grid; margin-top: var(--s-4); }
+.how-exits > li {
+  position: relative; display: flex; align-items: center; min-height: 56px; padding: 14px 0;
+  border-top: 1px solid var(--c-line);
+  font: 600 1.0625rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1);
+}
+.how-exits > li::before {
+  content: ""; position: absolute; left: 0; top: -1px; width: 28px; height: 12px; pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 100% 2px no-repeat,
+    radial-gradient(ellipse 60% 100% at 50% 0, rgba(255, 255, 255, .26), transparent 75%);
+}
+
+@media (min-width: 768px) {
+  .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8) var(--s-7); }
+  .how-step--last { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
+  .how-step--last > .how-lamps { grid-column: 1 / -1; }
+  .how-exits { align-self: end; margin-top: var(--s-5); }
+}
+@media (min-width: 1240px) {
+  .how-steps, .how-step--last { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .how-step__num { padding-top: 30px; font-size: 4.5rem; }
+  .how-step__title { margin-top: var(--s-5); font-size: 1.375rem; }
+  .how-step p { margin-top: var(--s-2); }
+  /* Three ways out, side by side, on the line the sentence ends on. */
+  .how-exits { grid-column: 2 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); }
+  .how-exits > li { align-items: flex-start; min-height: 0; padding: var(--s-4) 0 0; font-size: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .how-step { --how-on: 8%; view-timeline: --how-step block; }
+    .how-step + .how-step .is-now, .how-step + .how-step .how-step__num::after {
+      animation: how-lit linear both; animation-timeline: --how-step;
+      animation-range: cover var(--how-on) cover calc(var(--how-on) + 14%);
+    }
+    .how-step + .how-step .is-now { animation-name: how-lamp; }
+    @media (min-width: 768px) and (max-width: 1239.98px) {
+      .how-step:nth-child(even) { --how-on: 12%; }
+    }
+    @media (min-width: 1240px) {
+      .how-step:nth-child(3n + 2) { --how-on: 12%; }
+      .how-step:nth-child(3n) { --how-on: 16%; }
+    }
+  }
+}
+@keyframes how-lamp { from { opacity: .24; } }
+@keyframes how-lit { from { opacity: 0; } }
+
+/* --------------------------------------------------------------------------
+   3. What you need, delivery
+   Side by side from 900px, on shared rows where the browser has subgrid, so
+   the two lists start on one line whichever heading runs longer. The
+   shipping range is set like a price.
+   -------------------------------------------------------------------------- */
+.how-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+@media (min-width: 900px) {
+  .how-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
+  .how-pair > section { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-content: start; align-items: start; }
+}
+.how-needs { border-top: 1px solid var(--c-line); }
+.how-needs > li {
+  display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: 12px 0;
+  border-bottom: 1px solid var(--c-line);
+  font: 600 clamp(1rem, 4.4vw, 1.0625rem)/var(--lh-snug) var(--font-text); text-wrap: balance; color: var(--c-silver-1);
+}
+.how-ship { display: grid; gap: 6px; padding: var(--s-4) 0; border-block: 1px solid var(--c-line); }
+.how-ship__range { font-size: clamp(1.25rem, 6.6vw, 2rem); line-height: 1.2; color: var(--c-silver-1); }
+
+/* --------------------------------------------------------------------------
+   4. Questions
+   Every answer is on the page, open: nothing to tap, nothing held back.
+   A question named in the address (/how-it-works/#q-insurance) is scrolled
+   to by the browser and gets its lamp switched on.
+   From 900px the heading stands beside the list and stays in view; its
+   column is never narrower than the heading, so the word is never broken.
+   -------------------------------------------------------------------------- */
+.how-split { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .how-split { grid-template-columns: minmax(max-content, 4fr) minmax(0, 7fr); column-gap: var(--s-8); align-items: start; }
+  .how-split__head { position: sticky; top: calc(var(--header-h) + var(--s-5)); }
+}
+.how-faq { border-top: 1px solid var(--c-line); }
+.how-q {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2) var(--s-6);
+  padding: var(--s-5) 0; border-bottom: 1px solid var(--c-line);
+}
+.how-q__title { font: 600 1.0625rem/1.35 var(--font-text); color: var(--c-silver-1); }
+.how-q__body { display: grid; justify-items: start; gap: var(--s-2); max-width: 34em; }
+/* Where the column is wide enough, a question and its answer share a row, like a label and its value. */
+@media (min-width: 1240px) {
+  .how-q { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+}
+.how-q:target::before {
+  content: ""; position: absolute; left: 0; top: -1px; width: 64px; height: 14px; pointer-events: none;
+  background:
+    linear-gradient(90deg, #fff 55%, transparent) 0 0 / 100% 2px no-repeat,
+    radial-gradient(ellipse 70% 100% at 40% 0, rgba(255, 255, 255, .26), transparent 75%);
+}
+
+/* --------------------------------------------------------------------------
+   5. The closing bay
+   An open bay, lit and waiting. The shared floor marks fill the bottom 30%
+   of an open bay; two rows at 7 to 3 keep that share clear of the words
+   however tall they run.
+   -------------------------------------------------------------------------- */
+.how-next { display: grid; grid-template-rows: 7fr 3fr; }
+.how-next__sign {
+  position: relative; z-index: 3;
+  display: grid; justify-items: center; gap: var(--s-4);
+  padding: var(--s-7) var(--s-5) var(--s-4); text-align: center;
+}
+.how-next__go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); margin-top: var(--s-2); }
+@media (max-width: 479.98px) {
+  .how-next__go { justify-self: stretch; }
+  .how-next__go > .btn { flex: 1 1 auto; }
+}

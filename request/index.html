@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=8e4b3c6f">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
-<script defer src="/assets/js/jt.js?v=422a3b8d"></script>
+<script defer src="/assets/js/jt.js?v=91ba60f3"></script>
 <script defer src="/assets/js/qr.js?v=ce172c89"></script>
 <script defer src="/assets/js/ui.js?v=55e39dae"></script>
 <!-- /jt:head -->
@@ -36,7 +36,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /jt:meta -->
-<link rel="stylesheet" href="/assets/css/request.css?v=5dbd5ac7">
+<link rel="stylesheet" href="/assets/css/request.css?v=585e76ef">
 </head>
 <body data-page="request">
 <!-- jt:header -->
@@ -95,6 +95,92 @@
 </dialog>
 <!-- /jt:header -->
 <main id="main">
+  <section class="section section--top">
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Open bay</p>
+        <h1 class="display display--1" id="rq-title">Request a&nbsp;Vehicle</h1>
+        <p class="lede">Tell Jude what you're hunting. Fill this in and your text is typed for you. Hit send and he's&nbsp;on&nbsp;it.</p>
+      </header>
+
+      <form class="slip rq" data-rq novalidate aria-labelledby="rq-title">
+        <p class="slip__head"><span class="label">To</span> Jude <span class="num">832-995-6761</span></p>
+
+        <div class="slip__body rq__fields" data-rq-fields role="group" aria-label="Your request" tabindex="-1">
+          <div class="field" data-textbar-yield>
+            <label class="field__label" for="rq-name">Name</label>
+            <input class="input" id="rq-name" name="name" type="text" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="60" required aria-describedby="rq-name-err">
+            <p class="field__error" id="rq-name-err" hidden>Add your name so Jude knows who's texting.</p>
+          </div>
+          <div class="field" data-textbar-yield>
+            <label class="field__label" for="rq-want">What are you looking for?</label>
+            <textarea class="textarea" id="rq-want" name="want" rows="3" maxlength="300" required placeholder="e.g. 2023+ G63, black on black, ready this month" aria-describedby="rq-want-err"></textarea>
+            <p class="field__error" id="rq-want-err" hidden>Tell Jude what you're hunting. A make and model is enough.</p>
+          </div>
+          <fieldset class="rq__group" data-textbar-yield>
+            <legend class="field__label">Down payment budget</legend>
+            <div class="rq__opts">
+              <label class="rq__opt"><input type="radio" name="down" value="Not sure yet" checked><span>Not sure yet</span></label>
+              <label class="rq__opt"><input type="radio" name="down" value="$15K or less"><span>Under $15K</span></label>
+              <label class="rq__opt"><input type="radio" name="down" value="$15K–$30K"><span>$15K–$30K</span></label>
+              <label class="rq__opt"><input type="radio" name="down" value="$30K–$50K"><span>$30K–$50K</span></label>
+              <label class="rq__opt"><input type="radio" name="down" value="$50K+"><span>$50K+</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="rq__group" data-textbar-yield>
+            <legend class="field__label">Monthly budget</legend>
+            <div class="rq__opts">
+              <label class="rq__opt"><input type="radio" name="monthly" value="Not sure yet" checked><span>Not sure yet</span></label>
+              <label class="rq__opt"><input type="radio" name="monthly" value="$2,500 or less"><span>Under $2,500</span></label>
+              <label class="rq__opt"><input type="radio" name="monthly" value="$2,500–$5,000"><span>$2,500–$5,000</span></label>
+              <label class="rq__opt"><input type="radio" name="monthly" value="$5,000+"><span>$5,000+</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="rq__group" data-textbar-yield>
+            <legend class="field__label">When do you want it?</legend>
+            <div class="rq__opts">
+              <label class="rq__opt"><input type="radio" name="when" value="Not sure yet" checked><span>Not sure yet</span></label>
+              <label class="rq__opt"><input type="radio" name="when" value="This week"><span>This week</span></label>
+              <label class="rq__opt"><input type="radio" name="when" value="This month"><span>This month</span></label>
+              <label class="rq__opt"><input type="radio" name="when" value="Just looking"><span>Just looking</span></label>
+            </div>
+          </fieldset>
+          <div class="field" data-textbar-yield>
+            <label class="field__label" for="rq-city">Where do you want the car? <span class="fine">(optional)</span></label>
+            <input class="input" id="rq-city" name="city" type="text" autocomplete="address-level2" autocapitalize="words" enterkeyhint="go" maxlength="60" placeholder="City, State">
+          </div>
+        </div>
+
+        <div class="rq__side">
+          <div class="rq__stick">
+            <div class="bay bay--open rq__bay" data-rq-bay>
+              <div class="rq__text">
+                <p class="label" data-rq-label>Your text</p>
+                <div class="rq__ready" data-rq-ready hidden>
+                  <h2 class="display rq__ready-title" tabindex="-1" data-rq-ready-title>Your text is&nbsp;ready.</h2>
+                  <p>If your messages app didn't open, send this to <a class="link link--tap num" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-rq-send>832-995-6761</a>:</p>
+                </div>
+                <p class="slip__msg rq__msg" data-text-message></p>
+              </div>
+            </div>
+            <div class="floor rq__go">
+              <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-rq-send data-rq-go>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+                Text Jude my request
+              </a>
+              <div class="rq__more" data-rq-more hidden>
+                <button class="btn btn--secondary btn--sm" type="button" data-copy="message">Copy message</button>
+                <button class="btn btn--secondary btn--sm rq__edit" type="button" data-rq-edit>Edit my request</button>
+                <a class="btn btn--quiet" href="https://ig.me/m/exoticsbyjt" rel="noopener">Or DM @exoticsbyjt on Instagram</a>
+              </div>
+              <p class="visually-hidden" role="status" data-text-status></p>
+            </div>
+            <p class="slip__foot fine">Nothing is sent until you hit send in your own messages app.</p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
 </main>
 <!-- jt:footer -->
 <footer class="site-footer">
@@ -193,6 +279,6 @@
 </dialog>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 <!-- /jt:footer -->
-<script defer src="/assets/js/request.js?v=3fd533cf"></script>
+<script defer src="/assets/js/request.js?v=1101e416"></script>
 </body>
 </html>

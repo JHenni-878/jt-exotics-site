@@ -160,6 +160,24 @@ test('photos: a sold car with no photos is not listed at all; with photos it is'
   eq(JT.counts(build(HEAD + '\nSOLD,A,1,1,,,,,,\nSOLD,B,1,1,,,,,,\nPENDING,C,1,1,,,,,,')), { all: 1, both: 0, lease: 1, sale: 0, soon: 0, sold: 0 });
   eq(_.finalize(_.fromBaked([{ status: 'SOLD', car: 'Baked Sold', photos: [] }, { status: 'SOLD', car: 'Baked Sold 2', photos: ['b-1.jpg'] }])).map(c => c.car), ['Baked Sold 2']);
 });
+test('photos: a Photos cell that names files the site does not have is ignored, name by name', () => {
+  const have = { 'urus-1.jpg': 1, 'urus-2.jpg': 1, 'g63-1.jpg': 1 };
+  const knows = f => /^https?:\/\//i.test(f) || Object.prototype.hasOwnProperty.call(have, f);
+  const baked = [{ car: '2022 Lamborghini Urus', photos: ['urus-1.jpg', 'urus-2.jpg'] }];
+  const run = csv => _.finalize(_.mergeBaked(_.parseSheet(HEAD + '\n' + csv), baked, knows));
+  // a parked sold row whose cell names photos that were never uploaded: gone, and it does not borrow the baked set
+  eq(run('SOLD,2022 Lamborghini Urus,20000,4000,12 months,,,"urusw-1.jpg, urusw-2.jpg",,'), []);
+  // the same stale cell on a car that is on the floor: listed, with no photos (the page draws "Photos coming")
+  const stale = run('AVAILABLE,2022 Lamborghini Urus,20000,4000,12 months,,,"urusw-1.jpg, urusw-2.jpg",,');
+  eq(stale.length, 1); eq(stale[0].photos, []); eq(stale[0].photosFromCell, true);
+  // known names stay, unknown names fall out, order kept; a full web address is trusted
+  const mixed = run('AVAILABLE,2021 Mercedes-AMG G63,15000,3500,12 months,,,"g63-1.jpg, missing.jpg, https://example.com/a.jpg",,');
+  eq(mixed[0].photos, ['g63-1.jpg', 'https://example.com/a.jpg']);
+  // a row without a cell still takes the baked photos by name, whatever the site knows
+  eq(run('AVAILABLE,2022 Lamborghini Urus,20000,4000,12 months,,,,,')[0].photos, ['urus-1.jpg', 'urus-2.jpg']);
+  // without the check (node, tests, tools) nothing is filtered
+  eq(_.finalize(_.mergeBaked(_.parseSheet(HEAD + '\nSOLD,2022 Lamborghini Urus,1,1,,,,"urusw-1.jpg",,'), baked))[0].photos, ['urusw-1.jpg']);
+});
 test('photos: when a name has fewer photo sets than rows, the unsold rows get them', () => {
   const baked = [{ car: 'G63', photos: ['new-1.jpg'], featured: true }];
   // an old row parked as SOLD sits above the new listing of the same name: the new car keeps its photos, the old row vanishes
@@ -310,9 +328,20 @@ test('messages: request form builds only from filled fields', () => {
   eq(JT.msg.request({ name: 'Mike', want: 'a Urus', city: 'Houston, TX', down: '$15K–$30K', monthly: 'Not sure yet', when: 'This month' }),
     "Yo Jude! My name is Mike. I'm looking for a Urus. Trying to get it in Houston, TX. Working with about $15K–$30K down. Timing: this month.");
   eq(JT.msg.request({ name: 'Mike', want: 'a Urus', monthly: 'Under $2,500', down: 'Not sure yet', when: '' }),
-    "Yo Jude! My name is Mike. I'm looking for a Urus. Looking to stay around Under $2,500 a month.");
+    "Yo Jude! My name is Mike. I'm looking for a Urus. Looking to stay under $2,500 a month.");
   eq(JT.msg.request({ want: 'a Urus' }), "Yo Jude! I'm looking for a Urus.");
   eq(JT.msg.request({}), "Yo Jude! I'm looking for a car.");
+});
+test('messages: request budgets read like a person wrote them', () => {
+  const r = (down, monthly) => JT.msg.request({ want: 'a Urus', down, monthly }).replace("Yo Jude! I'm looking for a Urus.", '').trim();
+  eq(r('Under $15K', 'Under $2,500'), 'Working with under $15K down. Looking to stay under $2,500 a month.');
+  eq(r('$15K or less', '$2,500 or less'), 'Working with under $15K down. Looking to stay under $2,500 a month.');
+  eq(r('$15K–$30K', '$2,500–$5,000'), 'Working with about $15K–$30K down. Looking to stay around $2,500–$5,000 a month.');
+  eq(r('$30K–$50K', ''), 'Working with about $30K–$50K down.');
+  eq(r('$50K+', '$5,000+'), 'Working with $50K or more down. Can do $5,000 or more a month.');
+  eq(r('$50K or more', '$5,000 or more.'), 'Working with $50K or more down. Can do $5,000 or more a month.');
+  eq(r('Not sure yet', 'not sure'), '');
+  eq(r('20000', '3k'), 'Working with about 20000 down. Looking to stay around 3k a month.');
 });
 
 /* -------------------------------------------------------------- misc */

@@ -349,8 +349,8 @@ function buildOg(cars) {
     const st = fs.statSync(path.join(ROOT, 'img', photo));
     jobs.push({
       slug: car.slug,
-      key: sha([car.car, photo, st.size, car.focus, tplHash].join('|'), 12),
-      query: '?name=' + encodeURIComponent(car.car) + '&photo=' + encodeURIComponent('../img/' + photo) + (car.focus ? '&focus=' + encodeURIComponent(car.focus) : '')
+      key: sha([car.car, photo, st.size, car.focus, tplHash].join('|') + (car.sale ? '|sale' : ''), 12),
+      query: '?name=' + encodeURIComponent(car.car) + '&photo=' + encodeURIComponent('../img/' + photo) + (car.focus ? '&focus=' + encodeURIComponent(car.focus) : '') + (car.sale ? '&kind=sale' : '')
     });
   });
   const wantSlugs = new Set(jobs.map(j => j.slug));

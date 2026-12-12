@@ -1,1 +1,117 @@
-/* request page styles. Shared components live in site.css. */
+/* ==========================================================================
+   Request a Vehicle
+   One slip. The fields stand on one side; on the other a lit bay holds the
+   text they are writing, with the button that opens it on the floor below
+   and the note that nothing is sent. Under 768px the two stack.
+   The slip, fields, inputs, bay, floor and buttons are the design system's
+   (site.css). This file arranges them and adds the one control the page
+   owns: tap-to-pick rows for the two budgets and the timing.
+
+   Contents
+    1. Tap-to-pick rows
+    2. The bay with the text, and the button under it
+    3. Two panes from 768px, and what "Your text is ready" changes
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tap-to-pick rows
+   One question, a few answers, one tap. Real radio buttons sit under the
+   labels, so arrow keys, Tab and screen readers work as on any form.
+   Two to a row; with an odd number, "Not sure yet" takes the first row to
+   itself. Where the column is wide enough they stand in one row.
+   -------------------------------------------------------------------------- */
+.rq__fields { container-type: inline-size; }
+.rq__group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.rq__group > legend { padding: 0; margin-bottom: var(--s-2); }
+.rq__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.rq__opt { position: relative; display: flex; }
+.rq__opt:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.rq__opt > input {
+  position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0;
+  opacity: 0; cursor: pointer;
+}
+.rq__opt > span {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 10px;
+  border-radius: var(--r-1);
+  background-color: var(--c-raised); color: var(--c-silver-2);
+  font: 500 .9375rem/1.2 var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+}
+.rq__opt > input:active + span { background-color: var(--c-ink-2); }
+/* Picked: the plate goes dark, its edge goes bright and a strip of light
+   runs along the bottom, the way the current tab is lit. */
+.rq__opt > input:checked + span {
+  background:
+    linear-gradient(var(--c-silver-1), var(--c-silver-1)) 50% 100% / 100% 2px no-repeat,
+    radial-gradient(ellipse 60% 100% at 50% 100%, var(--c-line-strong), transparent 75%) 50% 100% / 100% 20px no-repeat,
+    var(--c-ink);
+  color: var(--c-silver-1);
+  box-shadow: inset 0 0 0 1px var(--c-silver-1);
+}
+.rq__opt > input:focus-visible + span { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .rq__opt > input:not(:checked):hover + span { color: var(--c-silver-1); box-shadow: inset 0 0 0 1px var(--c-silver-3); }
+}
+@container (min-width: 560px) {
+  .rq__opts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .rq__opt:first-child:nth-last-child(odd) { grid-column: auto; }
+}
+
+/* --------------------------------------------------------------------------
+   2. The bay with the text, and the button under it
+   The lamp is low until there is a name and a car to send, then it comes
+   up. While the text is being written the bay is an open one, and the words
+   keep to the wall: the bottom 30%, where the floor is marked out, stays
+   clear. Once the text is ready the marks go (request.js) and the bay is
+   as tall as what it holds. The side keeps 1px clear of the slip's frame.
+   -------------------------------------------------------------------------- */
+.rq__side { margin-inline: 1px; border-top: 1px solid var(--c-line); }
+.rq__bay { --lamp-level: .35; }
+.rq__bay.is-lit { --lamp-level: 1; }
+.rq__bay.bay--open { display: grid; grid-template-rows: 7fr 3fr; min-height: 264px; }
+.rq__text { position: relative; z-index: 3; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-6) var(--s-4) var(--s-5); }
+/* Room for two lines, so nothing moves when the text is first written in. */
+.rq__msg { min-height: 3em; }
+.rq__ready { display: grid; gap: var(--s-3); }
+.rq__ready-title { font-size: clamp(1.25rem, 5.6vw, 1.5rem); }
+.rq__go { display: grid; gap: var(--s-3); padding: var(--s-4); }
+.rq__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.rq__more > .btn--quiet { grid-column: 1 / -1; }
+/* Focus is sent to these two by the script, so a screen reader starts in the
+   right place. They are places to read from, not controls. */
+.rq__fields:focus, .rq__ready-title:focus { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .rq__bay::before { transition: opacity var(--dur-slow) var(--ease-out); }
+}
+
+/* --------------------------------------------------------------------------
+   3. Two panes, and "Your text is ready"
+   Side by side, the fields stay where they are when the text has been
+   opened, so Edit is not needed, and the text follows the visitor down the
+   form wherever the screen is tall enough to show the whole side. In one
+   column the fields step aside for the finished text, and Edit brings
+   them back.
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .rq { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .rq > .slip__head { grid-column: 1 / -1; }
+  .rq__side { margin-left: 0; border-top: 0; border-left: 1px solid var(--c-line); }
+  .rq__bay.bay--open { min-height: clamp(280px, 42vh, 400px); min-height: clamp(280px, 42svh, 400px); }
+  .rq__more { grid-template-columns: minmax(0, 1fr); }
+  .rq__edit { display: none; }
+}
+@media (min-width: 768px) and (min-height: 640px) {
+  .rq__stick { position: sticky; top: calc(var(--header-h) + var(--safe-t) + var(--s-4)); }
+}
+@media (max-width: 767.98px) {
+  .rq.is-ready > .rq__fields { display: none; }
+}
+
+/* With scripting off the fields cannot write the text, so they and the bay
+   step aside and the slip is the button alone: it still opens a text to Jude. */
+@media (scripting: none) {
+  .rq { display: block; max-width: 34rem; }
+  .rq__fields, .rq__bay.bay--open { display: none; }
+  .rq__side { margin-inline: 1px; border: 0; }
+}

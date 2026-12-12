@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=8e4b3c6f">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
-<script defer src="/assets/js/jt.js?v=422a3b8d"></script>
+<script defer src="/assets/js/jt.js?v=91ba60f3"></script>
 <script defer src="/assets/js/qr.js?v=ce172c89"></script>
 <script defer src="/assets/js/ui.js?v=55e39dae"></script>
 <!-- /jt:head -->
@@ -36,7 +36,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /jt:meta -->
-<link rel="stylesheet" href="/assets/css/car.css?v=4e176071">
+<link rel="stylesheet" href="/assets/css/car.css?v=25761611">
 </head>
 <body data-page="car">
 <!-- jt:header -->
@@ -95,6 +95,99 @@
 </dialog>
 <!-- /jt:header -->
 <main id="main">
+  <article class="car" data-car-page>
+    <div class="container car-top car-top--waiting" data-car-top>
+      <div class="car-first">
+        <div class="car-head">
+          <div class="car-crumb">
+            <a class="btn btn--quiet btn--sm car-back" href="/inventory/" data-car-back>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>
+              Inventory
+            </a>
+            <p data-car-badge></p>
+          </div>
+          <h1 class="title car-title" data-car-title aria-busy="true">
+            <span class="title__year"><span class="skeleton car-wait car-wait--year"></span></span>
+            <span class="skeleton car-wait car-wait--name"></span>
+            <span class="visually-hidden">Loading this car</span>
+          </h1>
+        </div>
+        <div class="car-gallery" data-car-gallery>
+          <div class="bay car-stage skeleton" data-car-stage></div>
+          <div class="car-strip" data-car-strip></div>
+        </div>
+      </div>
+      <div class="car-buy">
+        <div class="car-price" data-car-price>
+          <div class="skeleton car-hold" aria-hidden="true">
+            <div class="price-box"><dl class="price price--lg"><div class="price__cell"><dt>Down</dt><dd>&nbsp;</dd></div><div class="price__cell"><dt>Monthly</dt><dd>&nbsp;</dd></div></dl></div>
+          </div>
+        </div>
+        <p class="fine car-approval" data-car-approval>No credit check. Your down payment is your approval.</p>
+        <p class="car-state" data-car-state hidden></p>
+        <div class="car-cta">
+          <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-car-cta>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
+            <span data-car-cta-label>Text Jude about this car</span>
+          </a>
+          <p class="fine car-cta__note">Opens a text to Jude with this car already typed in.</p>
+        </div>
+        <div class="car-actions">
+          <a class="btn btn--secondary btn--sm" href="tel:+18329956761">Call Jude</a>
+          <a class="btn btn--secondary btn--sm" href="https://ig.me/m/exoticsbyjt" rel="noopener">DM @exoticsbyjt</a>
+          <button class="btn btn--secondary btn--sm" type="button" data-car-share>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 4l4 3.5M5 12v8h14v-8"/></svg>
+            Share this car
+          </button>
+          <button class="btn btn--secondary btn--sm car-save" type="button" aria-pressed="false" data-car-save disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/></svg>
+            <span data-garage-label>Save to garage</span>
+          </button>
+        </div>
+      </div>
+      <div class="car-more" data-car-more>
+        <dl class="facts car-facts" data-car-facts hidden></dl>
+        <section class="car-details" data-car-details hidden>
+          <h2 class="label">The details</h2>
+          <div class="car-note" data-car-note></div>
+        </section>
+        <section class="car-photos" data-car-photos hidden>
+          <div class="section-head">
+            <h2 class="display" data-car-photos-title>All photos</h2>
+          </div>
+          <div class="car-sheet" data-car-sheet></div>
+        </section>
+      </div>
+    </div>
+    <section class="section section--line car-next" data-car-next>
+      <div class="container">
+        <h2 class="display display--3">What happens&nbsp;next</h2>
+        <ol class="steps steps--cols car-next__steps">
+          <li><p class="steps__title">Text Jude.</p></li>
+          <li><p class="steps__title">Sign, and a deposit holds the&nbsp;car.</p></li>
+          <li><p class="steps__title">Show full-coverage insurance, pay the&nbsp;balance.</p></li>
+          <li><p class="steps__title">It ships to your&nbsp;door.</p></li>
+        </ol>
+        <a class="btn btn--quiet car-next__link" href="/how-it-works/">
+          How it works, start to finish
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </a>
+        <p class="fine car-next__fine">JT Exotics is an independent vehicle-leasing intermediary. This car is listed on behalf of its owner, and your lease agreement is directly with them.</p>
+      </div>
+    </section>
+    <section class="section section--line car-similar" data-car-similar hidden>
+      <div class="container">
+        <div class="section-head">
+          <h2 class="display">More on the&nbsp;floor</h2>
+          <a class="btn btn--quiet section-head__link" href="/inventory/">
+            View Available Inventory
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="card-grid card-grid--rail" data-car-grid></div>
+      </div>
+    </section>
+  </article>
 </main>
 <!-- jt:footer -->
 <footer class="site-footer">
@@ -193,6 +286,6 @@
 </dialog>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 <!-- /jt:footer -->
-<script defer src="/assets/js/car.js?v=8acc67ad"></script>
+<script defer src="/assets/js/car.js?v=7b76981c"></script>
 </body>
 </html>

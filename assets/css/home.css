@@ -1,1 +1,173 @@
-/* home page styles. Shared components live in site.css. */
+/* Home page. Shared components live in site.css; this file only arranges them:
+   the hero composition, the proof strip, the columns of questions and beats,
+   the status ledger and the closing pair of bays. */
+
+/* --------------------------------------------------------------------------
+   Hero
+   One column on a phone, in this order: headline, one line of copy, the car
+   on its floor, the slab, Text Jude. The stage takes the height the first
+   screen has left (svh), never more than a landscape photo needs: the screen
+   less the header, the two headline lines (16vw) and --home-rest, which is
+   the copy, the caption and both buttons.
+   -------------------------------------------------------------------------- */
+.home-hero { padding-block: var(--s-3) var(--s-6); }
+.home-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.home-title { font-size: var(--fs-d1); line-height: 1.08; }
+.home-lede {
+  max-width: 46ch; margin-top: var(--s-2);
+  font-size: .9375rem; line-height: 1.45; color: var(--c-silver-2); text-wrap: balance;
+}
+
+.home-show {
+  --home-rest: 316px;
+  --home-bay-h: clamp(168px, calc(100vh - var(--header-h) - 16vw - var(--home-rest)), 62vw);
+  position: relative; display: grid; margin-top: var(--s-4);
+}
+@supports (height: 1svh) {
+  .home-show { --home-bay-h: clamp(168px, calc(100svh - var(--header-h) - 16vw - var(--home-rest)), 62vw); }
+}
+/* Slides share one cell, so changing the car never moves the page. */
+.home-slide { grid-area: 1 / 1; min-width: 0; color: inherit; text-decoration: none; opacity: 0; visibility: hidden; }
+.home-slide.is-on { opacity: 1; visibility: visible; }
+.home-stage { position: relative; display: flex; gap: var(--s-2); }
+.home-flag { position: absolute; z-index: 3; left: var(--s-2); top: var(--s-2); display: flex; }
+.home-bay { flex: 1 1 0; min-width: 0; height: var(--home-bay-h); --bay-h: var(--home-bay-h); }
+.home-bay.skeleton { --lamp-level: .3; }
+
+/* The caption stands on the floor under the stage. Its height is fixed for the same reason. */
+.home-cap { display: grid; align-content: start; gap: 5px; height: 58px; padding-top: var(--s-3); }
+.home-cap__name {
+  overflow: hidden; font: 600 1.0625rem/1.25 var(--font-text); color: var(--c-silver-1);
+  white-space: nowrap; text-overflow: ellipsis;
+}
+.home-cap__line { overflow: hidden; font-size: var(--fs-sm); line-height: 1.3; color: var(--c-silver-2); white-space: nowrap; text-overflow: ellipsis; }
+.home-cap__line .num { font-size: .9375rem; color: var(--c-silver-1); }
+.home-cap__note { font-size: var(--fs-sm); line-height: 1.4; color: var(--c-silver-2); text-wrap: balance; }
+.home-cap .skeleton--line { margin-top: 5px; }
+
+/* Which car is up: one segment per car, lying on the floor line. */
+.home-segments { position: absolute; z-index: 1; left: 0; right: 0; top: var(--home-bay-h); }
+
+/* The buttons keep one shape whatever the floor holds, so nothing moves when the list arrives: the two
+   forms of the big button share a cell, and the last row is one slot for the cities line or the quiet
+   inventory button. */
+.home-hero__actions { display: grid; gap: 10px; margin-top: var(--s-3); }
+.home-swap { display: grid; }
+.home-swap > .slab { grid-area: 1 / 1; }
+.home-swap > .is-off { visibility: hidden; }
+.home-foot { display: grid; align-items: center; min-height: var(--tap); }
+.home-facts { margin-top: var(--s-5); }
+
+/* --------------------------------------------------------------------------
+   Proof strip: four facts, each under its own small light. Two by two on a
+   phone, one line across from tablet-landscape up.
+   -------------------------------------------------------------------------- */
+.home-proof__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); padding-bottom: var(--s-2); }
+.home-proof__list > li { position: relative; padding-top: 10px; color: var(--c-silver-2); }
+.home-proof__list > li::before { content: ""; position: absolute; left: 0; top: 0; width: 20px; height: 2px; background: linear-gradient(90deg, #fff 55%, transparent); }
+
+/* A section that ends in a card grid: the last row of cards brings its own
+   bottom margin, so the section gives that much less. */
+.home-floor, .home-bays, .home-gone { padding-bottom: calc(var(--section-y) - var(--s-6)); }
+/* Beside the heading, the featured link sits within the heading's own two rows, so the grid under it
+   stays where it is when the list arrives and the link appears. */
+@media (min-width: 768px) {
+  .home-floor .section-head__link { grid-row: 1 / span 2; }
+}
+
+/* --------------------------------------------------------------------------
+   The four questions and the three beats: one column on a phone, then rows
+   that always come out even (two by two before four across; three across).
+   -------------------------------------------------------------------------- */
+@media (min-width: 600px) {
+  .home-qa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  .home-beats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* The three-beat heading needs the whole measure, so its link waits under it
+   until the two fit side by side. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .home-how .section-head { grid-template-columns: minmax(0, 1fr); }
+  .home-how .section-head__link { grid-column: 1; grid-row: auto; justify-self: start; }
+}
+@media (min-width: 1160px) {
+  .home-qa { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------------------------
+   Status ledger and the closing pair
+   -------------------------------------------------------------------------- */
+.home-ledger { gap: var(--s-3) var(--s-6); margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--c-line); }
+.home-end__grid { display: grid; gap: var(--s-4); }
+
+/* --------------------------------------------------------------------------
+   Tablets keep the phone's order with more room: the copy and the caption
+   step up a size, and the stage gives that height back.
+   -------------------------------------------------------------------------- */
+@media (min-width: 600px) {
+  .home-lede { margin-top: var(--s-3); font-size: var(--fs-lede); line-height: 1.5; }
+  .home-show { --home-rest: 356px; }
+  .home-cap { gap: 6px; height: 84px; padding-top: var(--s-4); }
+  .home-cap__name { font-size: 1.25rem; }
+  .home-cap__line, .home-cap__note { font-size: var(--fs-body); }
+  .home-cap__line .num { font-size: 1.0625rem; }
+}
+
+/* --------------------------------------------------------------------------
+   From tablet-landscape up: copy and buttons on the left, the stage on the right.
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  .home-hero { padding-block: clamp(28px, 5vh, 56px) clamp(32px, 6vh, 64px); }
+  .home-hero__grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: clamp(32px, 4.4vw, 64px);
+  }
+  .home-hero__copy { grid-area: 2 / 1; }
+  .home-facts { grid-area: 3 / 1; }
+  .home-hero__actions { grid-area: 4 / 1; margin-top: var(--s-5); }
+  .home-show {
+    --home-bay-w: 32.4vw;
+    --home-bay-h: clamp(288px, min(var(--home-bay-w), 100vh - 300px), 500px);
+    grid-area: 1 / 2 / -1 / 3; align-self: center; margin-top: 0;
+  }
+  .home-title { font-size: clamp(1.625rem, 3.05vw, 2.6875rem); }
+  .home-lede { margin-top: var(--s-4); }
+
+  .home-proof { border-block: 1px solid var(--c-line); }
+  .home-proof__list { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: var(--s-2); padding-block: 18px; }
+  .home-proof__list > li { padding: 0 0 0 22px; }
+  .home-proof__list > li::before { top: .55em; width: 12px; background: #fff; }
+  .home-end__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); }
+}
+@supports (height: 1svh) {
+  @media (min-width: 900px) {
+    .home-show { --home-bay-h: clamp(288px, min(var(--home-bay-w), 100svh - 300px), 500px); }
+  }
+}
+@media (min-width: 1100px) {
+  .home-hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .home-show { --home-bay-w: 34vw; }
+}
+
+/* --------------------------------------------------------------------------
+   Pointer and motion: the hero's cars cross-fade. Without motion the first
+   car stays.
+   -------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .home-slide:hover .home-cap__name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-slide { transition: opacity var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow); }
+  .home-slide.is-on { transition-delay: 0s; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .home-slide:hover .bay__img { transform: scale(1.02); }
+}
+
+/* With scripting switched off no list arrives: the stage stays a lit bay and
+   the featured section, which would be a heading over nothing, goes. */
+@media (scripting: none) {
+  .home-bay.skeleton { --lamp-level: 1; }
+  .home-bay.skeleton::after, .home-cap .skeleton, .home-floor { display: none; }
+}
