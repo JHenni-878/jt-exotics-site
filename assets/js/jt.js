@@ -404,6 +404,21 @@
       .slice(0, n).map(function (x) { return x.c; });
   }
 
+  /* Where the cars on the floor are, for a "Cars in Miami · Phoenix · Dallas" line: the town part of each
+   * available car's city, most cars first, at most n. Empty when nothing is available. */
+  function cities(cars, n) {
+    var seen = {}, list = [];
+    (cars || []).forEach(function (c) {
+      if (c.status !== 'AVAILABLE') return;
+      var town = String(c.city || '').split(',')[0].replace(/\s+/g, ' ').trim();
+      if (!town) return;
+      var k = town.toLowerCase();
+      if (!seen[k]) { seen[k] = { town: town, n: 0, i: list.length }; list.push(seen[k]); }
+      seen[k].n++;
+    });
+    return list.sort(function (a, b) { return b.n - a.n || a.i - b.i; }).slice(0, n || 3).map(function (x) { return x.town; });
+  }
+
   /* ---------------------------------------------------------------- messages */
   /* '?&body=' is the one spelling both iPhone and Android open with the number AND the message filled in. */
   function sms(body) { return 'sms:' + config.phoneE164 + '?&body=' + encodeURIComponent(body); }
@@ -428,6 +443,20 @@
       if (!cars.length) return msg.general();
       if (cars.length === 1) return msg.car(cars[0]);
       return "Yo Jude! I'm looking at these: " + cars.map(function (c) { return c.car; }).join(', ') + ". What's still available?";
+    },
+    /* "Text Jude this budget" beside the inventory sliders: whichever of the two caps the visitor set. */
+    budget: function (down, monthly) {
+      var d = parseMoney(down), m = parseMoney(monthly);
+      if (d === null && m === null) return msg.emptyHunt();
+      var have = d !== null && m !== null ? "I've got about " + money(d) + ' down and want to stay around ' + money(m) + ' a month'
+        : d !== null ? "I've got about " + money(d) + ' down'
+        : 'I want to stay around ' + money(m) + ' a month';
+      return 'Yo Jude! ' + have + '. What can I get into?';
+    },
+    /* An "open bay" prompt on an empty floor. Pass the thing with its article: hunt('a G-Wagon'). */
+    hunt: function (what) {
+      what = clean(what).replace(/[.!?\s]+$/, '');
+      return what ? "Yo Jude! I'm hunting " + what + '. What do you have coming?' : msg.emptyHunt();
     },
     /* fields: { name, want, city, down, monthly, when } — everything but name and want is optional. */
     request: function (f) {
@@ -631,7 +660,7 @@
     bySlug: bySlug, carUrl: carUrl, photo: photo,
     kind: function (c) { return c.kind || kindOf(c); },
     counts: counts, filter: filter, sort: sort, slidersApply: slidersApply,
-    pickFeatured: pickFeatured, similar: similar,
+    pickFeatured: pickFeatured, similar: similar, cities: cities,
     money: money, parseMoney: parseMoney, statusLabel: statusLabel, statusTone: statusTone, esc: esc, slugify: slugify,
     sms: sms, smsQr: smsQr, tel: tel, msg: msg,
     garage: garage,

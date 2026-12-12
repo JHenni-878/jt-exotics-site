@@ -288,6 +288,23 @@ test('messages: garage', () => {
   eq(JT.msg.garage([a]), JT.msg.car(a));
   eq(JT.msg.garage([a, null, b]), "Yo Jude! I'm looking at these: A Car, B Car. What's still available?");
 });
+test('messages: budget and hunt', () => {
+  eq(JT.msg.budget(15000, 2500), "Yo Jude! I've got about $15,000 down and want to stay around $2,500 a month. What can I get into?");
+  eq(JT.msg.budget('15000', null), "Yo Jude! I've got about $15,000 down. What can I get into?");
+  eq(JT.msg.budget(Infinity, 3000), 'Yo Jude! I want to stay around $3,000 a month. What can I get into?');
+  eq(JT.msg.budget(null, undefined), JT.msg.emptyHunt());
+  eq(JT.msg.hunt(' a G-Wagon? '), "Yo Jude! I'm hunting a G-Wagon. What do you have coming?");
+  eq(JT.msg.hunt(''), JT.msg.emptyHunt());
+});
+test('cities: towns of available cars, busiest first', () => {
+  const cars = build(HEAD + '\n' + [
+    'AVAILABLE,A,1,1,,,"Miami, FL",,,', 'AVAILABLE,B,1,1,,,"Phoenix, AZ",,,', 'AVAILABLE,C,1,1,,,"phoenix, AZ",,,',
+    'AVAILABLE,D,1,1,,,Dallas,,,', 'PENDING,E,1,1,,,"Houston, TX",,,', 'SOLD,F,1,1,,,"Austin, TX",f-1.jpg,,', 'AVAILABLE,G,1,1,,,,,,'
+  ].join('\n'));
+  eq(JT.cities(cars), ['Phoenix', 'Miami', 'Dallas']);
+  eq(JT.cities(cars, 1), ['Phoenix']);
+  eq(JT.cities([]), []);
+});
 test('messages: request form builds only from filled fields', () => {
   eq(JT.msg.request({ name: ' Mike ', want: '2023+ G63, black on black.' }), "Yo Jude! My name is Mike. I'm looking for 2023+ G63, black on black.");
   eq(JT.msg.request({ name: 'Mike', want: 'a Urus', city: 'Houston, TX', down: '$15K–$30K', monthly: 'Not sure yet', when: 'This month' }),
