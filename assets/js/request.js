@@ -18,7 +18,7 @@
   const error = { name: $('#rq-name-err'), want: $('#rq-want-err') };
   const fields = $('[data-rq-fields]'), bay = $('[data-rq-bay]'), label = $('[data-rq-label]');
   const ready = $('[data-rq-ready]'), readyTitle = $('[data-rq-ready-title]'), more = $('[data-rq-more]'), go = $('[data-rq-go]');
-  const barLink = document.querySelector('[data-textbar-link]');
+  const barLink = document.querySelector('[data-textbar-link]'), status = $('[data-text-status]');
   /* One column: the fields fold away for the finished text (request.css). Side by side they stay. */
   const stacked = window.matchMedia('(max-width: 767.98px)');
   /* One text node, rewritten in place: the text changes on every keystroke without adding or removing nodes. */
@@ -92,6 +92,8 @@
     ready.hidden = !on;
     more.hidden = !on;
     label.hidden = on;
+    /* Back to writing: the next "ready" is news again. Copy writes its own result here too. */
+    if (!on) status.textContent = '';
   }
 
   /* ---------------------------------------- wiring */
@@ -126,10 +128,13 @@
     write();
     showReady(true);
     keep();
-    /* In one column the form has just folded away: the finished text comes to the top, and reading starts there. */
+    /* In one column the form has just folded away: the finished text comes to the top, and reading starts there.
+     * Side by side the fields stay where they are, so the ready heading beside them is announced instead. */
     if (first && stacked.matches) {
       readyTitle.focus({ preventScroll: true });
       form.scrollIntoView();
+    } else if (first) {
+      status.textContent = readyTitle.textContent.replace(/\s+/g, ' ');
     }
   });
 

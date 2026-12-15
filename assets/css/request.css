@@ -35,8 +35,8 @@
   min-height: 48px; padding: 0 10px;
   border-radius: var(--r-1);
   background-color: var(--c-raised); color: var(--c-silver-2);
-  font: 500 .9375rem/1.2 var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  font: 500 .9375rem/1.2 var(--font-text); font-variant-numeric: tabular-nums; text-align: center;
+  box-shadow: inset 0 0 0 1px var(--c-line-field);
 }
 .rq__opt > input:active + span { background-color: var(--c-ink-2); }
 /* Picked: the plate goes dark, its edge goes bright and a strip of light

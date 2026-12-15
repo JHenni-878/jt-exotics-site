@@ -331,6 +331,7 @@ test('messages: request form builds only from filled fields', () => {
     "Yo Jude! My name is Mike. I'm looking for a Urus. Looking to stay under $2,500 a month.");
   eq(JT.msg.request({ want: 'a Urus' }), "Yo Jude! I'm looking for a Urus.");
   eq(JT.msg.request({}), "Yo Jude! I'm looking for a car.");
+  eq(JT.msg.request({ name: 'Dre?', want: 'Urus or a G63?! ' }), "Yo Jude! My name is Dre. I'm looking for Urus or a G63.");
 });
 test('messages: request budgets read like a person wrote them', () => {
   const r = (down, monthly) => JT.msg.request({ want: 'a Urus', down, monthly }).replace("Yo Jude! I'm looking for a Urus.", '').trim();
@@ -354,6 +355,27 @@ test('urls: car links and photos', () => {
   eq(JT.photo('x-1.jpg'), { src: '/img/x-1.jpg', thumb: null, w: null, h: null, tw: null, th: null });
   eq(JT.photo('with space.jpg').src, '/img/with%20space.jpg');
   eq(JT.photo('https://example.com/a.jpg'), { src: 'https://example.com/a.jpg', thumb: null, w: null, h: null, tw: null, th: null });
+});
+test('garage: saves to storage, and holds the list in memory when storage refuses the write', () => {
+  const store = {}, refuse = { on: false };
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: {
+    getItem: k => (k in store ? store[k] : null),
+    setItem: (k, v) => { if (refuse.on) throw new Error('QuotaExceededError'); store[k] = String(v); }
+  } });
+  try {
+    eq(JT.garage.toggle('a-car'), true);
+    eq(JT.garage.slugs(), ['a-car']);
+    refuse.on = true;
+    eq(JT.garage.toggle('b-car'), true);
+    eq(JT.garage.has('b-car'), true);
+    eq(JT.garage.slugs(), ['b-car', 'a-car']);
+    eq(JT.garage.toggle('a-car'), false);
+    eq(JT.garage.slugs(), ['b-car']);
+    refuse.on = false;
+    JT.garage.clear();
+    eq(JT.garage.slugs(), []);
+    eq(store['jt.garage.v1'], '[]');
+  } finally { delete globalThis.localStorage; }
 });
 test('node: no browser state leaks (ready never resolves, inventory is the baked list)', () => {
   eq(JT.inventory(), []); eq(JT.source(), 'baked'); eq(JT.preview, null); eq(JT.isLocal, false);

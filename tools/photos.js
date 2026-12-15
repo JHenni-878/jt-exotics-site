@@ -73,9 +73,10 @@ if (flags.dry) {
 }
 fs.mkdirSync(imgDir, { recursive: true });
 
-/* A border is a band of one flat colour along a whole edge that ends on a straight line where the photo starts.
- * Sky, a studio backdrop or a dark interior is left alone: it is not one flat colour, or it does not end on a line.
- * A band thicker than a sliver (2% of the side) has to end on a line across most of the photo before it is cut.
+/* A border is a band of one flat colour along a whole edge. A sliver (3% of the side or less) is cut wherever
+ * it ends, even beside a dark part of the picture, the way an app's grey sits next to a dark interior. A thicker
+ * band (letterbox bars) is cut only when it ends on a straight line across 90% of the photo, so the backdrop of
+ * a studio shot, which ends on the car's outline, is left alone. Sky and dark interiors are not one flat colour.
  * The cut lands where the photo is fully itself, past the line or two where the border blends into it. */
 const PY = [
   'import sys, json',
@@ -97,10 +98,10 @@ const PY = [
   '            return [px[at(i)] / 255.0 for i in range(n)]',
   '        off, clear = share(12), share(24)',
   '        band = 0',
-  '        while band < n * 0.3 and off[band] <= 0.02: band += 1',
+  '        while band < n * 0.3 and off[band] <= 0.05: band += 1',
   '        if band < 2 or band >= n * 0.3: continue',
   '        peak = max(clear[band:band + 4])',
-  '        if peak < (0.25 if band <= n * 0.02 else 0.6): continue',
+  '        if band > n * 0.03 and peak < 0.9: continue',
   '        while clear[band] < peak * 0.9: band += 1',
   '        cut[k] = band',
   '    l, t, r, b = cut',

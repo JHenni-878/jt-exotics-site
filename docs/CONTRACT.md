@@ -27,7 +27,7 @@ All are custom properties on `:root`. Use them in page CSS; never hard-code a co
 
 | Group | Tokens |
 |---|---|
-| Room | `--c-void` #020203 (header, bars) · `--c-room` #060607 (page) · `--c-wall` #0b0b0d (bay wall) · `--c-raised` #141417 (inputs, sheets) · `--c-room-rgb`, `--c-wall-rgb` (for `rgba()`) · `--c-line` (hairline) · `--c-line-strong` (button outline, frames) |
+| Room | `--c-void` #020203 (header, bars) · `--c-room` #060607 (page) · `--c-wall` #0b0b0d (bay wall) · `--c-raised` #141417 (inputs, sheets) · `--c-room-rgb`, `--c-wall-rgb` (for `rgba()`) · `--c-line` (hairline) · `--c-line-strong` (button outline, frames) · `--c-line-field` (form field and option edge, 3.7:1 or more) |
 | Silver | `--c-silver-1` #eef0f2 headings and values · `--c-silver-2` #c6c9ce body · `--c-silver-3` #9a9da4 labels, the dimmest allowed for text · `--c-silver-4` #6a6d74 off lamps and disabled marks only, **never text** · `--c-silver-5` #2b2d31 rails |
 | Ink and light | `--c-ink` #08080a and `--c-ink-2` #202227 (text on metal) · `--c-focus` #fff · `--c-live` #4fe89a (Available dot only) · `--c-warm` #f3c58b (deposit-pending lamp, field errors) |
 | Metal | `--metal` (gradient) · `--brushed` (streak texture; use as `background: var(--brushed) 0 0 / 480px 96px, var(--metal)`) · `--metal-text` (display heading gradient) · `--shadow-metal` · `--shadow-glow` · `--shadow-pop` · `--floor-line` |
@@ -94,7 +94,7 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 | Is this legit? | `.section-head` + `.steps.steps--cols` for the four questions, then a `.cluster` of `.badge` for the status ledger |
 | Already gone | `.section-head` + `.card-grid.card-grid--rail`, cards built with `placard: true, save: false, count: false`. The Sold placard is the status there, so those cards carry no badge under the bay. |
 | How it works, What happens next | `.steps` |
-| Empty floor | the stage as `.bay.bay--open` with a `.bay__placard`, then `.card-grid.card-grid--short` of prompts |
+| Empty floor | the stage as `.bay.bay--open` with a `.bay__placard`, then `.card-grid.card-grid--short` of prompts (the home page's featured grid shows the same six prompts when its one car is already on the stage) |
 | Inventory filters | `.sticky-bar` > `.tabs`; `.range` twice; `.search`; a `.select.input--sm` for the sort; the count line as `.label` |
 | Filter or tab comes up empty | `.bay.empty` |
 | Car page | the `h1.title` with the year over the name (`.title__year`); a `.bay` stage + `.floor`; `.segments` and a `.num` counter; `.price--lg` in a `.price-box`; `.fine`; `.facts`; the car button `.btn--primary.btn--block`; `.steps`; `.card-grid--rail` |
@@ -253,6 +253,7 @@ Other bay pieces:
 
 - **Keep the five rows in this order** (bay, status, name, meta, price). Rows are shared across a grid row through subgrid, so names and prices line up; leave a row's element in place even when it is empty. `.card__count` and `.card__save` are positioned over the bay and come last.
 - `.card--wide`: a double bay (two columns, 11:8). Use it when the first photo is measured and `w / h >= 1.2`. Everything else (portrait, near-square, not measured, no photo) is a single bay (2:3).
+- `.card--span3`: the Open bay tile across three columns, only where it closes a four-column grid after one single bay. Its bay has no ratio of its own and takes the row's height.
 - The whole card is clickable through `.card__link` (a stretched link). The save button sits above it and does not navigate.
 - States: saved = `aria-pressed="true"` on `.card__save` (the label stays `Save {car} to your garage`; the pressed state is what changes, so a screen reader hears "pressed" rather than a second name) · `card--sold` dims the name and numbers (always emit `card--{tone}`; sold is the only one with a rule today) · deposit pending and coming soon show through the bay and badge tones · long names clamp at three lines.
 - `.card__count`: `{n} photos` (`1 photo`); leave it out when there are none. Never a lot, bay or stock number.
@@ -285,7 +286,7 @@ A prompt is the same markup with `data-text="hunt" data-hunt="a G-Wagon"` (the s
 </div>
 ```
 
-Grid variants: `.card-grid--short` (4:3 bays, for the six empty-floor prompts and nothing else: two columns on a phone, three from 768px, all six in one row from 1280px, so no row is left part-filled; write the six tiles out yourself, this grid is not packed) · `.card-grid--rail` (one swipeable row on a phone, the normal grid from 768px; for "More on the floor" and "Already gone"). While it is a row, `mountCards` keeps the list's own order and adds no tile; from 768px it packs it like any grid, so pass `tile: false` when a rail should never end in the request tile.
+Grid variants: `.card-grid--short` (4:3 bays, for the six empty-floor prompts and nothing else: two columns on a phone, three from 768px, all six in one row from 1280px, so no row is left part-filled; write the six tiles out yourself, this grid is not packed) · `.card-grid--rail` (one swipeable row on a phone, the normal grid from 768px; for "More on the floor" and "Already gone"). In the row every card takes the double bay, and a tall photo stands in it at a single bay's size, so all its cards share one price layout. While it is a row, `mountCards` keeps the list's own order and adds no tile; from 768px it packs it like any grid, so pass `tile: false` when a rail should never end in the request tile.
 
 ### 6.6 Price block
 
@@ -513,6 +514,7 @@ Every state the CSS or a screen reader picks up, and how it is switched on. Noth
 | Slider position | `--fill` on `.range__input` | page script |
 | Car status | `card--{tone}`, `bay--{tone}`, `badge--{tone}` | `mountCards`, `bayHTML`, `badgeHTML` |
 | Double bay | `card--wide` | `mountCards` |
+| Open bay across three columns | `card--span3` | `mountCards` (the closing tile) |
 | Photo not measured | `bay--unsized` | `bayHTML` |
 | Preview mode showing | `aria-current="true"` on that ribbon link | ui.js |
 | Preview ribbon on the page | `has-ribbon` on `<html>`; `open` on the ribbon while it is expanded | ui.js, local preview only |
@@ -557,30 +559,30 @@ JT.ui.carCta(car)                   // { label, sub } for the car button and the
 Cards are built by `mountCards` only. Each is the `<article class="card …">` of 6.5: `JT.ui.bayHTML(car, { cls: 'card__bay', eager, placard })`, `badgeHTML`, the name link, the meta line, `priceHTML`, then the count and the save button. `card--wide` when the first photo is measured and `w / h >= 1.2`. Tone classes on the card, the bay and the badge from `JT.statusTone(car)`. `heading` is `h2` to `h6` (anything else gives `h3`). `save: false` and `count: false` leave those two out. With `placard: true` a sold car gets the Sold placard in its bay and an empty status row (`<p class="card__status"></p>`, no badge); every other car is unchanged.
 
 ```js
-JT.ui.openBayHTML({ title, sub, cta, href, hunt, wide, kicker = 'Open bay', heading = 'h3' })
+JT.ui.openBayHTML({ title, sub, cta, href, hunt, wide, span, kicker = 'Open bay', heading = 'h3' })
 ```
-Returns the open-bay `<a class="card">` of 6.5. With `hunt: 'a G-Wagon'` it adds `data-text="hunt" data-hunt="…"` and the href of that text, and the CTA reads `Text Jude`. `wide: true` adds `card--wide`. Defaults are the request tile's words and `href="/request/"`; pass `sub: ''` for a prompt (the empty meta row stays in the markup).
+Returns the open-bay `<a class="card">` of 6.5. With `hunt: 'a G-Wagon'` it adds `data-text="hunt" data-hunt="…"` and the href of that text, and the CTA reads `Text Jude`. `wide: true` (or `span: 2`) adds `card--wide`; `span: 3` adds `card--span3`, a tile across three columns whose bay takes the row's height. Defaults are the request tile's words and `href="/request/"`; pass `sub: ''` for a prompt (the empty meta row stays in the markup).
 
 ```js
 JT.ui.skeletonCards(container, n = 4) // writes n skeleton cards (6.5) into a .card-grid and sets aria-busy="true" on it
-JT.ui.mountCards(container, cars, { tile = true, eager = 4, heading = 'h3', placard = false, save = true, count = true })
+JT.ui.mountCards(container, cars, { tile = true, tileMax = cols, eager = 4, heading = 'h3', placard = false, save = true, count = true })
 ```
-`mountCards` fills a `.card-grid` and owns the packing. `tile` is `true` (the request tile may be used), `false` (never), or an object of `openBayHTML` words for a tile that says something else (`{ title, sub, cta, href, hunt, kicker }`). The other options are the card's (above), applied to every card. Empty entries in `cars` (`null`, `undefined`: a saved slug that is no longer on the board) are skipped; a missing container does nothing.
+`mountCards` fills a `.card-grid` and owns the packing. `tile` is `true` (the request tile may be used), `false` (never), or an object of `openBayHTML` words for a tile that says something else (`{ title, sub, cta, href, hunt, kicker }`). `tileMax` caps how many columns the closing tile may take (home passes 2 and fills what is left with its own prompts). The other options are the card's (above), applied to every card. Empty entries in `cars` (`null`, `undefined`: a saved slug that is no longer on the board) are skipped; a missing container does nothing.
 
 1. `cols` = `parseInt(getComputedStyle(container).getPropertyValue('--card-cols'), 10) || 2`.
 2. Walk the cars in the order given, keeping `x`, the columns taken in the current row. A single bay needs 1 column, a double bay 2.
 3. When a double bay meets a row with one column left (`x === cols - 1`), the first of these that applies:
    - **Pull forward.** If one of the next **two** cars is a single bay, the nearer one moves up into the gap. A car never moves forward more than two places.
-   - **The tile.** Otherwise, if the tile is allowed and not yet used, the Open bay tile fills the gap. Once per grid.
-   - **Step back.** Otherwise the single bay that made the row odd steps back behind the double bays that follow it: to two places before the next single-bay car (the first rule then pairs the two), or to the end of the list when there is none. So no cell is left empty, with or without the tile. A car steps back more than two places only when three or more double bays follow it and there is no tile left to spend.
-4. After the last car, when the tile is allowed and still unused, it closes the grid. It gets `card--wide` when at least two columns are free in the row it lands in (`cols - x >= 2`), so a short floor still ends on a full row: on a two-column grid that is when the tile starts a row of its own; on a four-column grid it also closes the half row left after one double bay or two single ones.
+   - **The tile.** Otherwise, if the tile is allowed and not yet used, the Open bay tile fills the gap. Once per grid, and only when the grid still ends on a full row that way. If it would not, the grid is packed again without this step and the tile is kept for the end, unless that sets a car back more than two places (and further than spending the tile does).
+   - **Step back.** Otherwise the single bay that made the row odd steps back behind the double bays that follow it: to two places before the next single-bay car (the first rule then pairs the two), or to the end of the list when there is none. So no cell is left empty, with or without the tile. A car steps back more than two places only when three or more double bays follow it and the tile is not spent on the gap.
+4. After the last car, when the tile is allowed and still unused, it closes the grid across every column the last row leaves free (`cols - x`, at most `tileMax`): a single bay, `card--wide` for two, `card--span3` for three. When the last row is already full (`x === 0`) the tile is left out, so it never starts a row of its own (the inventory's request banner sits right under the grid).
 5. The first `eager` cards carry no `loading` attribute (the browser's default is eager); the rest are `loading="lazy"`.
 6. The HTML is written once (`innerHTML`), `aria-busy` comes off the grid, and `JT.ui.upgrade(container)` runs. When the column count changes (a `matchMedia('(min-width: 768px)')` listener) every grid that still shows what `mountCards` put in it is packed again from the same cars and options; a grid the page has since emptied or filled itself is left alone. Calling `mountCards` again when the list changes (`JT.onChange`) is the page's job. On a `.card-grid--rail` below 768px steps 3 and 4 are skipped: the row is in list order and has no tile.
 7. An image that fails to load is swapped for the no-photo markup (6.4).
 
 The order in the page is always the order on screen: no `order`, no dense flow. The rule is written for the two column counts the design uses, 2 and 4. The style guide's Live section mounts 1, 2, 3, 7 and all of the sample cars, reads the result back from the screen (order, empty cells, which cards are double), and checks the rule alone on every stretch of the sample board and on every pattern of single and double bays up to twelve cars.
 
-Design for 0, 1, 2, 3 and 50 cars: with zero cars a page never calls `mountCards`; it shows its empty-floor state. (Called with an empty list and the tile allowed, it draws the tile alone, as a double bay.)
+Design for 0, 1, 2, 3 and 50 cars: with zero cars a page never calls `mountCards`; it shows its empty-floor state. (Called with an empty list and the tile allowed, it draws the tile alone, as a double bay.) The packing never leaves a cell empty before the last card, With the tile allowed it leaves none after the last card either (on two or four columns), except where that would set a car back more than two places: a long run of double bays after an odd single one.
 
 ### 8.3 `JT.ui.upgrade(root = document)`
 Makes what is under `root` current: every text control's `href`, every save button's `aria-pressed`, the reveals, and the list of buttons the text bar yields to. It runs when the script starts, on `DOMContentLoaded` and `load`, on the tick after any HTML is added anywhere in `<body>` (a `MutationObserver`), when `JT.ready` resolves and on every `JT.onChange`. So a page only calls it to have those ready in the same tick as the HTML it just wrote. Safe to repeat: a second pass changes nothing.
@@ -732,7 +734,7 @@ JT.ui.isDarkPhoto(img)              // Promise<boolean>: after the image loads, 
 - Do not crop a car photo sideways, and do not show one without its bay.
 - Do not use lot, bay or stock numbers.
 - Do not add `filter: blur`, `backdrop-filter`, CSS nesting, `@import` or another web font.
-- Do not leave anything looping. A loop a page needs (the hero's rotation) runs only when motion is allowed, and stops while its element is off screen or the tab is hidden.
+- Do not leave anything looping. A loop a page needs (the hero's rotation) runs only when motion is allowed, and stops while its element is off screen or the tab is hidden. It also carries a 44px Pause toggle (`aria-pressed`), stops for good on a touch or pen press in the stage, and stops after one full pass (WCAG 2.2.2).
 - Do not nest a button inside a link (the card shows the pattern: stretched link plus a sibling button).
 - Do not write "check back", a testimonial, or a statistic that is not computed from the data on screen.
 - Do not use `--c-silver-4` for words.

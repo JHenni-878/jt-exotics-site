@@ -136,7 +136,8 @@
   function openBayHTML(o) {
     o = o || {};
     const h = headingTag(o.heading), hunt = o.hunt;
-    return '<a class="card' + (o.wide ? ' card--wide' : '') + '" href="' + esc(hunt ? JT.sms(JT.msg.hunt(hunt)) : o.href || '/request/') + '"' +
+    const span = o.span || (o.wide ? 2 : 1);
+    return '<a class="card' + (span === 2 ? ' card--wide' : span === 3 ? ' card--span3' : '') + '" href="' + esc(hunt ? JT.sms(JT.msg.hunt(hunt)) : o.href || '/request/') + '"' +
       (hunt ? ' data-text="hunt" data-hunt="' + esc(hunt) + '"' : '') + '>' +
       '<div class="bay card__bay bay--open"></div>' +
       '<p class="card__status"><span class="kicker">' + esc(o.kicker == null ? 'Open bay' : o.kicker) + '</span></p>' +
@@ -154,25 +155,35 @@
 
   /* ---------------------------------------- the grid */
   /* Puts cards in rows of `cols` so that the order of the list is the order on screen.
-   * shapes: one boolean per car, true = double bay. Returns [{ i, wide } | { tile: true, wide }].
+   * shapes: one boolean per car, true = double bay. Returns [{ i, wide } | { tile: true, span, wide }].
    * A double bay that meets a row with one column left would leave a hole there. So the next single-bay car is
    * pulled forward into it, from two places on at most. When neither of the next two is single, the Open bay
-   * tile fills the hole, once per grid. With no tile to spend, the single bay that made the row odd steps back
+   * tile may fill the hole, once per grid. Otherwise the single bay that made the row odd steps back
    * behind the doubles instead, to two places before the next single (which then pairs up with it) or to the
    * end of the list. So no cell is left empty and no car is ever pulled forward more than two places.
-   * The tile, if still unused, closes the grid. */
-  function pack(shapes, cols, tile) {
+   * The tile fills a hole mid-grid only when the grid still ends on a full row, or when keeping it for the end
+   * would set a car back more than two places (and further than spending it does).
+   * There, if unused, it closes the grid across the columns the last row leaves free (`most` at most), and it is
+   * left out when the last row is full. On an empty list it is drawn alone, as a double bay. */
+  function pack(shapes, cols, tile, most) {
+    const mid = packRows(shapes, cols, tile, true, most || cols);
+    if (!mid.used || !mid.x) return mid.out;
+    const end = packRows(shapes, cols, tile, false, most || cols).out;
+    const back = order => Math.max.apply(null, [0].concat(order.filter(it => !it.tile).map((it, at) => at - it.i)));
+    return back(end) <= Math.max(2, back(mid.out)) ? end : mid.out;
+  }
+  function packRows(shapes, cols, tile, midTile, most) {
     const list = shapes.map((wide, i) => ({ i: i, wide: !!wide && cols > 1 }));
     const single = (from, to) => { for (let j = from; j <= to && j < list.length; j++) if (!list[j].wide) return j; return -1; };
     const out = [];
     let x = 0, row = 0, used = false;      // x: columns taken in the current row, which starts at out[row]
-    const put = it => { out.push(it); x = (x + (it.wide ? 2 : 1)) % cols; if (!x) row = out.length; };
+    const put = it => { out.push(it); x = (x + (it.span || (it.wide ? 2 : 1))) % cols; if (!x) row = out.length; };
     for (let k = 0; k < list.length; k++) {
       if (list[k].wide && x === cols - 1) {
         let j = single(k + 1, k + 2), at = out.length - 1;
         while (at >= row && out[at].wide) at--;
         if (j >= 0) put(list.splice(j, 1)[0]);
-        else if (tile && !used) { put({ tile: true, wide: false }); used = true; }
+        else if (tile && midTile && !used) { put({ tile: true, span: 1, wide: false }); used = true; }
         else if (at < row) { x = 0; row = out.length; }      // an odd row with no single in it: only with three columns
         else {
           j = single(k + 3, list.length);
@@ -182,24 +193,25 @@
       }
       put(list[k]);
     }
-    if (tile && !used) put({ tile: true, wide: cols > 1 && cols - x >= 2 });
-    return out;
+    const end = Math.min(most, used ? 0 : out.length ? (cols - x) % cols : 2);
+    if (tile && end) put({ tile: true, span: end, wide: end === 2 });
+    return { out: out, used: used, x: x };
   }
 
   const grids = new Map();   // every mounted grid, so it can be packed again when the column count changes
 
-  /* Fills a .card-grid. o: { tile: true | false | {words for openBayHTML}, eager: 4, heading, placard, save, count }. */
+  /* Fills a .card-grid. o: { tile: true | false | {words for openBayHTML}, tileMax, eager: 4, heading, placard, save, count }. */
   function mountCards(el, cars, o) {
     if (!el) return;
     cars = Array.from(cars || []).filter(Boolean);
     o = o || {};
     const rail = el.classList.contains('card-grid--rail') && !WIDE.matches;    // one swipeable row: list order as it is
     const cols = parseInt(getComputedStyle(el).getPropertyValue('--card-cols'), 10) || 2;
-    const order = rail ? cars.map((car, i) => ({ i: i, wide: isWide(car) })) : pack(cars.map(isWide), cols, o.tile !== false);
+    const order = rail ? cars.map((car, i) => ({ i: i, wide: isWide(car) })) : pack(cars.map(isWide), cols, o.tile !== false, o.tileMax);
     const eager = o.eager == null ? 4 : o.eager;
     let n = 0;
     el.innerHTML = order.map(it => (it.tile
-      ? openBayHTML(Object.assign({ heading: o.heading }, typeof o.tile === 'object' ? o.tile : null, { wide: it.wide }))
+      ? openBayHTML(Object.assign({ heading: o.heading }, typeof o.tile === 'object' ? o.tile : null, { span: it.span }))
       : card(cars[it.i], Object.assign({}, o, { eager: n++ < eager }), it.wide))).join('');
     el.removeAttribute('aria-busy');
     grids.set(el, { cars: cars, o: o, first: el.firstElementChild });

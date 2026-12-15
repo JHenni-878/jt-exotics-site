@@ -467,8 +467,8 @@
     request: function (f) {
       f = f || {};
       var skip = function (v) { v = clean(v); return !v || /^not sure/i.test(v); };
-      var want = clean(f.want).replace(/[.!\s]+$/, '');
-      var name = clean(f.name).replace(/[.!\s]+$/, '');
+      var want = clean(f.want).replace(/[.!?\s]+$/, '');
+      var name = clean(f.name).replace(/[.!?\s]+$/, '');
       var out = 'Yo Jude! ' + (name ? 'My name is ' + name + '. ' : '') + "I'm looking for " + (want || 'a car') + '.';
       if (!skip(f.city)) out += ' Trying to get it in ' + clean(f.city).replace(/[.\s]+$/, '') + '.';
       if (!skip(f.down)) {
@@ -655,12 +655,16 @@
   /* ------------------------------------------------------------------ garage */
   var GARAGE_KEY = 'jt.garage.v1', GARAGE_MAX = 12;
   var garageListeners = [];
+  /* When the browser refuses to store (storage off, quota full), the garage is kept in memory for this page. */
+  var garageHeld = null;
   function garageRead() {
+    if (garageHeld) return garageHeld.slice();
     try { var a = JSON.parse(localStorage.getItem(GARAGE_KEY)); return Array.isArray(a) ? a.filter(function (s) { return typeof s === 'string'; }).slice(0, GARAGE_MAX) : []; }
     catch (e) { return []; }
   }
   function garageWrite(a) {
-    try { localStorage.setItem(GARAGE_KEY, JSON.stringify(a.slice(0, GARAGE_MAX))); } catch (e) {}
+    a = a.slice(0, GARAGE_MAX);
+    try { localStorage.setItem(GARAGE_KEY, JSON.stringify(a)); garageHeld = null; } catch (e) { garageHeld = a; }
     garageListeners.slice().forEach(function (fn) { try { fn(a.slice()); } catch (e) {} });
   }
   var garage = {

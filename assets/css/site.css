@@ -41,6 +41,8 @@
   --c-wall-rgb: 11, 11, 13;
   --c-line: rgba(255, 255, 255, .1);
   --c-line-strong: rgba(255, 255, 255, .26);
+  /* The edge of a form field or option: 3.7:1 or more against the room and the raised fill. */
+  --c-line-field: rgba(255, 255, 255, .4);
 
   /* Silver, brightest first. Text uses 1 to 3. Silver 4 fails text contrast:
      it is for lamps that are off and disabled marks, never for words. */
@@ -75,9 +77,9 @@
      Instrument Sans: car names, body copy, buttons, informational labels. */
   --font-display: "Michroma", "Michroma Fallback", "Eurostile Extended", sans-serif;
   --font-text: "Instrument Sans", "Instrument Sans Fallback", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --fs-d1: clamp(1.625rem, 7.4vw, 4rem);
-  --fs-d2: clamp(1.25rem, 5.6vw, 2.5rem);
-  --fs-d3: clamp(.9375rem, 4.2vw, 1.375rem);
+  --fs-d1: clamp(min(1.625rem, 9vw), 7.4vw, 4rem);
+  --fs-d2: clamp(min(1.25rem, 7vw), 5.6vw, 2.5rem);
+  --fs-d3: clamp(min(.9375rem, 5.4vw), 4.2vw, 1.375rem);
   --fs-lede: clamp(1rem, .94rem + .35vw, 1.1875rem);
   --fs-body: 1rem;
   --fs-sm: .875rem;
@@ -309,7 +311,7 @@ dialog:not([open]) { display: none; }
 }
 .btn--sm { min-height: var(--tap); padding: 8px 14px; font-size: var(--fs-sm); }
 .btn--block { display: flex; width: 100%; }
-.btn--split { justify-content: flex-start; }
+.btn--split { flex-wrap: wrap; justify-content: flex-start; }
 .btn__meta { margin-left: auto; padding-left: var(--s-3); font: 400 .75rem/1 var(--font-display); color: var(--c-silver-3); white-space: nowrap; }
 
 .btn--primary, .slab {
@@ -480,6 +482,9 @@ dialog:not([open]) { display: none; }
 .card--wide { grid-column: span 2; }
 .card__bay { grid-row: 1; flex: none; aspect-ratio: 2 / 3; --frame: .6667; align-self: stretch; }
 .card--wide .card__bay { aspect-ratio: 11 / 8; --frame: 1.375; }
+/* The Open bay tile across the three columns a four-column row can leave free: its bay takes the row's height. */
+.card--span3 { grid-column: span 3; }
+.card--span3 .card__bay { flex: 1 1 auto; aspect-ratio: auto; }
 .card__status {
   grid-row: 2; padding-top: 12px;
   background: var(--floor-line), radial-gradient(ellipse 80% 100% at 50% 0, rgba(255, 255, 255, .07), transparent);
@@ -529,7 +534,10 @@ dialog:not([open]) { display: none; }
   .card-grid--short { --card-cols: 6; }
 }
 
-/* One swipeable row on a phone, the normal grid from tablet up. */
+/* One swipeable row on a phone, the normal grid from tablet up. In the row
+   every card takes the double bay (a tall photo stands in it at the size a
+   single bay gives it), so the cards share one price layout and none is
+   stretched to a narrower card's taller rows. */
 @media (max-width: 767.98px) {
   .card-grid--rail {
     grid-template-columns: none; grid-template-rows: repeat(5, auto); grid-auto-flow: column; grid-auto-columns: max-content;
@@ -538,8 +546,8 @@ dialog:not([open]) { display: none; }
     scrollbar-width: none;
   }
   .card-grid--rail::-webkit-scrollbar { display: none; }
-  .card-grid--rail .card { grid-column: auto; width: 44vw; scroll-snap-align: start; }
-  .card-grid--rail .card--wide { width: calc(88vw + var(--card-gap)); }
+  .card-grid--rail .card { grid-column: auto; width: calc(88vw + var(--card-gap)); scroll-snap-align: start; }
+  .card-grid--rail .card__bay { aspect-ratio: 11 / 8; --frame: 1.375; }
 }
 @media (min-width: 768px) {
   .card__name { font-size: .9375rem; }
@@ -564,11 +572,11 @@ dialog:not([open]) { display: none; }
 .price dt { font: 600 var(--fs-label)/1.2 var(--font-text); letter-spacing: .1em; text-transform: uppercase; color: var(--c-silver-3); }
 .price dd {
   margin-top: 5px;
-  font: 400 1rem/1.1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap;
-  font-size: clamp(.875rem, 10.4cqi, 1.0625rem);
+  font: 400 1rem/1.1 var(--font-display); font-variant-numeric: tabular-nums;
+  font-size: clamp(min(.875rem, 11.5cqi), 10.4cqi, 1.0625rem);
   color: var(--c-silver-1);
 }
-.price dd small { margin-left: 2px; font: 500 var(--fs-label)/1 var(--font-text); color: var(--c-silver-3); }
+.price dd small { display: inline-block; margin-left: 2px; font: 500 var(--fs-label)/1 var(--font-text); color: var(--c-silver-3); }
 /* Numbers not posted: a box the height of a priced card's two cells. */
 .price--ask {
   align-content: center; gap: 5px; min-height: 113px; padding: 10px 12px;
@@ -611,7 +619,7 @@ dialog:not([open]) { display: none; }
   border: 0; border-radius: var(--r-1);
   background-color: var(--c-raised); color: var(--c-silver-1);
   font: 400 1rem/1.35 var(--font-text);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  box-shadow: inset 0 0 0 1px var(--c-line-field);
   -webkit-appearance: none; appearance: none;
 }
 .textarea { min-height: 124px; resize: vertical; }
@@ -785,7 +793,7 @@ dialog:not([open]) { display: none; }
 /* The slip: the framed text message, in the request form and the text sheet. */
 .slip { background: var(--c-wall); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
 .slip__head {
-  display: flex; align-items: baseline; gap: 10px; padding: 12px var(--s-4);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 12px var(--s-4);
   border-bottom: 1px solid var(--c-line); font-weight: 600; color: var(--c-silver-1);
 }
 .slip__head .num { margin-left: auto; font-size: var(--fs-label); color: var(--c-silver-2); }
@@ -877,6 +885,8 @@ dialog:not([open]) { display: none; }
   .site-header__garage { padding: 0 10px; font: 600 var(--fs-label)/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--c-silver-2); }
   .site-header__garage-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .site-header__garage .icon-btn__count { position: static; letter-spacing: 0; }
+  /* The count's place is kept while the garage is empty, so the nav does not move when the first car is saved. */
+  .site-header__garage[data-count="0"] > .icon-btn__count { display: block; visibility: hidden; }
 }
 
 /* The menu: a full-screen sheet with Text and Call parked at thumb height. */
@@ -909,10 +919,10 @@ dialog:not([open]) { display: none; }
 .site-footer__grid { display: grid; gap: var(--s-5); padding-block: var(--s-7) var(--s-6); }
 .site-footer__lockup { width: 168px; }
 .site-footer__brand { display: grid; gap: var(--s-4); font-size: var(--fs-sm); color: var(--c-silver-2); }
-.site-footer__brand span { white-space: nowrap; }
+.site-footer__brand span { display: inline-block; }
 .site-footer__nav { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); margin-left: -2px; }
 .site-footer__nav a, .site-footer__contact a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 2px; }
-.site-footer__contact span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.site-footer__contact span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
 .site-footer__nav a { font: 600 var(--fs-label)/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--c-silver-1); }
 .site-footer__contact { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); font-size: var(--fs-sm); color: var(--c-silver-2); }
 .site-footer__contact a { color: var(--c-silver-1); text-decoration-color: var(--c-line-strong); }
@@ -983,7 +993,7 @@ dialog:not([open]) { display: none; }
 .sheet__close { position: absolute; right: 4px; top: 6px; }
 .sheet__number {
   justify-self: start; display: inline-flex; align-items: center; min-height: var(--tap);
-  font: 400 clamp(1.25rem, 6.6vw, 1.75rem)/1.1 var(--font-display); color: var(--c-silver-1); text-decoration: none;
+  font: 400 min(clamp(1.25rem, 6.6vw, 1.75rem), 8vw)/1.1 var(--font-display); color: var(--c-silver-1); text-decoration: none;
 }
 .sheet__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
 .sheet__actions > .btn--block, .sheet__actions > .btn--quiet { grid-column: 1 / -1; }
@@ -1089,7 +1099,7 @@ dialog:not([open]) { display: none; }
    18. Toast, skeleton, preview ribbon
    -------------------------------------------------------------------------- */
 .toast {
-  position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(var(--textbar-h, 0px) + var(--s-4) + var(--safe-b));
+  position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(max(var(--textbar-h, 0px), var(--safe-b)) + var(--s-4));
   width: max-content; max-width: calc(100% - 2 * var(--pad)); padding: 13px var(--s-4) 12px;
   background: #1c1d21 linear-gradient(90deg, transparent, #fff 20%, #fff 80%, transparent) 50% 0 / 50% 2px no-repeat;
   color: var(--c-silver-1); font: 600 var(--fs-sm)/1.35 var(--font-text); text-align: center;

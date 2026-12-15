@@ -20,7 +20,7 @@
   const WIDE = media('(min-width: 768px)'), CALM = media('(prefers-reduced-motion: reduce)');
   const DWELL = 5500;           // how long each car holds the hero's stage
   const el = {};
-  ['show', 'loading', 'segments', 'count', 'quiet', 'quiet-tag', 'cities', 'floor-kicker', 'floor-title', 'grid',
+  ['show', 'loading', 'segments', 'pause', 'count', 'quiet', 'quiet-tag', 'cities', 'floor-kicker', 'floor-title', 'grid',
     'all', 'all-label', 'real', 'ledger', 'gone', 'gone-grid'].forEach(k => { el[k] = $('[data-home-' + k + ']'); });
   if (!el.show || !el.grid) return;
 
@@ -85,7 +85,8 @@
     });
   }
 
-  let lead = [], slides = [], at = 0, timer = 0, sig = null, seen = true, held = false;
+  /* paused: the visitor stopped the cars (the button, or a touch on the stage), or they have all had their turn once. */
+  let lead = [], slides = [], at = 0, timer = 0, sig = null, seen = true, held = false, paused = false;
 
   function slideAt(i) {
     if (!slides[i]) {
@@ -101,11 +102,20 @@
     at = n;
   }
   /* The cars take turns only while that is welcome: motion allowed, the stage on screen, the tab in front,
-   * and nobody pointing at or focused on the car that is up. */
+   * nobody pointing at or focused on the car that is up, and not stopped. They go round once, back to the first. */
   const turning = () => lead.length > 1 && !CALM.matches;
   function queue() {
     clearTimeout(timer);
-    if (turning() && seen && !held && !doc.hidden) timer = setTimeout(advance, DWELL);
+    if (turning() && seen && !held && !paused && !doc.hidden) timer = setTimeout(advance, DWELL);
+  }
+  const PAUSE = 'M9 6v12M15 6v12', PLAY = 'M8 5.5v13l11-6.5z';
+  function pause(yes) {
+    paused = yes;
+    if (el.pause) {
+      el.pause.setAttribute('aria-pressed', String(yes));
+      el.pause.querySelector('path').setAttribute('d', yes ? PLAY : PAUSE);
+    }
+    queue();
   }
   function advance() {
     const n = (at + 1) % lead.length, slide = slideAt(n);
@@ -115,7 +125,7 @@
       if (gone || slides[n] !== slide) return;
       gone = true;
       showSlide(n);
-      queue();
+      if (n === 0) pause(true); else queue();
     };
     const one = () => { if (--left <= 0) go(); };
     if (!left) return go();
@@ -136,6 +146,7 @@
     hide(el.loading, true);
     el.segments.innerHTML = turning() ? cars.map(() => '<i></i>').join('') : '';
     hide(el.segments, !turning());
+    hide(el.pause, !turning());
     if (!cars.length) return;
     slideAt(0);
     showSlide(0);
@@ -152,7 +163,7 @@
   function mountFloor(cars) {
     const cols = parseInt(getComputedStyle(el.grid).getPropertyValue('--card-cols'), 10) || 2;
     const span = list => list.reduce((n, wide) => n + (wide ? 2 : 1), 0);
-    ui.mountCards(el.grid, cars, { tile: span(cars.map(isWide)) % cols !== 0, eager: 0 });
+    ui.mountCards(el.grid, cars, { tile: span(cars.map(isWide)) % cols !== 0, tileMax: 2, eager: 0 });
     let free = (cols - span(Array.from(el.grid.children).map(c => c.classList.contains('card--wide'))) % cols) % cols;
     const names = cars.map(c => c.car).join(' ');
     let hunts = HUNTS.filter(h => !h[1].test(names));
@@ -160,6 +171,14 @@
     for (let i = 0; free > 0 && i < hunts.length; i++, free--) {
       el.grid.insertAdjacentHTML('beforeend', ui.openBayHTML({ hunt: hunts[i][0], title: 'Hunting ' + hunts[i][0] + '?', sub: '' }));
     }
+  }
+
+  /* With a single car to show, that car is the hero's and the grid would only repeat it: the floor shows the six
+   * open-bay prompts of the empty home page instead (short bays in rows that always come out even). */
+  function mountBays() {
+    el.grid.innerHTML = HUNTS.map(h => ui.openBayHTML({ hunt: h[0], title: 'Hunting ' + h[0] + '?', sub: '' })).join('') +
+      ui.openBayHTML({ title: 'Hunting something else?', sub: '' });
+    el.grid.removeAttribute('aria-busy');
   }
 
   /* Already gone: the first sold cars that make one even row of four (a landscape photo takes two places).
@@ -206,10 +225,10 @@
     let picks = empty ? [] : JT.pickFeatured(cars, 6);
     if (!empty && !picks.length) picks = JT.sort(live, 'default').slice(0, 6);
     /* Landscape photos lead on the stage: it is a landscape frame. The car that leads there closes the grid
-     * below, so the same photo is not the first thing in both places. */
+     * below, so the same photo is not the first thing in both places. A lone car is never on the grid at all. */
     const onStage = picks.filter(isWide).concat(picks.filter(c => !isWide(c)));
-    const onGrid = picks.length > 1 ? picks.filter(c => c !== onStage[0]).concat(onStage[0]) : picks;
-    floorCars = empty ? null : onGrid;
+    const onGrid = picks.length > 1 ? picks.filter(c => c !== onStage[0]).concat(onStage[0]) : [];
+    floorCars = onGrid.length ? onGrid : null;
 
     /* The hero. While a car can be had today the big button is the inventory, with the count on it. When none
      * can (an empty floor, or every car listed is spoken for or still on its way) the big button becomes the
@@ -235,8 +254,9 @@
       if (el['floor-title']) el['floor-title'].innerHTML = deck ? 'On&nbsp;deck' : 'On the&nbsp;floor';
       /* "View all" only when there is more to see than the cars shown here. */
       setText(el['all-label'], 'View all ' + n.available + ' available');
-      hide(el.all, n.available <= picks.filter(c => c.status === 'AVAILABLE').length);
-      if (empty) { el.grid.innerHTML = ''; el.grid.removeAttribute('aria-busy'); } else mountFloor(onGrid);
+      hide(el.all, n.available <= onGrid.filter(c => c.status === 'AVAILABLE').length);
+      el.grid.classList.toggle('card-grid--short', !empty && !onGrid.length);
+      if (empty) { el.grid.innerHTML = ''; el.grid.removeAttribute('aria-busy'); } else if (onGrid.length) mountFloor(onGrid); else mountBays();
     });
 
     safely(() => {
@@ -265,9 +285,13 @@
     new IntersectionObserver(entries => { seen = entries[entries.length - 1].isIntersecting; queue(); }).observe(el.show);
   }
   doc.addEventListener('visibilitychange', queue);
+  const onPause = e => el.pause && el.pause.contains(e.target);
   el.show.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { held = true; queue(); } });
   el.show.addEventListener('pointerleave', () => { held = false; queue(); });
-  el.show.addEventListener('focusin', () => { held = true; queue(); });
+  /* A finger on the stage stops the cars for good: whatever it came to read stays put. */
+  el.show.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !onPause(e)) pause(true); });
+  if (el.pause) el.pause.addEventListener('click', () => pause(!paused));
+  el.show.addEventListener('focusin', e => { held = !onPause(e); queue(); });
   el.show.addEventListener('focusout', () => { held = false; queue(); });
   /* The car tapped on the stage: its photo is the one that grows into the car page's, where the browser can do that. */
   el.show.addEventListener('click', e => {

@@ -12,6 +12,10 @@
 @media (min-width: 768px) {
   .inv { padding-top: var(--s-6); }
 }
+/* Here the tab row stays pinned under the header, so a control the keyboard
+   brings into view has to stop below both. The row is one tab tall: 48px,
+   or the tab's own text and padding once larger text outgrows that. */
+html { scroll-padding-top: calc(var(--header-h) + var(--safe-t) + max(48px, 1.125rem + 29px) + var(--s-4)); }
 
 /* --------------------------------------------------------------------------
    Filters. Two sliders side by side at every width. Under 600px each readout
