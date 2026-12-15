@@ -38,7 +38,6 @@
   --home-fit: clamp(168px, calc(100vh - var(--header-h) - 16vw - var(--home-rest)), 62vw);
   --slide: .76; --bleed: var(--pad); --fade: 4%;
   --home-bay-h: min(var(--home-fit), calc(var(--slide) * 100vw / 1.5));
-  --home-bay-h: min(var(--home-fit), calc(var(--slide) * 100cqw / 1.5));
   /* The middle car's width: its share of the reel, and less when the first screen is short, so that its
      bay keeps a landscape photo's shape and the photo fills it instead of standing between two walls. */
   --slide-w: min(calc(var(--slide) * 100%), calc(var(--home-bay-h) * 1.5));
@@ -46,6 +45,12 @@
 }
 @supports (height: 1svh) {
   .home-show { --home-fit: clamp(168px, calc(100svh - var(--header-h) - 16vw - var(--home-rest)), 62vw); }
+}
+/* A custom property is never thrown out for holding a unit the browser does
+   not know, so the cqw line cannot simply follow the vw line: on iOS 15 it
+   would replace it and leave the bay with no height. */
+@supports (width: 1cqw) {
+  .home-show { --home-bay-h: min(var(--home-fit), calc(var(--slide) * 100cqw / 1.5)); }
 }
 .home-show__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--tap); margin-bottom: var(--s-1); }
 .home-show__label { color: var(--c-silver-2); }

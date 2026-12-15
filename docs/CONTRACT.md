@@ -205,7 +205,7 @@ A bay is one lit space: lamp at the top, wall, floor line at the bottom. It is t
   - `height: 34svh; --bay-h: 34svh;` (`--bay-h` = the same length as its height, or as its `max-height` when the height is capped).
 
   A bay that declares neither shows its photo whole but small: that is the sign that the declaration is missing.
-- **The plate is the photo's box.** It stands on the bay's bottom edge, centred, at the photo's own ratio (`--ar`), as wide as the bay allows. A photo wider than the bay leaves wall above it, with the lamp. A photo taller than the bay loses up to 5% from its top, then stands narrower with wall at its sides. Nothing is ever cropped sideways.
+- **The plate is the photo's box.** It stands on the bay's bottom edge, centred, at the photo's own ratio (`--ar`), as wide as the bay allows. A photo wider than the bay leaves wall above it, with the lamp. A photo taller than the bay loses up to 5% from its top, then stands narrower with wall at its sides. Nothing is ever cropped sideways. The plate states its width twice (`width` and `min-width`, both `--plate-w`): without the second, Safari makes a plate that `max-height` cut short narrower than Chrome does.
 - Until the photo paints, the plate's tone and `.bay__ph` (the car's name) show, so a card that is still loading never looks like an open bay. The top 12% of every photo is feathered into the wall.
 - With `p = JT.photo(file)`: cards and rails use the card photo (`p.thumb` with `p.tw` / `p.th`), or the full photo when `p.thumb` is null; a stage uses the full photo (`p.src` with `p.w` / `p.h`). `--ar` is `p.w / p.h` either way, written with four decimals.
 - For a car's first photo, when it is measured and `car.focus` matches `/^\d{1,3}% \d{1,3}%$/`, put the focus on the image: `style="object-position:{focus}"`. It decides which edge gives up those few percent. It cannot cause a sideways crop.
@@ -253,6 +253,7 @@ Other bay pieces:
 ```
 
 - **Keep the five rows in this order** (bay, status, name, meta, price). Rows are shared across a grid row through subgrid, so names and prices line up; leave a row's element in place even when it is empty. `.card__count` and `.card__save` are positioned over the bay and come last.
+- **A card bay's shape lives on the card, not on the bay.** Where the browser has subgrid, `.card::before` is an unseen sizer standing in the bay's cell: it gives the first row its height from the card's width (2:3; 11:8 for `.card--wide` and in the phone rail; 4:3 in `.card-grid--short`), and the bay stretches over it. A stretched grid item that carries its own `aspect-ratio` comes out 0 × 0 in Safari, which is how every card photo vanished on iPhones on Dec 15 2026. A new bay shape needs a sizer line beside it at the end of section 9 in `site.css`. Without subgrid (iOS 15) the card is a flex column and the bay keeps its own ratio.
 - `.card--wide`: a double bay (two columns, 11:8). Use it when the first photo is measured and `w / h >= 1.2`. Everything else (portrait, near-square, not measured, no photo) is a single bay (2:3).
 - `.card--span3`: the Open bay tile across three columns, only where it closes a four-column grid after one single bay. Its bay has no ratio of its own and takes the row's height.
 - The whole card is clickable through `.card__link` (a stretched link). The save button sits above it and does not navigate.

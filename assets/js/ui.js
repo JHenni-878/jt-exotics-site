@@ -842,6 +842,8 @@
     doc.addEventListener('click', onPress, true);
     doc.addEventListener('click', onClick);
     doc.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
+    /* iPhone Safari only shows a button's pressed (:active) style when something on the page listens for touchstart. */
+    doc.addEventListener('touchstart', () => {}, { passive: true });
     doc.addEventListener('close', e => tidy(e.target), true);
     doc.addEventListener('cancel', e => setTimeout(() => tidy(e.target), 0), true);
     doc.addEventListener('error', onImageError, true);
