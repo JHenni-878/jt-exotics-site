@@ -19,7 +19,7 @@ The look is a showroom at night: a near-black room, silver type, one brushed-met
 | **Michroma** is for display headings, decorative kickers and numerals. **Instrument Sans** is everything else. | Car names are never in Michroma (`.title`, `.card__name`). Button labels are Instrument Sans 600, sentence case. |
 | **Motion is an extra.** Every animation sits inside `@media (prefers-reduced-motion: no-preference)` and only moves `transform` and `opacity`. | Nothing may wait for an animation to become usable. No `filter: blur`, no `backdrop-filter`, anywhere. |
 
-Breakpoints (min-width): **480** header "Text or call Jude" appears · **600** wider gutters · **768** four-column grid, inline nav, phone text bar and menu go away, sheets become centred dialogs · **820** the header wordmark moves beside the mark · **900** roomier nav · **1024** "Garage" label · **1100** widest gutters. The price block switches layout on its own width (280px), not the screen's.
+Breakpoints (min-width): **480** header "Call or text" appears · **600** wider gutters · **768** four-column grid, inline nav, phone text bar and menu go away, sheets become centred dialogs · **820** the header wordmark moves beside the mark · **900** roomier nav · **1024** "Garage" label · **1100** widest gutters. The price block switches layout on its own width (280px), not the screen's.
 
 ## 2. Tokens
 
@@ -77,7 +77,7 @@ Read by the script: `--card-cols` on `.card-grid` (2 on phones, 4 from 768px). A
 ```
 
 5. Lists of cars: `JT.ui.skeletonCards(grid, n)` on a `.card-grid`, then `await JT.ready`, then `JT.ui.mountCards(...)`, and again on `JT.onChange`.
-6. Every "Text Jude" control is a real `<a>` with a `data-text…` attribute (section 7). Written in static HTML it carries the general message in full, so it works before the script runs; the script then sets the right one (a `<button>` with the same attributes also works, but only once the script runs, so prefer the link):
+6. Every text control ("Text us", "Inquire about this vehicle") is a real `<a>` with a `data-text…` attribute (section 7). Written in static HTML it carries the general message in full, so it works before the script runs; the script then sets the right one (a `<button>` with the same attributes also works, but only once the script runs, so prefer the link):
    `href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory."`
    In script, never build an `sms:` address by hand (`JT.sms(JT.msg…)` does it), and never put a price into a text.
 7. Anything page-specific (the hero composition, the gallery, the filter layout) goes in the page's CSS using the tokens. If a shared component needs a variant, ask for it; do not restyle it from a page file.
@@ -87,13 +87,14 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 
 | Page part | Pieces |
 |---|---|
-| Home hero | `.display.display--1`, `.lede`, a `.bay` stage sized in `svh` + `.floor` with the caption (`.title` or body text, one `.badge`, the numbers), `.slab`, `.btn--secondary.btn--block.btn--split` |
+| Home hero | `.kicker`, `.display.display--1`, `.lede`; the High-demand inventory carousel (a `.kicker` label, a row of `.home-slide`s, each a `.bay` stage sized in `svh` + `.floor` with the caption: `.title` or body text, one `.badge`, the numbers; `.segments` under it); `.slab`, `.btn--secondary.btn--block.btn--split` |
 | Credit check / Bank / Approval rows | `.facts` |
-| Cities line, proof strip, count lines | `.label` (in a `.cluster` for a strip) |
+| Places line (fixed text since Revision 1), proof strip, count lines | `.label` (in a `.cluster` for a strip) |
 | On the floor, More on the floor | `.section-head` + `.card-grid` (`.card-grid--rail` for a short row) |
 | Is this legit? | `.section-head` + `.steps.steps--cols` for the four questions, then a `.cluster` of `.badge` for the status ledger |
 | Already gone | `.section-head` + `.card-grid.card-grid--rail`, cards built with `placard: true, save: false, count: false`. The Sold placard is the status there, so those cards carry no badge under the bay. |
 | How it works, What happens next | `.steps` |
+| How It Works: What lease to own means, the three options | `.section-head`, `.bay` (the Example panel), `.label`, `.num`; arranged by page CSS `.how-mean`, `.how-example`, `.how-block`, `.how-options` |
 | Empty floor | the stage as `.bay.bay--open` with a `.bay__placard`, then `.card-grid.card-grid--short` of prompts (the home page's featured grid shows the same six prompts when its one car is already on the stage) |
 | Inventory filters | `.sticky-bar` > `.tabs`; `.range` twice; `.search`; a `.select.input--sm` for the sort; the count line as `.label` |
 | Filter or tab comes up empty | `.bay.empty` |
@@ -148,18 +149,18 @@ Icons are inline SVG: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
 ### 6.1 Buttons
 
 ```html
-<a class="btn btn--primary" href="…" data-text="general">{icon text} Text Jude</a>
+<a class="btn btn--primary" href="…" data-text="general">{icon text} Text us</a>
 <a class="btn btn--secondary" href="/request/">Request a Vehicle</a>
 <a class="btn btn--quiet" href="/inventory/">View all 7 available {icon arrow}</a>
 <button class="btn btn--secondary btn--sm" type="button">{icon share} Share this car</button>
-<a class="btn btn--secondary btn--block btn--split" href="…" data-text="general">{icon text} Text Jude <span class="btn__meta">832-995-6761</span></a>
+<a class="btn btn--secondary btn--block btn--split" href="…" data-text="general">{icon text} Text us <span class="btn__meta">832-995-6761</span></a>
 ```
 
 - `.btn--primary` brushed metal · `.btn--secondary` hairline outline · `.btn--quiet` underlined text link, 44px tall.
 - Sizes: default 52px · `.btn--sm` 44px · `.btn--block` full width · `.btn--split` label left, `.btn__meta` right (the hero's second button).
 - States: `:hover` (pointer devices only), `:active`, `:focus-visible`, disabled (`disabled` on a `<button>`, `aria-disabled="true"` on an `<a>`), and switched on (`aria-pressed="true"` on a toggle such as Save to garage: a bright edge and a filled icon).
 - Works on `<a>` and `<button>`. Always `type="button"` on buttons that do not submit.
-- The car button is `.btn--primary.btn--block` with the labels from COPY.md, the same on phone and desktop. Under it: `<p class="fine">Opens a text to Jude with this car already typed in.</p>`
+- The car button is `.btn--primary.btn--block` with the labels from COPY.md, the same on phone and desktop. Under it: `<p class="fine">Opens a text with this car already typed in.</p>`
 - **Icon button:** `<button class="icon-btn" type="button" aria-label="Next photo">{icon next}</button>`, a 44px square with an icon and a hover tint. Always give it an `aria-label`. A count bubble inside it is `<span class="icon-btn__count">3</span>`, hidden while the button carries `data-count="0"`. One that opens something on the page carries `aria-expanded`, and is lit along its bottom edge while that is `true`.
 
 ### 6.2 The slab (the hero button)
@@ -175,7 +176,7 @@ Icons are inline SVG: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
 ```
 
 - The live count line goes in `.slab__sub`; hide the span (`hidden`) until the count is known.
-- **Empty floor:** the slab becomes the text: label `Text Jude what you're hunting`, sub `<span class="num">832-995-6761</span>`, `{icon text}` in `.slab__go`, `data-text="hunt"`. View Available Inventory drops to a small split button: `<a class="btn btn--secondary btn--sm btn--block btn--split" href="/inventory/">View Available Inventory <span class="btn__meta">Restocking</span></a>`.
+- **Empty floor:** the slab becomes the text: label `Tell us what you're hunting`, sub `<span class="num">832-995-6761</span>`, `{icon text}` in `.slab__go`, `data-text="hunt"`. View Available Inventory drops to a small split button: `<a class="btn btn--secondary btn--sm btn--block btn--split" href="/inventory/">View Available Inventory <span class="btn__meta">Restocking</span></a>`.
 - A light sweeps across it once after load (motion allowed only). It does not loop.
 
 ### 6.3 Status badge
@@ -267,12 +268,12 @@ Other bay pieces:
   <div class="bay card__bay bay--open"></div>
   <p class="card__status"><span class="kicker">Open bay</span></p>
   <h3 class="card__name">Don't see it?</h3>
-  <p class="card__meta">Tell Jude what you're hunting.</p>
+  <p class="card__meta">Tell us what you're hunting.</p>
   <span class="card__price card__cta">Request a Vehicle {icon arrow}</span>
 </a>
 ```
 
-A prompt is the same markup with `data-text="hunt" data-hunt="a G-Wagon"` (the script sets the `href`), name `Hunting a G-Wagon?`, an empty meta row (`<p class="card__meta"></p>`) and CTA `Text Jude`. The last prompt, `Hunting something else?`, is a plain link to `/request/` with an empty meta row and CTA `Request a Vehicle`. Six tiles in a row say one thing each: the question and the action.
+A prompt is the same markup with `data-text="hunt" data-hunt="a G-Wagon"` (the script sets the `href`), name `Hunting a G-Wagon?`, an empty meta row (`<p class="card__meta"></p>`) and CTA `Text us`. The last prompt, `Hunting something else?`, is a plain link to `/request/` with an empty meta row and CTA `Request a Vehicle`. Six tiles in a row say one thing each: the question and the action.
 
 **Skeleton** (while `JT.ready` is pending): the lamp is low, the rows are kept.
 
@@ -306,11 +307,11 @@ Which cells, tested in this order (sold cars follow the same rules; `card--sold`
 
 | When | Cells |
 |---|---|
-| `car.downNum === null && car.moNum === null` (numbers not posted) | No `dl`. `<p class="price price--ask"><b>Numbers coming</b><span>Ask Jude</span></p>`: a box the height of a priced card's price area, so the grid does not jump. |
+| `car.downNum === null && car.moNum === null` (numbers not posted) | No `dl`. `<p class="price price--ask"><b>Numbers coming</b><span>Ask us</span></p>`: a box the height of a priced card's price area, so the grid does not jump. |
 | `car.sale` (for sale only) | One `--wide` cell: `For sale`, `JT.money(car.down)`. |
 | otherwise | `Down` and `Monthly`. Add a `--wide` cell `Or buy it`, `JT.money(car.salePrice)`, when `car.saleNum !== null`. |
 
-Leave out the `<small>/mo</small>` when `car.moNum` is null. `.price--lg` on the `dl` is the car page's size, with labels `Down`, `Monthly`, `Or buy it outright`, and for a sale-only car a single `--wide` cell `Asking price` (set large automatically). Its ask box reads `Numbers coming` / `Text Jude and he'll get them`. Directly under the car page's block: `<p class="fine">No credit check. Your down payment is your approval.</p>`
+Leave out the `<small>/mo</small>` when `car.moNum` is null. `.price--lg` on the `dl` is the car page's size, with labels `Down`, `Monthly`, `Or buy it outright`, and for a sale-only car a single `--wide` cell `Asking price` (set large automatically). Its ask box reads `Numbers coming` / `Text us and we'll get them`. Directly under the car page's block: `<p class="fine">No credit check. Your down payment is your approval.</p>`
 
 ### 6.7 Fact list
 
@@ -329,14 +330,15 @@ Hairline rows, label left, value right. Also used for the home page's three rows
 <div class="field">
   <label class="field__label" for="rq-name">Name</label>
   <input class="input" id="rq-name" type="text" autocomplete="given-name" aria-describedby="rq-name-err">
-  <p class="field__error" id="rq-name-err" hidden>Add your name so Jude knows who's texting.</p>
+  <p class="field__error" id="rq-name-err" hidden>Add your name so we know who's texting.</p>
 </div>
 <div class="field">
   <label class="field__label" for="rq-want">What are you looking for?</label>
   <textarea class="textarea" id="rq-want"></textarea>
 </div>
-<select class="select" id="rq-down"> … </select>
 ```
+
+The request page's two budget groups are tap-to-pick radio rows (`<fieldset id="rq-down">` and `<fieldset id="rq-monthly">`, choices from `JT.BUDGETS`, page CSS `.rq__opt`). Nothing is picked at first; both are required and show the same inline error as the Name field. `.select` is still the shared select (the inventory sort uses it).
 
 - States: hover, `:focus`, `aria-invalid="true"` (warm outline; show the `.field__error`), `:disabled`. All controls are 16px so iOS does not zoom.
 - `.input--sm` on an `.input` or `.select` makes it 44px tall for a toolbar.
@@ -394,14 +396,14 @@ Range slider (the script sets `--fill` on every `input` event, and the text of t
 </header>
 
 <ol class="steps steps--cols">
-  <li><h3 class="steps__title">Pick your car.</h3><p>Browse what's available, or tell Jude what you're hunting.</p></li>
+  <li><h3 class="steps__title">Pick your car.</h3><p>Browse what's available, or tell us what you're hunting.</p></li>
 </ol>
 
 <div class="bay empty">
   <p class="kicker">Nothing matches</p>
   <h2 class="display">Nothing in that range&nbsp;yet.</h2>
-  <p class="lede">Widen the sliders, or tell Jude your numbers and he'll find the car.</p>
-  <div class="cluster cluster--fill"><button class="btn btn--secondary" type="button">Reset filters</button><a class="btn btn--primary" data-text="hunt" href="…">{icon text} Text Jude</a></div>
+  <p class="lede">Widen the sliders, or tell us your numbers and we'll find the car.</p>
+  <div class="cluster cluster--fill"><button class="btn btn--secondary" type="button">Reset filters</button><a class="btn btn--primary" data-text="hunt" href="…">{icon text} Text us</a></div>
 </div>
 
 <div class="bay bay--open bay--sign">
@@ -409,9 +411,9 @@ Range slider (the script sets `--fill` on every `input` event, and the text of t
     <div class="sign__words">
       <p class="kicker">Step one</p>
       <h2 class="display">Ready when you&nbsp;are.</h2>
-      <p class="lede">Text Jude and he'll tell you what's available&nbsp;today.</p>
+      <p class="lede">Text us and we'll tell you what's available&nbsp;today.</p>
     </div>
-    <div class="cluster cluster--fill"><a class="btn btn--secondary" href="/inventory/">View Available Inventory</a><a class="btn btn--primary" data-text="general" href="…">{icon text} Text Jude</a></div>
+    <div class="cluster cluster--fill"><a class="btn btn--secondary" href="/inventory/">View Available Inventory</a><a class="btn btn--primary" data-text="general" href="…">{icon text} Text us</a></div>
   </div>
 </div>
 ```
@@ -425,7 +427,7 @@ Range slider (the script sets `--fill` on every `input` event, and the text of t
 
 ```html
 <div class="slip">
-  <p class="slip__head"><span class="label">To</span> Jude <span class="num">832-995-6761</span></p>
+  <p class="slip__head"><span class="label">To</span> JT Exotics <span class="num">832-995-6761</span></p>
   <div class="slip__body"> …the form's fields and its button… </div>
   <p class="slip__foot fine">Nothing is sent until you hit send in your own messages app.</p>
 </div>
@@ -450,6 +452,8 @@ For a finished message use `<p class="slip__body slip__msg">{message}</p>` in pl
 `header.html`: skip link, `<header class="site-header">`, the menu dialog.
 `footer.html`: `<footer class="site-footer">`, the phone text bar, the text sheet, the garage drawer, the lightbox, the toast.
 
+**Wording in the partials and helpers (Revision 1).** Labels never carry the owner's name; the pre-typed messages (`JT.msg.*`) still open "Yo Jude!". Header button `Call or text` · menu and sheet text button `Text us`, call button `Call` · phone text bar `Text us` (group label `Call or text`, call icon `Call`) · sheet title `Text JT Exotics`, slip `To JT Exotics`, QR line `Scan to text us from your phone.` · garage `Save the cars you like, then text us the whole list.` and `Text my list` · footer place line `Delivery available anywhere in the United States.` (the Instagram link stays). Helpers: `JT.ui.carCta(car).label` (car button and phone text bar), `JT.ui.priceHTML(car)` ask box (`Ask us` / `Text us and we'll get them`), `JT.ui.openBayHTML(o)` (`Tell us what you're hunting.` / CTA `Text us`). The request form's budget choices are `JT.BUDGETS.down` and `JT.BUDGETS.monthly`.
+
 Everything below works as plain HTML before the script runs (links go where they say, the text links open a general text). The script upgrades it.
 
 The classes inside the partials (`.skip-link`, `.site-header…`, `.menu…`, `.site-footer…`, `.textbar…`, `.sheet…`, `.drawer…`, `.lightbox…`) belong to those elements only. Do not reuse them in a page and do not restyle them. The script finds everything in the partials through the `data-*` hooks below, never through a class.
@@ -468,7 +472,7 @@ The header draws the ceiling light for every page: a hairline of light under it 
 | `data-text="hunt"` | Any link or button | With `data-hunt="a G-Wagon"`: `JT.msg.hunt('a G-Wagon')`. Without: the empty-inventory message (`JT.msg.hunt('')`). |
 | `data-text-car="{slug}"` | Any link or button | `JT.msg.car(JT.bySlug(slug))`. The general message until the car is known (before `JT.ready`, or a slug that is not on the board). |
 | `data-text-body="{message}"` | Any link or button | Exactly this message; it wins over the three above. `JT.ui.textLink(el, body)` writes it. Fill it from script with a `JT.msg.*` result; never type a message into HTML. |
-| `data-text-sheet` | With any of the four above | Always open the text sheet, on touch devices too. For controls labelled "Text or call Jude" (header button, footer number). |
+| `data-text-sheet` | With any of the four above | Always open the text sheet, on touch devices too. For controls labelled "Call or text" (header button, footer number). |
 | `data-garage-toggle="{slug}"` | Save buttons (cards, car page), anywhere | A click toggles `JT.garage` and shows a toast. `aria-pressed` is kept current on every button for that slug at once, wherever it is. An optional child `[data-garage-label]` gets the text `Save to garage` / `Saved`. The `aria-label` is left as written. |
 | `data-garage-remove="{slug}"` | The Remove button of each row in the garage drawer (written by the script) | Takes that car out of the garage and moves focus to the next row (8.7). |
 | `data-copy="message\|number"` | The two copy buttons in the text sheet; a page may use them too | Copies the message beside it, or the phone number, and says so in place (8.4). |
@@ -506,6 +510,7 @@ Every state the CSS or a screen reader picks up, and how it is switched on. Noth
 | Sheet shows a QR code | `sheet--qr` on `#jt-text`, `[data-text-qr]` un-hidden | `JT.ui.openText` |
 | Reveal not yet seen | `reveal is-waiting` on a `.reveal` or `[data-reveal]` block | `JT.ui.reveal` |
 | The photo that morphs between pages | `vt-photo` on one `.bay__plate` | ui.js, car page |
+| Home carousel position | `is-on` (the middle car), `is-near` (the cars peeking either side), `is-far` (the rest) on `.home-slide`; `home-show--solo` on `[data-home-show]` with one car (no peeks, segments or movement) | home.js |
 | Photo reached (segments) | `is-on` on `.segments > i` | lightbox, gallery |
 | Lightbox strip easing to rest | `is-sliding` on `.lightbox__track` | `JT.ui.lightbox` |
 | Lightbox photo measured | `lightbox__img--sized` on `.lightbox__img` | `JT.ui.lightbox` |
@@ -519,7 +524,7 @@ Every state the CSS or a screen reader picks up, and how it is switched on. Noth
 | Preview mode showing | `aria-current="true"` on that ribbon link | ui.js |
 | Preview ribbon on the page | `has-ribbon` on `<html>`; `open` on the ribbon while it is expanded | ui.js, local preview only |
 
-Header behaviour by width, all CSS: under 480px the bar is mark · Inventory · garage (only when it holds cars) · menu. From 480px "Text or call Jude" joins. From 768px: the mark with the EXOTICS wordmark (under it at first, beside it from 820px), inline nav, garage, "Text or call Jude"; the menu button, the phone Inventory link and the phone text bar are gone. From 1024px the garage button reads "Garage".
+Header behaviour by width, all CSS: under 480px the bar is mark · Inventory · garage (only when it holds cars) · menu. From 480px "Call or text" joins. From 768px: the mark with the EXOTICS wordmark (under it at first, beside it from 820px), inline nav, garage, "Call or text"; the menu button, the phone Inventory link and the phone text bar are gone. From 1024px the garage button reads "Garage".
 
 ## 8. `JT.ui`: what `assets/js/ui.js` provides
 
@@ -548,9 +553,9 @@ JT.ui.bayHTML(car, { cls, file, full, eager, alt, placard })
                                     // alt: default ''. placard: true adds the Sold placard on a sold car (and nothing on any other).
                                     // Every image is decoding="async". car.focus goes on the car's first photo only.
 JT.ui.carCta(car)                   // { label, sub } for the car button and the phone text bar:
-                                    //   sold → 'Text Jude for one like it' · deposit pending → 'Text Jude to get in line' ·
-                                    //   status COMING SOON → 'Text Jude for first dibs' · no down and no monthly → 'Text Jude for the numbers' ·
-                                    //   otherwise 'Text Jude about this car'.
+                                    //   sold → 'Text us for one like it' · deposit pending → 'Text us to get in line' ·
+                                    //   status COMING SOON → 'Text us for first dibs' · no down and no monthly → 'Text us for the numbers' ·
+                                    //   otherwise 'Inquire about this vehicle'.
                                     //   sub = JT.ui.priceLine(car, { short: true }); '' for a sold car and when there are no numbers.
 ```
 
@@ -561,7 +566,7 @@ Cards are built by `mountCards` only. Each is the `<article class="card …">` o
 ```js
 JT.ui.openBayHTML({ title, sub, cta, href, hunt, wide, span, kicker = 'Open bay', heading = 'h3' })
 ```
-Returns the open-bay `<a class="card">` of 6.5. With `hunt: 'a G-Wagon'` it adds `data-text="hunt" data-hunt="…"` and the href of that text, and the CTA reads `Text Jude`. `wide: true` (or `span: 2`) adds `card--wide`; `span: 3` adds `card--span3`, a tile across three columns whose bay takes the row's height. Defaults are the request tile's words and `href="/request/"`; pass `sub: ''` for a prompt (the empty meta row stays in the markup).
+Returns the open-bay `<a class="card">` of 6.5. With `hunt: 'a G-Wagon'` it adds `data-text="hunt" data-hunt="…"` and the href of that text, and the CTA reads `Text us`. `wide: true` (or `span: 2`) adds `card--wide`; `span: 3` adds `card--span3`, a tile across three columns whose bay takes the row's height. Defaults are the request tile's words and `href="/request/"`; pass `sub: ''` for a prompt (the empty meta row stays in the markup).
 
 ```js
 JT.ui.skeletonCards(container, n = 4) // writes n skeleton cards (6.5) into a .card-grid and sets aria-busy="true" on it
@@ -597,23 +602,23 @@ JT.ui.openText(body, from)                    // opens #jt-text with this messag
 - `textLink(el, body)` writes `body` into `data-text-body` (`null` takes it off, and the element goes back to what its other attributes say), adds `data-text-sheet` when `sheet` is true, and sets the `href`. It adds no listener; the click is handled like any other text control's.
 - **On click** (a plain click or keyboard activation; a click with a modifier key, or one another listener has already prevented, is left alone): when the control has `data-text-sheet`, or the visitor is at a desk, the default is prevented and the sheet opens with the message. Otherwise an `<a>` simply follows its `sms:` link and a `<button>` goes to the same address. If the sheet cannot open (no dialog on the page, or a browser without `showModal`), the link is followed as it would be on a phone.
 - **At a desk** means `matchMedia('(hover: hover) and (pointer: fine)')` matches and the user agent is not a phone's (`/Mobi|Android|iP(hone|od)/i`). A phone with a stylus or a mouse still goes straight to Messages.
-- `openText(body, from)` puts `body` (default: the general message) in `[data-text-message]` as text, sets `[data-text-send]`'s `href` to `JT.sms(body)`, empties `[data-text-status]`, and at a desk draws the code: `[data-text-qr-code].innerHTML = JT.qr.svg(JT.smsQr(body), { label: 'Scan to text Jude' })` inside `try`/`catch`, then gives the `<svg>` its `width` and `height`: a whole number of screen pixels a module, the most that fit 244px (never style that `<svg>` to a width; stretched, its modules come out uneven and a camera struggles). `.sheet__qr-code` is the white plate that takes the code's size. On success `[data-text-qr]` is un-hidden and the dialog gets `sheet--qr`. With no `JT.qr`, a message too long for a code or for modules of at least 2px, or away from a desk, the code stays hidden and the class comes off: the sheet is complete without it. When `from` (the control that asked) is inside the menu, the menu closes first. Then `showModal()`.
+- `openText(body, from)` puts `body` (default: the general message) in `[data-text-message]` as text, sets `[data-text-send]`'s `href` to `JT.sms(body)`, empties `[data-text-status]`, and at a desk draws the code: `[data-text-qr-code].innerHTML = JT.qr.svg(JT.smsQr(body), { label: 'Scan to text us from your phone' })` inside `try`/`catch`, then gives the `<svg>` its `width` and `height`: a whole number of screen pixels a module, the most that fit 244px (never style that `<svg>` to a width; stretched, its modules come out uneven and a camera struggles). `.sheet__qr-code` is the white plate that takes the code's size. On success `[data-text-qr]` is un-hidden and the dialog gets `sheet--qr`. With no `JT.qr`, a message too long for a code or for modules of at least 2px, or away from a desk, the code stays hidden and the class comes off: the sheet is complete without it. When `from` (the control that asked) is inside the menu, the menu closes first. Then `showModal()`.
 - `[data-copy="message"]` copies the text of the `[data-text-message]` in the same dialog, `[data-copy="number"]` copies `JT.config.phoneDisplay`, both through `JT.ui.copy`. Feedback stays in place: the button's text becomes `Copied` (or `Copy failed`) for 1.6s, and the `[data-text-status]` in the same dialog (a hidden live region) is set to `Message copied`, `Number copied` or `Copy failed`. No toast here: a toast lives on the page, behind an open dialog. On a page, outside any dialog, the two hooks work the same way with the page's own `[data-text-message]` and `[data-text-status]` (the request page's ready message); a page that uses `data-copy="message"` must have its own `[data-text-message]`.
 - The messages are exactly what `JT.msg.*` returns. Nothing is appended.
 
 ### 8.5 The phone text bar
 
 ```js
-JT.ui.setTextBar({ label, body, sub })   // replace its content. label: default 'Text Jude'. body: default the general message
+JT.ui.setTextBar({ label, body, sub })   // replace its content. label: default 'Text us'. body: default the general message
 JT.ui.setTextBar(null)                   // no bar on this page
 ```
 - Sets `[data-textbar-label]` text, `[data-textbar-sub]` text (`hidden` when empty), and makes `[data-textbar-link]` a text link for `body`. `null` sets `hidden` on `[data-textbar]`; a later call with an object shows it again.
 - **Phones only.** From 768px the bar is not displayed, whatever is set.
 - **Measured, never hard-coded:** after every change, on `resize`, when the screen crosses 768px and whenever the bar's own size changes (`ResizeObserver`), the script writes `--textbar-h` on `<html>`: the bar's `offsetHeight` plus the 1px line above it, or `0px` when the bar is hidden or not displayed. The CSS estimate on phones is the same 73px, so nothing moves when the script takes over.
 - **It never covers the last content.** The footer's bottom padding is `--textbar-h`, so the footer's last line always ends above the bar, and the strip behind the bar is the footer's own colour. The page itself is not padded. `scroll-padding-bottom` on `<html>` keeps whatever is scrolled into view (a focused control, an anchor) clear of the bar. The toast and the preview ribbon sit `--textbar-h` above the bottom edge. The bar's own bottom padding takes in the safe area.
-- **Never doubled:** the bar steps away (`is-away`) while a Text Jude button is on screen: every `.btn`, `.slab` and `.card` inside `<main>` that is a text control, plus anything inside `<main>` marked `data-textbar-yield` (a hero whose button arrives late, a button that texts Jude some other way such as the request form's). IntersectionObserver, at least half on screen, not counting the 56px under the header. Inline text links in a sentence do not count. The footer's padding does not change while the bar is away. The watched set is collected again in `upgrade()`.
+- **Never doubled:** the bar steps away (`is-away`) while a text button is on screen: every `.btn`, `.slab` and `.card` inside `<main>` that is a text control, plus anything inside `<main>` marked `data-textbar-yield` (a hero whose button arrives late, a button that sends a text some other way such as the request form's). IntersectionObserver, at least half on screen, not counting the 56px under the header. Inline text links in a sentence do not count. The footer's padding does not change while the bar is away. The watched set is collected again in `upgrade()`.
 - **Never over a field:** while an `input` (other than a range, checkbox, radio, button or submit) or a `textarea` has focus, the bar is away, so it cannot sit between the field and the keyboard. A focused `<select>` does not move it.
-- **It starts away.** The partial ships the bar with `is-away`. It comes in on the first observer report, or, on a page with no button to wait for, once `DOMContentLoaded` has passed (every deferred script has run by then). So the bar never flashes in over a first screen that has its own Text Jude button, as long as that button is in the page by then: write the first screen's button in the static HTML, or mark the hero `data-textbar-yield`. With scripting switched off the bar is simply there (`@media (scripting: none)`).
+- **It starts away.** The partial ships the bar with `is-away`. It comes in on the first observer report, or, on a page with no button to wait for, once `DOMContentLoaded` has passed (every deferred script has run by then). So the bar never flashes in over a first screen that has its own text button, as long as that button is in the page by then: write the first screen's button in the static HTML, or mark the hero `data-textbar-yield`. With scripting switched off the bar is simply there (`@media (scripting: none)`).
 - **Lift:** `--textbar-lift` is `50px` in Instagram's and Facebook's own browsers on iPhone (a user agent with `iPhone`, `iPad` or `iPod` and `Instagram`, `FBAN` or `FBAV`), which draw a toolbar over the bottom of the page, and 0 everywhere else. It is extra padding under the bar's buttons and is part of the measured height. This still needs a check on a real phone.
 - The car page calls `JT.ui.setTextBar({ label: cta.label, sub: cta.sub, body: JT.msg.car(car) })` with `cta = JT.ui.carCta(car)`.
 
@@ -684,7 +689,7 @@ JT.ui.share({ title, text, url })     // Promise<boolean>. url: default location
 - `has-modal` is on `<html>` while any dialog is open, and comes off when no `dialog[open]` remains. What follows a dialog closing (that class, `aria-expanded` on the menu button, emptying the lightbox, the focus fallback below) runs at once when the script closes it. When the browser closes it (Escape) it runs on the tick after the dialog's `cancel` event and again on its `close` event, which a browser may hold back while the page is hidden. Running twice changes nothing.
 - A click whose `event.target` is the dialog element itself is a click on the backdrop: it closes the text sheet and the garage drawer, provided the press began on the backdrop too (a drag that ends there does not close). The menu and the lightbox cover the whole screen.
 - Dialogs stack: the text sheet opens over the garage drawer and closing it returns to the drawer. Opened from the menu, the sheet replaces it.
-- First focus is set in the HTML with `autofocus` (the menu's close button, the sheet's Text Jude). The drawer and the lightbox take the browser's default, their close button. Focus is not moved by script on open.
+- First focus is set in the HTML with `autofocus` (the menu's close button, the sheet's Text us). The drawer and the lightbox take the browser's default, their close button. Focus is not moved by script on open.
 - On close, focus goes back to the control that opened the dialog: the link or button whose click opened it, otherwise whatever had focus at the time. The browser does this itself when that control had focus; Safari does not focus a button that is tapped, so the script does it there. A dialog that a page opens outside a click (after an `await`, from a timer) goes back to whatever had focus before it.
 - A link to a page (`/…` or `http…`) followed inside any dialog closes that dialog, so Back never returns to an open overlay.
 - Styling is by class only, so the style guide draws each one open as a plain `<div>` with the same classes.
@@ -734,7 +739,8 @@ JT.ui.isDarkPhoto(img)              // Promise<boolean>: after the image loads, 
 - Do not crop a car photo sideways, and do not show one without its bay.
 - Do not use lot, bay or stock numbers.
 - Do not add `filter: blur`, `backdrop-filter`, CSS nesting, `@import` or another web font.
-- Do not leave anything looping. A loop a page needs (the hero's rotation) runs only when motion is allowed, and stops while its element is off screen or the tab is hidden. It also carries a 44px Pause toggle (`aria-pressed`), stops for good on a touch or pen press in the stage, and stops after one full pass (WCAG 2.2.2).
+- Do not round corners. The one exception is the home carousel's bays (`.home-reel .home-bay`, 14px, home page only), because the owner asked for it.
+- Do not leave anything looping. A loop a page needs (the home carousel: one car every 3.5s, sliding sideways; arrows `[data-home-prev]` / `[data-home-next]` only from 900px with a fine pointer; swipe and the Arrow keys move one car; `[data-home-reel]` is the row) runs only when motion is allowed, and stops while its element is off screen or the tab is hidden. It also carries a 44px Pause toggle (`aria-pressed`), stops for good on a touch or pen press in the stage, and stops after one full pass (WCAG 2.2.2).
 - Do not nest a button inside a link (the card shows the pattern: stretched link plus a sibling button).
 - Do not write "check back", a testimonial, or a statistic that is not computed from the data on screen.
 - Do not use `--c-silver-4` for words.

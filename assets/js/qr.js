@@ -1,6 +1,6 @@
 /* JT Exotics — QR code maker.
  *
- * What it is for: on a desktop computer the "Text Jude" dialog shows a QR code. A phone camera that scans it
+ * What it is for: on a desktop computer the text dialog shows a QR code. A phone camera that scans it
  * opens Messages with the business number and the pre-typed text (JT.smsQr() builds that "SMSTO:" payload).
  *
  *   JT.qr.matrix(text, opts) -> { size, modules, version, ec, mask }     modules[row][column], true = dark

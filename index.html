@@ -19,25 +19,25 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=54ed6eb1">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
-<script defer src="/assets/js/jt.js?v=54d8ebe2"></script>
-<script defer src="/assets/js/qr.js?v=ce172c89"></script>
-<script defer src="/assets/js/ui.js?v=f8b1a4f4"></script>
+<script defer src="/assets/js/jt.js?v=4791eada"></script>
+<script defer src="/assets/js/qr.js?v=d813e70d"></script>
+<script defer src="/assets/js/ui.js?v=4690de1c"></script>
 <!-- /jt:head -->
 <!-- jt:meta -->
 <title>JT Exotics — Lease-to-Own Exotics, No Bank</title>
-<meta name="description" content="Exotic and luxury vehicle leases. No credit check — your down payment is your approval. Text Jude at 832-995-6761.">
+<meta name="description" content="Luxury and exotic lease to own. No credit check. No income check. Your down payment is your approval. Call or text 832-995-6761.">
 <link rel="canonical" href="https://jtexotics.co/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JT Exotics">
 <meta property="og:title" content="JT Exotics — Lease-to-Own Exotics, No Bank">
-<meta property="og:description" content="Exotic and luxury vehicle leases. No credit check — your down payment is your approval. Text Jude at 832-995-6761.">
+<meta property="og:description" content="Luxury and exotic lease to own. No credit check. No income check. Your down payment is your approval. Call or text 832-995-6761.">
 <meta property="og:url" content="https://jtexotics.co/">
 <meta property="og:image" content="https://jtexotics.co/assets/og/default.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /jt:meta -->
-<link rel="stylesheet" href="/assets/css/home.css?v=80f72ca9">
+<link rel="stylesheet" href="/assets/css/home.css?v=51c8de6e">
 </head>
 <body data-page="home">
 <!-- jt:header -->
@@ -59,7 +59,7 @@
       <span class="site-header__garage-label">Garage</span>
       <span class="icon-btn__count" data-garage-count>0</span>
     </button>
-    <a class="btn btn--secondary btn--sm site-header__text" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>Text or call Jude</a>
+    <a class="btn btn--secondary btn--sm site-header__text" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>Call or text</a>
     <button class="icon-btn site-header__menu" type="button" data-menu-toggle aria-haspopup="dialog" aria-controls="jt-menu" aria-expanded="false" aria-label="Menu">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h18M8 15.5h13"/></svg>
     </button>
@@ -84,7 +84,7 @@
     <div class="menu__actions">
       <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
-        Text Jude
+        Text us
       </a>
       <a class="btn btn--secondary btn--block" href="tel:+18329956761">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
@@ -100,35 +100,47 @@
   <section class="home-hero" aria-labelledby="home-title" data-textbar-yield>
     <div class="container home-hero__grid">
       <div class="home-hero__copy">
-        <h1 class="display display--1 home-title" id="home-title">Lease to own.<br>No&nbsp;bank.</h1>
-        <p class="home-lede">Exotic and luxury cars, 6 or 12&nbsp;months. No credit check. Your down payment is your&nbsp;approval.</p>
+        <p class="kicker home-kicker">Luxury &amp; exotic cars only</p>
+        <h1 class="display display--1 home-title" id="home-title"><span>The no-bank way.</span> <span>Lease to&nbsp;own.</span></h1>
+        <p class="home-lede">We only lease luxury and exotic cars. 6 or 12&nbsp;months. Your down payment is your&nbsp;approval.</p>
       </div>
 
       <div class="home-show" data-home-show>
-        <div class="home-slide is-on home-if-listed" data-home-loading aria-hidden="true">
-          <div class="home-stage"><div class="bay home-bay skeleton"></div></div>
-          <div class="floor home-cap">
-            <p class="home-cap__name"><span class="skeleton skeleton--line"></span></p>
-            <p class="home-cap__line"><span class="skeleton skeleton--line skeleton--short"></span></p>
-          </div>
+        <div class="home-show__head home-if-listed">
+          <p class="kicker home-show__label" id="home-show-label">High-demand inventory</p>
+          <button class="icon-btn home-pause" type="button" data-home-pause aria-label="Pause" aria-pressed="false" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          </button>
         </div>
-        <div class="home-slide is-on home-if-clear">
-          <div class="home-stage">
-            <div class="bay bay--open home-bay">
-              <div class="bay__placard">
-                <p class="kicker">Restocking</p>
-                <p class="display display--3">The floor is&nbsp;clear.<br>New&nbsp;cars are&nbsp;landing.</p>
-              </div>
+        <div class="home-reel" data-home-reel>
+          <div class="home-slide is-on home-if-listed" data-home-loading aria-hidden="true">
+            <div class="home-stage"><div class="bay home-bay skeleton"></div></div>
+            <div class="floor home-cap">
+              <p class="home-cap__name"><span class="skeleton skeleton--line"></span></p>
+              <p class="home-cap__line"><span class="skeleton skeleton--line skeleton--short"></span></p>
             </div>
           </div>
-          <div class="floor home-cap">
-            <p class="home-cap__note">Text Jude what you're hunting and get first&nbsp;look.</p>
+          <div class="home-slide is-on home-if-clear">
+            <div class="home-stage">
+              <div class="bay bay--open home-bay">
+                <div class="bay__placard">
+                  <p class="kicker">Restocking</p>
+                  <p class="display display--3">The floor is&nbsp;clear.<br>New&nbsp;cars are&nbsp;landing.</p>
+                </div>
+              </div>
+            </div>
+            <div class="floor home-cap">
+              <p class="home-cap__note">Tell us what you're hunting and get first&nbsp;look.</p>
+            </div>
           </div>
+          <button class="icon-btn home-arrow home-arrow--prev" type="button" data-home-prev aria-label="Previous car" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button class="icon-btn home-arrow home-arrow--next" type="button" data-home-next aria-label="Next car" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div class="segments home-segments home-if-listed" data-home-segments aria-hidden="true"></div>
         </div>
-        <div class="segments home-segments" data-home-segments aria-hidden="true" hidden></div>
-        <button class="icon-btn home-pause" type="button" data-home-pause aria-label="Pause" aria-pressed="false" hidden>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
-        </button>
       </div>
 
       <div class="home-hero__actions">
@@ -142,25 +154,26 @@
           </a>
           <a class="slab home-if-none" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt">
             <span class="slab__text">
-              <span class="slab__label">Text Jude what you're hunting</span>
+              <span class="slab__label">Tell us what you're hunting</span>
               <span class="slab__sub"><span class="num">832-995-6761</span></span>
             </span>
             <span class="slab__go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg></span>
           </a>
         </div>
-        <a class="btn btn--secondary btn--block btn--split home-if-cars" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general">
+        <a class="btn btn--secondary btn--block btn--split home-if-cars" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
-          Text Jude <span class="btn__meta">832-995-6761</span>
+          Call or text <span class="btn__meta">832-995-6761</span>
         </a>
         <a class="btn btn--secondary btn--block home-if-none" href="/request/">Request a Vehicle</a>
         <div class="home-foot">
-          <p class="label home-if-cars" data-home-cities hidden></p>
+          <p class="label home-if-cars">Cars in Florida · Arizona · Texas · and&nbsp;more</p>
           <a class="btn btn--secondary btn--sm btn--block btn--split home-if-none" href="/inventory/" data-home-quiet>View Available Inventory <span class="btn__meta" data-home-quiet-tag>Restocking</span></a>
         </div>
       </div>
 
       <dl class="facts home-facts">
         <div><dt>Credit check</dt><dd>None</dd></div>
+        <div><dt>Income check</dt><dd>None</dd></div>
         <div><dt>Bank</dt><dd>None</dd></div>
         <div><dt>Approval</dt><dd>Your down payment</dd></div>
       </dl>
@@ -169,7 +182,9 @@
 
   <div class="home-proof">
     <ul class="container home-proof__list">
-      <li class="label">No credit check</li>
+      <li class="label home-proof__merged">No credit or income check</li>
+      <li class="label home-proof__split">No credit check</li>
+      <li class="label home-proof__split">No income check</li>
       <li class="label">6 or 12 month terms</li>
       <li class="label">Buyout option on most cars</li>
       <li class="label">Insured enclosed delivery</li>
@@ -203,35 +218,35 @@
           <p class="card__status"><span class="kicker">Open bay</span></p>
           <h3 class="card__name">Hunting a G-Wagon?</h3>
           <p class="card__meta"></p>
-          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+          <span class="card__price card__cta">Text us <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
         </a>
         <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Urus">
           <div class="bay card__bay bay--open"></div>
           <p class="card__status"><span class="kicker">Open bay</span></p>
           <h3 class="card__name">Hunting a Urus?</h3>
           <p class="card__meta"></p>
-          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+          <span class="card__price card__cta">Text us <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
         </a>
         <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Lamborghini">
           <div class="bay card__bay bay--open"></div>
           <p class="card__status"><span class="kicker">Open bay</span></p>
           <h3 class="card__name">Hunting a Lamborghini?</h3>
           <p class="card__meta"></p>
-          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+          <span class="card__price card__cta">Text us <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
         </a>
         <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Rolls-Royce">
           <div class="bay card__bay bay--open"></div>
           <p class="card__status"><span class="kicker">Open bay</span></p>
           <h3 class="card__name">Hunting a Rolls-Royce?</h3>
           <p class="card__meta"></p>
-          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+          <span class="card__price card__cta">Text us <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
         </a>
-        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Corvette">
+        <a class="card" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-hunt="a Range Rover">
           <div class="bay card__bay bay--open"></div>
           <p class="card__status"><span class="kicker">Open bay</span></p>
-          <h3 class="card__name">Hunting a Corvette?</h3>
+          <h3 class="card__name">Hunting a Range Rover?</h3>
           <p class="card__meta"></p>
-          <span class="card__price card__cta">Text Jude <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+          <span class="card__price card__cta">Text us <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
         </a>
         <a class="card" href="/request/">
           <div class="bay card__bay bay--open"></div>
@@ -254,15 +269,15 @@
       <ol class="steps home-qa">
         <li data-reveal>
           <h3 class="steps__title">Who am I dealing with?</h3>
-          <p>Jude. One person, one number. You deal with him from your first text to delivery: <a class="link link--tap num num--inline" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>832-995-6761</a>, or <a class="link link--tap" href="https://instagram.com/exoticsbyjt" rel="noopener">@exoticsbyjt</a> on Instagram.</p>
+          <p>Jude. One person, one number. You deal with him from your first text to delivery: <a class="link link--tap num num--inline" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>832-995-6761</a>.</p>
         </li>
         <li data-reveal style="--i:1">
           <h3 class="steps__title">Whose cars are these?</h3>
-          <p>Private owners and fleet partners. JT Exotics is an independent vehicle-leasing intermediary: we don't own the cars listed here, and your lease agreement is directly with the car's owner.</p>
+          <p>Private owners and fleet partners. JT Exotics is an independent vehicle-leasing intermediary: we don't own the cars listed here, and your lease agreement is directly with the car's owner. We run everything in between: the numbers, the contract, the checks, the payments and the delivery.</p>
         </li>
         <li data-reveal style="--i:2">
-          <h3 class="steps__title">Why no credit check?</h3>
-          <p>Because your down payment is your approval. No credit pull and no bank.</p>
+          <h3 class="steps__title">Why no credit or income check?</h3>
+          <p>Because your down payment is your approval. No credit pull, no income check and no bank.</p>
         </li>
         <li data-reveal style="--i:3">
           <h3 class="steps__title">Are the cars real?</h3>
@@ -300,11 +315,11 @@
       <ol class="steps home-beats">
         <li data-reveal>
           <h3 class="steps__title">Pick your car.</h3>
-          <p>Browse what's available, or tell Jude what you're hunting.</p>
+          <p>Browse what's available, or tell us what you're hunting.</p>
         </li>
         <li data-reveal style="--i:1">
           <h3 class="steps__title">Put money down.</h3>
-          <p>Your down payment is your approval. No credit check, no bank.</p>
+          <p>Your down payment is your approval. No credit check, no income check, no bank.</p>
         </li>
         <li data-reveal style="--i:2">
           <h3 class="steps__title">Drive it.</h3>
@@ -314,23 +329,23 @@
     </div>
   </section>
 
-  <section class="section section--line home-end" aria-label="Request a vehicle, or text Jude">
+  <section class="section section--line home-end" aria-label="Request a vehicle, or text us">
     <div class="container home-end__grid">
       <div class="bay empty" data-reveal>
         <p class="kicker">Open bay</p>
         <h2 class="display">Don't see your&nbsp;car?</h2>
-        <p class="lede">Tell Jude what you're hunting and he'll source it.</p>
+        <p class="lede">Tell us what you're hunting and we'll source it.</p>
         <div class="cluster cluster--fill"><a class="btn btn--secondary" href="/request/">Request a Vehicle</a></div>
       </div>
       <div class="bay empty" data-reveal style="--i:1">
         <p class="kicker">One person. One number.</p>
         <h2 class="display">Ready when you&nbsp;are.</h2>
-        <p class="lede home-if-listed">Text Jude and he'll tell you what's available today.</p>
-        <p class="lede home-if-clear">Text Jude what you're hunting and get first&nbsp;look.</p>
+        <p class="lede home-if-listed">Text us and we'll tell you what's available today.</p>
+        <p class="lede home-if-clear">Tell us what you're hunting and get first&nbsp;look.</p>
         <div class="cluster cluster--fill">
           <a class="btn btn--primary" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
-            Text Jude
+            Text us
           </a>
         </div>
       </div>
@@ -343,7 +358,7 @@
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
       <img class="site-footer__lockup" src="/assets/brand/jt-lockup-tagline.png" width="859" height="506" alt="JT Exotics. Rent | Lease | Drive More" loading="lazy" decoding="async">
-      <p><span>Texas · Arizona · Florida · California —</span> <span>delivery available</span></p>
+      <p>Delivery available anywhere in the United&nbsp;States.</p>
     </div>
     <nav class="site-footer__nav" aria-label="Footer">
       <a href="/inventory/">Inventory</a>
@@ -357,31 +372,31 @@
     <p class="fine site-footer__fine">JT Exotics is an independent vehicle-leasing intermediary. Vehicles are listed on behalf of their respective owners and fleet partners, and every lease agreement is executed directly between the vehicle's owner and the client. Availability and terms subject to change — text to confirm.</p>
   </div>
 </footer>
-<div class="textbar is-away" data-textbar role="group" aria-label="Text or call Jude">
+<div class="textbar is-away" data-textbar role="group" aria-label="Call or text">
   <a class="btn btn--primary textbar__main" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-textbar-link>
-    <span class="textbar__label" data-textbar-label>Text Jude</span>
+    <span class="textbar__label" data-textbar-label>Text us</span>
     <span class="textbar__sub" data-textbar-sub hidden></span>
   </a>
-  <a class="textbar__call" href="tel:+18329956761" aria-label="Call Jude">
+  <a class="textbar__call" href="tel:+18329956761" aria-label="Call">
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
   </a>
 </div>
 <dialog class="sheet" id="jt-text" data-text-dialog aria-labelledby="jt-text-title">
   <div class="sheet__inner">
-    <h2 class="display display--3" id="jt-text-title">Text or call Jude</h2>
+    <h2 class="display display--3" id="jt-text-title">Text JT Exotics</h2>
     <a class="sheet__number num" href="tel:+18329956761">832-995-6761</a>
     <div class="slip">
-      <p class="slip__head"><span class="label">To</span> Jude</p>
+      <p class="slip__head"><span class="label">To</span> JT Exotics</p>
       <p class="slip__body slip__msg" data-text-message>Yo Jude! Came from your site, looking at the inventory.</p>
     </div>
     <div class="sheet__actions">
       <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text-send autofocus>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
-        Text Jude
+        Text us
       </a>
       <a class="btn btn--secondary btn--block" href="tel:+18329956761">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
-        Call Jude
+        Call
       </a>
       <button class="btn btn--secondary btn--sm" type="button" data-copy="message">Copy message</button>
       <button class="btn btn--secondary btn--sm" type="button" data-copy="number">Copy number</button>
@@ -390,7 +405,7 @@
     <p class="visually-hidden" role="status" data-text-status></p>
     <div class="sheet__qr" data-text-qr hidden>
       <div class="sheet__qr-code" data-text-qr-code></div>
-      <p class="fine">Scan with your phone's camera to text Jude.</p>
+      <p class="fine">Scan to text us from your phone.</p>
     </div>
     <button class="icon-btn sheet__close" type="button" data-close aria-label="Close">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
@@ -407,11 +422,11 @@
     </div>
     <ul class="drawer__list" data-garage-list hidden></ul>
     <div class="drawer__empty" data-garage-empty>
-      <p class="lede">Save the cars you like, then text Jude the whole list.</p>
+      <p class="lede">Save the cars you like, then text us the whole list.</p>
       <a class="btn btn--secondary" href="/inventory/">View Available Inventory</a>
     </div>
     <div class="drawer__foot" data-garage-foot hidden>
-      <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-garage-text>Text Jude my garage</a>
+      <a class="btn btn--primary btn--block" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-garage-text>Text my list</a>
     </div>
   </div>
 </dialog>
@@ -435,6 +450,6 @@
 </dialog>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 <!-- /jt:footer -->
-<script defer src="/assets/js/home.js?v=2e839148"></script>
+<script defer src="/assets/js/home.js?v=b32bb0a0"></script>
 </body>
 </html>

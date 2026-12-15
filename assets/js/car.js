@@ -60,9 +60,9 @@
   }
 
   const STATE = {
-    'PENDING': "Someone's deposit is on this one. Text Jude to get in line if it frees up.",
-    'COMING SOON': 'On its way. Text Jude for first dibs.',
-    'SOLD': "This one's gone. Text Jude for something like it."
+    'PENDING': "Someone's deposit is on this one. Text us to get in line if it frees up.",
+    'COMING SOON': 'On its way. Text us for first dibs.',
+    'SOLD': "This one's gone. Text us for something like it."
   };
 
   /* The one badge on the page, the numbers, and the button with its message, all by status. */
@@ -94,7 +94,7 @@
       [c.sale ? 'Listing' : 'Term', c.term],
       ['Miles', c.miles || 'Ask'],
       ['Location', c.city || 'Ask'],
-      c.sale ? ['Purchase', 'Outright sale — ask about financing'] : ['Approval', 'No credit check'],
+      c.sale ? ['Purchase', 'Outright sale'] : ['Approval', 'No credit or income check'],
       ['Shipping', 'Insured enclosed transport available']
     ];
     if (c.kind === 'both') rows.push(['Also for sale', JT.money(c.salePrice) + ' outright — lease or buy, your call']);
@@ -449,7 +449,7 @@
         '<h1 class="display display--1 sign__title--long">That one\'s off the&nbsp;board.</h1>' +
         '<p class="lede">It sold, or the link\'s&nbsp;old.</p></div>' +
         '<div class="cluster cluster--fill"><a class="btn btn--secondary" href="/inventory/">View Available Inventory</a>' +
-        '<a class="btn btn--primary" href="' + esc(JT.sms(JT.msg.general())) + '" data-text="general">' + ui.icon('text') + 'Text Jude</a></div>' +
+        '<a class="btn btn--primary" href="' + esc(JT.sms(JT.msg.general())) + '" data-text="general">' + ui.icon('text') + 'Text us</a></div>' +
         '</div></div></div>';
       el.page.insertBefore(gone, el.page.firstChild);
     }

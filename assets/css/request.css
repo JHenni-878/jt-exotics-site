@@ -8,24 +8,42 @@
    owns: tap-to-pick rows for the two budgets and the timing.
 
    Contents
+    0. The line above the form
     1. Tap-to-pick rows
     2. The bay with the text, and the button under it
     3. Two panes from 768px, and what "Your text is ready" changes
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
+   0. The line above the form
+   Who this is for and the least it takes, read before anything is filled
+   in: a bright rule down the side, the first sentence as a label over the
+   rest. It stands between the page head and the slip.
+   -------------------------------------------------------------------------- */
+.rq__min {
+  max-width: 38em; margin: 0 0 var(--s-5); padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  border-left: 2px solid var(--c-silver-1);
+  font-size: var(--fs-body); line-height: 1.5; color: var(--c-silver-2);
+}
+.rq__min > .label { display: block; margin-bottom: var(--s-1); color: var(--c-silver-1); }
+
+/* --------------------------------------------------------------------------
    1. Tap-to-pick rows
    One question, a few answers, one tap. Real radio buttons sit under the
    labels, so arrow keys, Tab and screen readers work as on any form.
-   Two to a row; with an odd number, "Not sure yet" takes the first row to
-   itself. Where the column is wide enough they stand in one row.
+   Two to a row; with an odd number, the last answer (the open-ended top
+   budget) takes the last row to itself. Where the column is wide enough
+   they stand in one row. The two budgets are required: left unpicked, every
+   plate in the group takes the warm edge a missing field takes, and the
+   group's error shows under it, as for the Name field.
    -------------------------------------------------------------------------- */
 .rq__fields { container-type: inline-size; }
 .rq__group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .rq__group > legend { padding: 0; margin-bottom: var(--s-2); }
 .rq__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
 .rq__opt { position: relative; display: flex; }
-.rq__opt:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.rq__opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.rq__group > .field__error { margin-top: var(--s-2); }
 .rq__opt > input {
   position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0;
   opacity: 0; cursor: pointer;
@@ -49,13 +67,14 @@
   color: var(--c-silver-1);
   box-shadow: inset 0 0 0 1px var(--c-silver-1);
 }
+.rq__opt > input[aria-invalid="true"] + span { box-shadow: inset 0 0 0 1px var(--c-warm); }
 .rq__opt > input:focus-visible + span { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) {
   .rq__opt > input:not(:checked):hover + span { color: var(--c-silver-1); box-shadow: inset 0 0 0 1px var(--c-silver-3); }
 }
 @container (min-width: 560px) {
   .rq__opts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .rq__opt:first-child:nth-last-child(odd) { grid-column: auto; }
+  .rq__opt:last-child:nth-child(odd) { grid-column: auto; }
 }
 
 /* --------------------------------------------------------------------------
@@ -110,7 +129,7 @@
 }
 
 /* With scripting off the fields cannot write the text, so they and the bay
-   step aside and the slip is the button alone: it still opens a text to Jude. */
+   step aside and the slip is the button alone: it still opens a text to JT Exotics. */
 @media (scripting: none) {
   .rq { display: block; max-width: 34rem; }
   .rq__fields, .rq__bay.bay--open { display: none; }

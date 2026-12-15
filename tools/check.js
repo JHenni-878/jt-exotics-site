@@ -45,11 +45,16 @@ const textFiles = served.filter(f => /\.(html|js|css|json|txt|xml|webmanifest|sv
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
 /* ---- wording ------------------------------------------------------------------------------- */
-const BANNED = [/\blicensed\b/i, /\bauthori[sz]ed\b/i, /\bguaranteed\s+approval\b/i, /\bdealerships?\b/i, /\bdealers?\b/i];
+const BANNED = [/\blicensed\b/i, /\bauthori[sz]ed\b/i, /\bguaranteed\b/i, /\bapproved\b/i, /\bdealerships?\b/i, /\bdealers?\b/i,
+  /\bfinanc/i, /\blenders?\b/i, /\bloans?\b/i];
+/* The sentences where a banned word is about someone else, not JT Exotics (Revision 1, How It Works):
+ * "Who it's not for" (a dealership) and option 3 (no loan to pay off). */
+const NOT_US = [/a dealership will give you/gi, /No loan to pay off/g];
 textFiles.forEach(f => {
   const text = read(f);
   text.split('\n').forEach((line, i) => {
-    BANNED.forEach(re => { const m = line.match(re); if (m) bad('wording', rel(f) + ':' + (i + 1), 'uses "' + m[0] + '"'); });
+    const said = NOT_US.reduce((l, re) => l.replace(re, ' '), line);
+    BANNED.forEach(re => { const m = said.match(re); if (m) bad('wording', rel(f) + ':' + (i + 1), 'uses "' + m[0] + '"'); });
   });
 });
 
@@ -67,7 +72,13 @@ textFiles.forEach(f => {
 });
 
 /* ---- pages --------------------------------------------------------------------------------- */
-const ALLOWED_MONEY = ['$800 to $1,400', 'Under $15K', '$15K–$30K', '$30K–$50K', '$50K+', 'Under $2,500', '$2,500–$5,000', '$5,000+'];
+/* Amounts that are wording, not car prices: the delivery range and the request form's budget choices on every page,
+ * plus a page's own fixed lines (Revision 1: the request page's minimums and How It Works' worked example). */
+const ALLOWED_MONEY = ['$800 to $1,400', '$15K–$25K', '$25K–$35K', '$35K–$50K', '$50K+', '$2,000–$3,000', '$3,000–$5,000', '$5,000+'];
+const PAGE_MONEY = {
+  'request/index.html': ['$15,000 down and $2,000 a month'],
+  'how-it-works/index.html': ['$100,000', '$40,000', '$60,000']
+};
 const stripCode = html => html.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
 const decode = s => s.replace(/&ndash;/g, '–').replace(/&#8211;/g, '–').replace(/&amp;/g, '&').replace(/&#36;/g, '$');
 
@@ -126,7 +137,7 @@ pages.forEach(f => {
   Object.keys(ids).filter(id => ids[id] > 1).forEach(id => bad('structure', name, 'uses id="' + id + '" ' + ids[id] + ' times'));
 
   let text = decode(stripCode(html).replace(/<[^>]+>/g, ' '));
-  ALLOWED_MONEY.forEach(a => { text = text.split(a).join(' '); });
+  ALLOWED_MONEY.concat(PAGE_MONEY[name] || []).forEach(a => { text = text.split(a).join(' '); });
   const price = text.match(/\$\s?\d[\d,.]*\s?[kK]?/);
   if (price) bad('prices', name, 'has a price typed into the page (' + price[0].trim() + '). Prices come from the inventory data only.');
 

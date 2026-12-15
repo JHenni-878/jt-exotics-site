@@ -1,8 +1,8 @@
-/* Request a Vehicle: the fields write a text to Jude as the visitor types, and the button opens it.
+/* Request a Vehicle: the fields write a text to JT Exotics as the visitor types, and the button opens it.
  *
  * The button is an ordinary text link (CONTRACT.md 8.4): ui.js sends it straight to Messages on a phone and opens
  * the text sheet at a desk. This file keeps the link's message current (JT.msg.request), stops the click while the
- * name or the car is missing, and then brings up "Your text is ready" with the ways to send it by hand.
+ * name, the car or either budget is missing, and then brings up "Your text is ready" with the ways to send it by hand.
  * Nothing leaves the page. sessionStorage keeps the answers for this tab, so they are still there on the way back.
  */
 (function () {
@@ -13,9 +13,9 @@
   const $ = sel => form.querySelector(sel);
   const $$ = sel => Array.from(form.querySelectorAll(sel));
   const KEY = 'jt.request.v1';
-  const TYPED = ['name', 'want', 'city'], PICKED = ['down', 'monthly', 'when'], NEEDED = ['name', 'want'];
+  const TYPED = ['name', 'want', 'city'], PICKED = ['down', 'monthly', 'when'], NEEDED = ['name', 'want', 'down', 'monthly'];
   const field = { name: $('#rq-name'), want: $('#rq-want'), city: $('#rq-city') };
-  const error = { name: $('#rq-name-err'), want: $('#rq-want-err') };
+  const error = { name: $('#rq-name-err'), want: $('#rq-want-err'), down: $('#rq-down-err'), monthly: $('#rq-monthly-err') };
   const fields = $('[data-rq-fields]'), bay = $('[data-rq-bay]'), label = $('[data-rq-label]');
   const ready = $('[data-rq-ready]'), readyTitle = $('[data-rq-ready-title]'), more = $('[data-rq-more]'), go = $('[data-rq-go]');
   const barLink = document.querySelector('[data-textbar-link]'), status = $('[data-text-status]');
@@ -28,7 +28,8 @@
 
   const radios = name => $$('input[type="radio"]').filter(r => r.name === name);
   const picked = name => { const r = radios(name).filter(x => x.checked)[0]; return r ? r.value : ''; };
-  const filled = name => field[name].value.trim() !== '';
+  /* A typed field is filled when it holds more than spaces; a picked one (the two budgets) when one answer is on. */
+  const filled = name => (field[name] ? field[name].value.trim() !== '' : picked(name) !== '');
   const read = () => ({
     name: field.name.value, want: field.want.value, city: field.city.value,
     down: picked('down'), monthly: picked('monthly'), when: picked('when')
@@ -65,21 +66,27 @@
     const body = JT.msg.request(read()), ok = NEEDED.every(filled);
     if (message.nodeValue !== body) message.nodeValue = body;
     $$('[data-rq-send]').forEach(a => ui.textLink(a, body));
-    /* The phone's text bar reads "Text Jude" on every page. Here it sends the request once there is one to send. */
+    /* The phone's text bar reads "Text us" on every page. Here it sends the request once there is one to send. */
     ui.textLink(barLink, ok ? body : null);
     bay.classList.toggle('is-lit', ok);
   }
 
   /* ---------------------------------------- what is missing */
+  /* The same pattern for a typed field and a budget: aria-invalid on the control (every answer of a budget), and
+   * its error, which each of them names in aria-describedby. */
   function flag(name, bad) {
-    if (bad) field[name].setAttribute('aria-invalid', 'true'); else field[name].removeAttribute('aria-invalid');
+    (field[name] ? [field[name]] : radios(name)).forEach(c => {
+      if (bad) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
+    });
     error[name].hidden = !bad;
   }
-  /* Marks every needed field that is empty and returns the first of them, or null when the text can go. */
+  /* Marks every needed field that is empty and returns the control to send focus to (for a budget its first
+   * answer), or null when the text can go. */
   function firstMissing() {
     const missing = NEEDED.filter(k => !filled(k));
     NEEDED.forEach(k => flag(k, missing.indexOf(k) !== -1));
-    return missing.length ? field[missing[0]] : null;
+    if (!missing.length) return null;
+    return field[missing[0]] || radios(missing[0])[0];
   }
 
   /* ---------------------------------------- "Your text is ready" */

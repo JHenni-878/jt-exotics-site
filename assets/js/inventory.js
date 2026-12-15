@@ -197,7 +197,7 @@
     if (key === barKey) return;
     barKey = key;
     if (vacant) JT.ui.setTextBar({ body: JT.msg.emptyHunt() });
-    else if (on) JT.ui.setTextBar({ label: 'Text Jude this budget', sub: key, body: JT.msg.budget(state.down, state.mo) });
+    else if (on) JT.ui.setTextBar({ label: 'Text us this budget', sub: key, body: JT.msg.budget(state.down, state.mo) });
     else JT.ui.setTextBar({});
   }
 
@@ -208,9 +208,9 @@
     const narrowed = tabTotal > 0;
     el.noneTitle.innerHTML = byRange ? 'Nothing in that range&nbsp;yet.' : (!narrowed && EMPTY_TAB[tab]) || 'Nothing here right&nbsp;now.';
     el.noneLine.textContent = byRange
-      ? "Widen the sliders, or tell Jude your numbers and he'll find the car."
-      : "New cars land every week. Tell Jude what you're hunting.";
-    setText(el.noneLabel, byRange ? 'Text Jude this budget' : 'Text Jude');
+      ? "Widen the sliders, or tell us your numbers and we'll find the car."
+      : "New cars land every week. Tell us what you're hunting.";
+    setText(el.noneLabel, byRange ? 'Text us this budget' : 'Text us');
     JT.ui.textLink(el.noneText, byRange ? JT.msg.budget(state.down, state.mo) : null);
     return el.noneTitle.textContent + ' ' + el.noneLine.textContent;
   }

@@ -7,6 +7,7 @@
 
    Contents
     1. Title, intro and the deal sheet
+    1b. What lease to own means: the lead, the worked example, short blocks
     2. The seven steps: seven lamps, one more lit at every step
     3. What you need, delivery
     4. Questions
@@ -35,7 +36,7 @@
   .how-keep { white-space: nowrap; }
 }
 .how-hero__more { max-width: 34em; margin-top: var(--s-5); }
-.how-hero__more, .how-step p, .how-q__body > p, .how-ship { text-wrap: pretty; }
+.how-hero__more, .how-step p, .how-q__body > p, .how-ship, .how-block p, .how-example__words p { text-wrap: pretty; }
 .how-deal { margin-top: var(--s-5); padding: var(--s-6) var(--s-4) var(--s-2); }
 .how-deal > * { position: relative; z-index: 3; }
 .how-deal > .kicker { margin-bottom: var(--s-3); }
@@ -52,6 +53,96 @@
   .how-hero { grid-template-columns: minmax(0, 1fr) 400px; column-gap: var(--s-8); }
   .how-hero__head { grid-column: 1; }
   .how-deal { grid-row: 1 / span 4; padding-inline: var(--s-5); }
+}
+
+/* --------------------------------------------------------------------------
+   1b. What lease to own means
+   The most important explanation on the site, so it gets the room. A big
+   two-sentence lead (the first dimmer, the second lit, like the home
+   headline), then "Your payments count" and the worked example, then five
+   short titled blocks. Each block hangs from a hairline with a small lamp at
+   its left end, the way the page marks things.
+   The example is a lit bay of its own, tagged EXAMPLE in an outlined chip,
+   with its three amounts set large in Michroma, one under the other, so the
+   sum reads at a glance; the buyout is the brightest. The full sentence
+   stands under the numbers.
+   On a phone everything is one column. From 900px the lead and the first
+   block stand left and the example right; the five blocks follow in a row
+   of three and a row of two.
+   -------------------------------------------------------------------------- */
+.how-mean { display: grid; grid-template-columns: minmax(0, 1fr); }
+.how-mean__lead {
+  max-width: 22em; font: 600 clamp(1.375rem, 6vw, 2.125rem)/1.25 var(--font-text);
+  letter-spacing: -.01em; text-wrap: balance; color: var(--c-silver-1);
+}
+.how-mean__lead > span { display: block; }
+.how-mean__lead > span:first-child { color: var(--c-silver-3); }
+.how-mean__lead > span + span { margin-top: .2em; }
+
+.how-block { position: relative; padding-top: var(--s-4); border-top: 1px solid var(--c-line); }
+.how-block::before {
+  content: ""; position: absolute; left: 0; top: -1px; width: 28px; height: 12px; pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 100% 2px no-repeat,
+    radial-gradient(ellipse 60% 100% at 50% 0, rgba(255, 255, 255, .26), transparent 75%);
+}
+.how-block__title { font: 600 1.25rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
+.how-block p { margin-top: var(--s-2); max-width: 34em; }
+.how-block p + p { margin-top: var(--s-3); }
+.how-mean__count { margin-top: var(--s-7); }
+.how-mean__count p { font-size: var(--fs-lede); line-height: 1.5; }
+
+.how-example { margin-top: var(--s-6); padding: var(--s-7) var(--s-4) var(--s-5); box-shadow: inset 0 0 0 1px var(--c-line); }
+.how-example > * { position: relative; z-index: 3; }
+.how-example__tag > .label {
+  display: inline-block; padding: 5px 10px; color: var(--c-silver-1);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+}
+.how-example__nums { margin-top: var(--s-4); border-top: 1px solid var(--c-line); }
+.how-example__row { display: grid; gap: 6px; padding: var(--s-4) 0; border-bottom: 1px solid var(--c-line); }
+.how-example__row > dd { font-size: clamp(1.875rem, 9.4vw, 3rem); line-height: 1.1; color: var(--c-silver-2); }
+.how-example__row--out { border-bottom: 0; }
+.how-example__row--out > dd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .4em; color: var(--c-silver-1); }
+.how-example__about { font: 600 var(--fs-body)/1.3 var(--font-text); color: var(--c-silver-1); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .how-example__row--out .num {
+    background: var(--metal-text); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.how-example__words { padding-top: var(--s-4); border-top: 1px solid var(--c-line-strong); }
+.how-example__words p { max-width: 34em; }
+.how-example__real { margin-top: var(--s-3); font-weight: 600; color: var(--c-silver-1); }
+
+.how-blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--s-7); margin-top: var(--s-7); }
+
+@media (min-width: 600px) {
+  .how-example { padding-inline: var(--s-6); }
+}
+/* Where the example spans the column (tablets), each amount sits at the right of its label. */
+@media (min-width: 720px) and (max-width: 899.98px) {
+  .how-example__row { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s-5); }
+}
+@media (min-width: 768px) {
+  .how-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .how-blocks > .how-block:nth-child(3) { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  .how-mean { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr auto; column-gap: var(--s-7); }
+  .how-mean__head, .how-mean__lead, .how-mean__count { grid-column: 1; }
+  .how-mean__count { align-self: start; }
+  .how-example { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin-top: 0; }
+  .how-blocks { grid-column: 1 / -1; margin-top: var(--s-8); }
+  .how-mean__count .how-block__title { font-size: 1.5rem; }
+}
+@media (min-width: 1240px) {
+  .how-mean { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); }
+  /* Each sentence of the lead keeps to one line beside the example. */
+  .how-mean__lead { max-width: none; font-size: 1.75rem; }
+  .how-blocks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .how-blocks > .how-block { grid-column: span 2; }
+  .how-blocks > .how-block:nth-child(3) { grid-column: span 2; }
+  .how-blocks > .how-block--wide { grid-column: span 3; }
 }
 
 /* --------------------------------------------------------------------------
@@ -100,34 +191,41 @@
 .how-step__title { margin-top: var(--s-4); font: 600 1.25rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
 .how-step p { margin-top: 6px; max-width: 34em; }
 
-/* The last step ends three ways, and each way out has a lamp of its own. */
-.how-exits { display: grid; margin-top: var(--s-4); }
-.how-exits > li {
-  position: relative; display: flex; align-items: center; min-height: 56px; padding: 14px 0;
-  border-top: 1px solid var(--c-line);
-  font: 600 1.0625rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1);
+/* The last step ends three ways: three option cards of equal weight, each a
+   framed panel with a lamp, OPTION and a large numeral, a title and a line.
+   Stacked on a phone, side by side from 768px, under the step's sentence. */
+.how-step--last { grid-column: 1 / -1; }
+.how-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin-top: var(--s-5); }
+.how-option {
+  position: relative; display: flex; flex-direction: column; padding: var(--s-5) var(--s-4);
+  background: var(--c-wall); box-shadow: inset 0 0 0 1px var(--c-line-strong);
 }
-.how-exits > li::before {
-  content: ""; position: absolute; left: 0; top: -1px; width: 28px; height: 12px; pointer-events: none;
+.how-option::before {
+  content: ""; position: absolute; left: var(--s-4); top: 0; width: 40px; height: 14px; pointer-events: none;
   background:
     linear-gradient(#fff, #fff) 0 0 / 100% 2px no-repeat,
     radial-gradient(ellipse 60% 100% at 50% 0, rgba(255, 255, 255, .26), transparent 75%);
 }
+.how-option .how-option__mark { display: flex; align-items: baseline; gap: var(--s-2); margin-top: 0; }
+.how-option__num { font: 400 2.75rem/1 var(--font-display); color: var(--c-silver-1); }
+.how-option__title { margin-top: var(--s-4); font: 600 1.25rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
+.how-option .how-option__title + p { margin-top: 6px; }
 
 @media (min-width: 768px) {
   .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8) var(--s-7); }
-  .how-step--last { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
-  .how-step--last > .how-lamps { grid-column: 1 / -1; }
-  .how-exits { align-self: end; margin-top: var(--s-5); }
+  .how-step--last > .how-step__lead p { max-width: 30em; }
+  .how-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-6); }
 }
 @media (min-width: 1240px) {
-  .how-steps, .how-step--last { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .how-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .how-step__num { padding-top: 30px; font-size: 4.5rem; }
   .how-step__title { margin-top: var(--s-5); font-size: 1.375rem; }
   .how-step p { margin-top: var(--s-2); }
-  /* Three ways out, side by side, on the line the sentence ends on. */
-  .how-exits { grid-column: 2 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); }
-  .how-exits > li { align-items: flex-start; min-height: 0; padding: var(--s-4) 0 0; font-size: 1.25rem; }
+  .how-options { gap: var(--s-5); }
+  .how-option { padding: var(--s-6) var(--s-5); }
+  .how-option::before { left: var(--s-5); }
+  .how-option__num { font-size: 3.5rem; }
+  .how-option__title { font-size: 1.375rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

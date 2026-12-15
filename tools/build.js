@@ -289,8 +289,8 @@ function carMeta(car, ogUrl) {
   const title = car.car + ' — JT Exotics';
   /* car.sale, the same test the link-preview card uses: a for-sale-only car reads as one whatever its status. */
   const desc = car.sale
-    ? car.car + ', for sale through JT Exotics. Text Jude at 832-995-6761.'
-    : car.car + ', lease-to-own with JT Exotics. No credit check. Text Jude at 832-995-6761.';
+    ? car.car + ', for sale through JT Exotics. Call or text 832-995-6761.'
+    : car.car + ', lease-to-own with JT Exotics. No credit check. No income check. Call or text 832-995-6761.';
   const url = SITE_URL + '/cars/' + car.slug + '/';
   return [
     '<title>' + escHtml(title) + '</title>',

@@ -20,7 +20,7 @@
   const WIDE = media('(min-width: 768px)');                    // four-column grid; no menu, no phone text bar
   const FINE = media('(hover: hover) and (pointer: fine)');    // a mouse or trackpad
   const CALM = media('(prefers-reduced-motion: reduce)');
-  /* At a desk a "Text Jude" control opens the text sheet; on a phone it goes straight to Messages.
+  /* At a desk a "Text us" control opens the text sheet; on a phone it goes straight to Messages.
    * A phone with a stylus reports a fine pointer too, so the user agent gets a say. */
   const atDesk = () => FINE.matches && !/Mobi|Android|iP(hone|od)/i.test(UA);
   /* Every match of sel under el, el itself included. */
@@ -68,7 +68,7 @@
     o = o || {};
     const lg = !!o.large;
     let inner;
-    if (!priced(car)) inner = '<p class="price price--ask"><b>Numbers coming</b><span>' + (lg ? "Text Jude and he'll get them" : 'Ask Jude') + '</span></p>';
+    if (!priced(car)) inner = '<p class="price price--ask"><b>Numbers coming</b><span>' + (lg ? "Text us and we'll get them" : 'Ask us') + '</span></p>';
     else {
       inner = '<dl class="price' + (lg ? ' price--lg' : '') + '">' + (car.sale
         ? priceCell(lg ? 'Asking price' : 'For sale', JT.money(car.down), true)
@@ -102,8 +102,8 @@
   function carCta(car) {
     const sold = car.status === 'SOLD', none = !priced(car);
     return {
-      label: sold ? 'Text Jude for one like it' : car.status === 'PENDING' ? 'Text Jude to get in line'
-        : car.status === 'COMING SOON' ? 'Text Jude for first dibs' : none ? 'Text Jude for the numbers' : 'Text Jude about this car',
+      label: sold ? 'Text us for one like it' : car.status === 'PENDING' ? 'Text us to get in line'
+        : car.status === 'COMING SOON' ? 'Text us for first dibs' : none ? 'Text us for the numbers' : 'Inquire about this vehicle',
       sub: sold || none ? '' : priceLine(car, { short: true })
     };
   }
@@ -142,8 +142,8 @@
       '<div class="bay card__bay bay--open"></div>' +
       '<p class="card__status"><span class="kicker">' + esc(o.kicker == null ? 'Open bay' : o.kicker) + '</span></p>' +
       '<' + h + ' class="card__name">' + esc(o.title || "Don't see it?") + '</' + h + '>' +
-      '<p class="card__meta">' + esc(o.sub == null ? "Tell Jude what you're hunting." : o.sub) + '</p>' +
-      '<span class="card__price card__cta">' + esc(o.cta || (hunt ? 'Text Jude' : 'Request a Vehicle')) + ' ' + icon('arrow') + '</span></a>';
+      '<p class="card__meta">' + esc(o.sub == null ? "Tell us what you're hunting." : o.sub) + '</p>' +
+      '<span class="card__price card__cta">' + esc(o.cta || (hunt ? 'Text us' : 'Request a Vehicle')) + ' ' + icon('arrow') + '</span></a>';
   }
 
   const SKELETON = '<div class="card card--skeleton" aria-hidden="true"><div class="bay card__bay skeleton"></div>' +
@@ -326,7 +326,7 @@
     const href = JT.sms(bodyOf(el));
     if (el.getAttribute('href') !== href) el.setAttribute('href', href);
   }
-  /* Makes el text Jude this message (null: back to what its attributes say). sheet: true always opens the sheet. */
+  /* Makes el text this message (null: back to what its attributes say). sheet: true always opens the sheet. */
   function textLink(el, body, o) {
     if (!el) return;
     if (body == null) el.removeAttribute('data-text-body'); else el.setAttribute('data-text-body', body);
@@ -361,7 +361,7 @@
       code.innerHTML = '';
       /* A code to scan only helps someone at a computer. A message too long for a code simply goes without. */
       if (atDesk() && JT.qr) {
-        try { code.innerHTML = JT.qr.svg(JT.smsQr(body), { label: 'Scan to text Jude' }); qr = fitCode(code.firstElementChild); } catch (e) { qr = false; }
+        try { code.innerHTML = JT.qr.svg(JT.smsQr(body), { label: 'Scan to text us from your phone' }); qr = fitCode(code.firstElementChild); } catch (e) { qr = false; }
         if (!qr) code.innerHTML = '';
       }
       qrBox.hidden = !qr;
@@ -396,11 +396,11 @@
   /* ---------------------------------------- phone text bar */
   const YIELD = ['.btn', '.slab', '.card'].map(c => TEXT.split(',').map(a => c + a).join(',')).join(',') + ',[data-textbar-yield]';
   const FIELD = 'textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])';
-  const onScreen = new Set();          // Text Jude buttons the visitor can see right now
+  const onScreen = new Set();          // text buttons the visitor can see right now
   const watched = new WeakSet();
   let barIO = null, barLive = false, typing = false, loaded = false;
 
-  /* The bar steps away while a Text Jude button is on screen (never two at once) and while a field has focus. */
+  /* The bar steps away while a text button is on screen (never two at once) and while a field has focus. */
   function syncBar() {
     const bar = $('[data-textbar]');
     if (bar) bar.classList.toggle('is-away', !barLive || typing || onScreen.size > 0);
@@ -436,7 +436,7 @@
     bar.hidden = !o;
     if (o) {
       const sub = $('[data-textbar-sub]', bar);
-      setText($('[data-textbar-label]', bar), o.label || 'Text Jude');
+      setText($('[data-textbar-label]', bar), o.label || 'Text us');
       if (sub) { setText(sub, o.sub || ''); sub.hidden = !o.sub; }
       textLink($('[data-textbar-link]', bar), o.body || null);
     }

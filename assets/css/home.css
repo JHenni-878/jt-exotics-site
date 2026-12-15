@@ -4,36 +4,79 @@
 
 /* --------------------------------------------------------------------------
    Hero
-   One column on a phone, in this order: headline, one line of copy, the car
-   on its floor, the slab, Text Jude. The stage takes the height the first
-   screen has left (svh), never more than a landscape photo needs: the screen
-   less the header, the two headline lines (16vw) and --home-rest, which is
-   the copy, the caption and both buttons.
+   One column on a phone, in this order: the small label, the headline, one
+   line of copy, the carousel, the slab, Call or text. The carousel's bay
+   takes the height the first screen has left (svh), never more than a
+   landscape photo needs: the screen less the header, the two headline lines
+   (16vw) and --home-rest, which is the labels, the copy, the caption, the
+   carousel's head and dots and both buttons.
    -------------------------------------------------------------------------- */
 .home-hero { padding-block: var(--s-3) var(--s-6); }
 .home-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.home-kicker { margin-bottom: var(--s-2); }
+/* Two lines, each kept whole; the metal runs top to bottom, so the second is dimmer. */
+.home-title { font-size: clamp(1.25rem, 6vw, 2.6875rem); }
+.home-title > span { display: block; white-space: nowrap; }
 .home-lede {
   max-width: 30.5em; margin-top: var(--s-2);
   font-size: .9375rem; line-height: 1.45; color: var(--c-silver-2); text-wrap: balance;
 }
 
+/* --------------------------------------------------------------------------
+   The carousel (High-demand inventory)
+   A row of cars: the one that is up stands in the middle at full size, the
+   cars before and after it peek in at the sides, smaller and darker, and the
+   reel's outer edges fade to black. Slides share one grid cell and move
+   sideways by --o (their place relative to the middle: -2 to 2), so changing
+   the car never moves the page. --slide is the middle car's share of the
+   reel's width; its bay is as tall as a landscape photo at that width, never
+   more than the first screen allows (--home-fit). The reel is the size
+   container the bay height is measured against (cqw, with a vw line first).
+   -------------------------------------------------------------------------- */
 .home-show {
-  --home-rest: 316px;
-  --home-bay-h: clamp(168px, calc(100vh - var(--header-h) - 16vw - var(--home-rest)), 62vw);
+  --home-rest: 404px;
+  --home-fit: clamp(168px, calc(100vh - var(--header-h) - 16vw - var(--home-rest)), 62vw);
+  --slide: .76; --bleed: var(--pad); --fade: 4%;
+  --home-bay-h: min(var(--home-fit), calc(var(--slide) * 100vw / 1.5));
+  --home-bay-h: min(var(--home-fit), calc(var(--slide) * 100cqw / 1.5));
   position: relative; display: grid; margin-top: var(--s-4);
 }
 @supports (height: 1svh) {
-  .home-show { --home-bay-h: clamp(168px, calc(100svh - var(--header-h) - 16vw - var(--home-rest)), 62vw); }
+  .home-show { --home-fit: clamp(168px, calc(100svh - var(--header-h) - 16vw - var(--home-rest)), 62vw); }
 }
-/* Slides share one cell, so changing the car never moves the page. */
-.home-slide { grid-area: 1 / 1; min-width: 0; color: inherit; text-decoration: none; opacity: 0; visibility: hidden; }
+.home-show__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: var(--tap); margin-bottom: var(--s-1); }
+.home-show__label { color: var(--c-silver-2); }
+.home-show__label::before { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 10px; vertical-align: .3em; background: #fff; }
+.home-pause { margin-right: -11px; }
+
+/* On a phone the reel runs to the screen's edges, so the cars at the sides peek in from beyond the copy's margin. */
+.home-reel {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size; overflow: hidden; touch-action: pan-y;
+  margin-inline: calc(-1 * var(--bleed));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+.home-slide {
+  grid-area: 1 / 1; justify-self: center; width: calc(var(--slide) * 100%); min-width: 0;
+  color: inherit; text-decoration: none;
+  opacity: 0; visibility: hidden;
+  transform-origin: 50% calc(var(--home-bay-h) / 2);
+  transform: translateX(calc(var(--o, 0) * 95.5%)) scale(var(--sc, 1));
+}
 .home-slide.is-on { opacity: 1; visibility: visible; }
+/* The cars either side of the middle: smaller, darker, captions and flags off. */
+.home-slide.is-near { --sc: .86; opacity: .55; visibility: visible; }
+.home-slide.is-near .home-cap > *, .home-slide.is-near .home-flag { opacity: 0; }
+.home-slide.is-far { --sc: .86; opacity: 0; visibility: hidden; }
+
 .home-stage { position: relative; display: flex; gap: var(--s-2); }
 .home-flag { position: absolute; z-index: 3; left: var(--s-2); top: var(--s-2); display: flex; }
-.home-bay { flex: 1 1 0; min-width: 0; height: var(--home-bay-h); --bay-h: var(--home-bay-h); }
+/* The one place this design curves: the cars on the carousel stand in rounded bays. */
+.home-bay { flex: 1 1 0; min-width: 0; height: var(--home-bay-h); --bay-h: var(--home-bay-h); border-radius: 14px; }
 .home-bay.skeleton { --lamp-level: .3; }
 
-/* The caption stands on the floor under the stage. It keeps at least the room of a name and a price line, in
+/* The caption stands on the floor under the middle car. It keeps at least the room of a name and a price line, in
    rem so that the room grows with the text size, and it grows further when its text needs more. */
 .home-cap { display: grid; align-content: start; gap: 5px; min-height: 3.625rem; padding-top: var(--s-3); }
 .home-cap__name {
@@ -46,11 +89,32 @@
 .home-cap__note { font-size: var(--fs-sm); line-height: 1.4; color: var(--c-silver-2); text-wrap: balance; }
 .home-cap .skeleton--line { margin-top: 5px; }
 
-/* Which car is up: one segment per car, lying on the floor line. */
-.home-segments { position: absolute; z-index: 1; left: 0; right: 0; top: var(--home-bay-h); }
-/* Stops the cars taking turns, or starts them again: in the stage's top corner, opposite the status flag. */
-.home-pause { position: absolute; z-index: 3; right: 0; top: 0; }
-.home-pause::before { content: ""; position: absolute; inset: 6px; z-index: -1; background: rgba(var(--c-room-rgb), .72); }
+/* Which car is up, and how many: one segment per car, under the middle car's caption. The row keeps its
+   height when there is nothing to count, so the page never moves for it. */
+.home-segments { grid-area: 2 / 1; justify-self: center; width: calc(var(--slide) * 100%); height: 2px; margin-block: var(--s-3) 2px; }
+.home-segments:empty { visibility: hidden; }
+
+/* Arrows: over the cars at the sides, from tablet-landscape up and only with a mouse. */
+.home-arrow { position: absolute; z-index: 4; top: calc(var(--home-bay-h) / 2); margin-top: calc(var(--tap) / -2); }
+.home-arrow::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: rgba(var(--c-room-rgb), .72); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
+.home-arrow--prev { left: calc((1 - var(--slide)) * 25%); transform: translateX(-50%); }
+.home-arrow--next { right: calc((1 - var(--slide)) * 25%); transform: translateX(50%); }
+.home-arrow[disabled] { opacity: 0; pointer-events: none; }
+.home-arrow:not([hidden]) { display: none; }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .home-arrow:not([hidden]) { display: inline-flex; }
+}
+
+/* One car stands alone at the full width of the copy, at the same height, with nothing beside it to fade. */
+.home-show--solo .home-reel { -webkit-mask-image: none; mask-image: none; }
+.home-show--solo .home-slide { width: calc(100% - 2 * var(--bleed)); }
+
+/* With no car to show, the stage is the restocking bay at the full width of the copy, as before: no head, no
+   peeks, no fade, no dots. */
+html[data-floor="clear"] .home-show { --home-rest: 340px; --slide: 1; --home-bay-h: var(--home-fit); }
+html[data-floor="clear"] .home-show { --bleed: 0px; }
+html[data-floor="clear"] .home-reel { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+html[data-floor="clear"] .home-bay { border-radius: 0; }
 
 /* The buttons keep one shape whatever the floor holds, so nothing moves when the list arrives: the two
    forms of the big button share a cell, and the last row is one slot for the cities line or the quiet
@@ -79,9 +143,11 @@ html[data-floor] .home-swap > .home-if-cars { display: flex; visibility: hidden;
 .home-facts { margin-top: var(--s-5); }
 
 /* --------------------------------------------------------------------------
-   Proof strip: four facts, each under its own small light. Two by two on a
-   phone, one line across from tablet-landscape up.
+   Proof strip: five facts, each under its own small light, in one line
+   across from 1100px, three and two from 900px. On a phone the first two
+   merge into one ("No credit or income check") so four sit two by two.
    -------------------------------------------------------------------------- */
+.home-proof__split { display: none; }
 .home-proof__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); padding-bottom: var(--s-2); }
 .home-proof__list > li { position: relative; padding-top: 10px; color: var(--c-silver-2); }
 .home-proof__list > li::before { content: ""; position: absolute; left: 0; top: 0; width: 20px; height: 2px; background: linear-gradient(90deg, #fff 55%, transparent); }
@@ -122,7 +188,8 @@ html[data-floor] .home-swap > .home-if-cars { display: flex; visibility: hidden;
    -------------------------------------------------------------------------- */
 @media (min-width: 600px) {
   .home-lede { margin-top: var(--s-3); font-size: var(--fs-lede); line-height: 1.5; }
-  .home-show { --home-rest: 356px; }
+  .home-show { --home-rest: 444px; }
+  html[data-floor="clear"] .home-show { --home-rest: 380px; }
   .home-cap { gap: 6px; min-height: 5.25rem; padding-top: var(--s-4); }
   .home-cap__name { font-size: 1.25rem; }
   .home-cap__line, .home-cap__note { font-size: var(--fs-body); }
@@ -142,39 +209,47 @@ html[data-floor] .home-swap > .home-if-cars { display: flex; visibility: hidden;
   .home-facts { grid-area: 3 / 1; }
   .home-hero__actions { grid-area: 4 / 1; margin-top: var(--s-5); }
   .home-show {
-    --home-bay-w: 32.4vw;
-    --home-bay-h: clamp(288px, min(var(--home-bay-w), 100vh - 300px), 500px);
+    --home-fit: clamp(288px, 100vh - 300px, 500px);
+    --slide: .74; --bleed: 0px; --fade: 6%;
     grid-area: 1 / 2 / -1 / 3; align-self: center; margin-top: 0;
   }
-  .home-title { font-size: clamp(1.625rem, 3.05vw, 2.6875rem); }
+  html[data-floor="clear"] .home-show { --home-fit: clamp(288px, min(var(--home-bay-w), 100vh - 300px), 500px); --home-bay-w: 32.4vw; }
+  .home-title { font-size: clamp(1.375rem, 2.4vw, 2.2rem); }
   .home-lede { margin-top: var(--s-4); }
 
   .home-proof { border-block: 1px solid var(--c-line); }
-  .home-proof__list { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: var(--s-2); padding-block: 18px; }
+  .home-proof__merged { display: none; }
+  .home-proof__split { display: block; }
+  .home-proof__list { grid-template-columns: repeat(3, max-content); justify-content: start; gap: 12px var(--s-7); padding-block: 18px; }
   .home-proof__list > li { padding: 0 0 0 22px; }
   .home-proof__list > li::before { top: .55em; width: 12px; background: #fff; }
   .home-end__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); }
 }
 @supports (height: 1svh) {
   @media (min-width: 900px) {
-    .home-show { --home-bay-h: clamp(288px, min(var(--home-bay-w), 100svh - 300px), 500px); }
+    .home-show { --home-fit: clamp(288px, 100svh - 300px, 500px); }
+    html[data-floor="clear"] .home-show { --home-fit: clamp(288px, min(var(--home-bay-w), 100svh - 300px), 500px); }
   }
 }
 @media (min-width: 1100px) {
   .home-hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .home-show { --home-bay-w: 34vw; }
+  html[data-floor="clear"] .home-show { --home-bay-w: 34vw; }
+  .home-proof__list { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: var(--s-2); }
 }
 
 /* --------------------------------------------------------------------------
-   Pointer and motion: the hero's cars cross-fade. Without motion the first
-   car stays.
+   Pointer and motion: the carousel's cars slide sideways. Without motion they
+   change in place, and only when the visitor moves them.
    -------------------------------------------------------------------------- */
 @media (hover: hover) {
   .home-slide:hover .home-cap__name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .home-slide { transition: opacity var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow); }
-  .home-slide.is-on { transition-delay: 0s; }
+  .home-slide {
+    transition: transform .7s var(--ease-out), opacity .7s var(--ease-out), visibility 0s linear .7s;
+  }
+  .home-slide.is-on, .home-slide.is-near { transition-delay: 0s; }
+  .home-cap > *, .home-flag { transition: opacity var(--dur) var(--ease-out); }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .home-slide:hover .bay__img { transform: scale(1.02); }

@@ -325,22 +325,34 @@ test('cities: towns of available cars, busiest first', () => {
 });
 test('messages: request form builds only from filled fields', () => {
   eq(JT.msg.request({ name: ' Mike ', want: '2023+ G63, black on black.' }), "Yo Jude! My name is Mike. I'm looking for 2023+ G63, black on black.");
-  eq(JT.msg.request({ name: 'Mike', want: 'a Urus', city: 'Houston, TX', down: '$15K–$30K', monthly: 'Not sure yet', when: 'This month' }),
-    "Yo Jude! My name is Mike. I'm looking for a Urus. Trying to get it in Houston, TX. Working with about $15K–$30K down. Timing: this month.");
-  eq(JT.msg.request({ name: 'Mike', want: 'a Urus', monthly: 'Under $2,500', down: 'Not sure yet', when: '' }),
-    "Yo Jude! My name is Mike. I'm looking for a Urus. Looking to stay under $2,500 a month.");
+  eq(JT.msg.request({ name: 'Mike', want: 'a Urus', city: 'Houston, TX', down: '$15K–$25K', monthly: '$2,000–$3,000', when: 'This month' }),
+    "Yo Jude! My name is Mike. I'm looking for a Urus. Trying to get it in Houston, TX. Working with about $15K–$25K down. Looking to stay around $2,000–$3,000 a month. Timing: this month.");
+  eq(JT.msg.request({ name: 'Mike', want: 'a Urus', monthly: '$5,000+', down: '', when: 'Not sure yet' }),
+    "Yo Jude! My name is Mike. I'm looking for a Urus. Can do $5,000 or more a month.");
   eq(JT.msg.request({ want: 'a Urus' }), "Yo Jude! I'm looking for a Urus.");
   eq(JT.msg.request({}), "Yo Jude! I'm looking for a car.");
   eq(JT.msg.request({ name: 'Dre?', want: 'Urus or a G63?! ' }), "Yo Jude! My name is Dre. I'm looking for Urus or a G63.");
 });
+test('messages: the request budget choices are the Revision 1 set', () => {
+  eq(JT.BUDGETS.down, ['$15K–$25K', '$25K–$35K', '$35K–$50K', '$50K+']);
+  eq(JT.BUDGETS.monthly, ['$2,000–$3,000', '$3,000–$5,000', '$5,000+']);
+  [].concat(JT.BUDGETS.down, JT.BUDGETS.monthly).forEach(c => assert.ok(!/under|not sure/i.test(c), c));
+});
 test('messages: request budgets read like a person wrote them', () => {
   const r = (down, monthly) => JT.msg.request({ want: 'a Urus', down, monthly }).replace("Yo Jude! I'm looking for a Urus.", '').trim();
-  eq(r('Under $15K', 'Under $2,500'), 'Working with under $15K down. Looking to stay under $2,500 a month.');
-  eq(r('$15K or less', '$2,500 or less'), 'Working with under $15K down. Looking to stay under $2,500 a month.');
-  eq(r('$15K–$30K', '$2,500–$5,000'), 'Working with about $15K–$30K down. Looking to stay around $2,500–$5,000 a month.');
-  eq(r('$30K–$50K', ''), 'Working with about $30K–$50K down.');
-  eq(r('$50K+', '$5,000+'), 'Working with $50K or more down. Can do $5,000 or more a month.');
+  const DOWN = { '$15K–$25K': 'Working with about $15K–$25K down.', '$25K–$35K': 'Working with about $25K–$35K down.',
+    '$35K–$50K': 'Working with about $35K–$50K down.', '$50K+': 'Working with $50K or more down.' };
+  const MONTHLY = { '$2,000–$3,000': 'Looking to stay around $2,000–$3,000 a month.', '$3,000–$5,000': 'Looking to stay around $3,000–$5,000 a month.',
+    '$5,000+': 'Can do $5,000 or more a month.' };
+  eq(Object.keys(DOWN), JT.BUDGETS.down);
+  eq(Object.keys(MONTHLY), JT.BUDGETS.monthly);
+  JT.BUDGETS.down.forEach(d => {
+    eq(r(d, ''), DOWN[d]);
+    JT.BUDGETS.monthly.forEach(m => eq(r(d, m), DOWN[d] + ' ' + MONTHLY[m]));
+  });
+  JT.BUDGETS.monthly.forEach(m => eq(r('', m), MONTHLY[m]));
   eq(r('$50K or more', '$5,000 or more.'), 'Working with $50K or more down. Can do $5,000 or more a month.');
+  eq(r(' $15K–$25K. ', '$2,000–$3,000 '), 'Working with about $15K–$25K down. Looking to stay around $2,000–$3,000 a month.');
   eq(r('Not sure yet', 'not sure'), '');
   eq(r('20000', '3k'), 'Working with about 20000 down. Looking to stay around 3k a month.');
 });

@@ -449,7 +449,7 @@
       if (cars.length === 1) return msg.car(cars[0]);
       return "Yo Jude! I'm looking at these: " + cars.map(function (c) { return c.car; }).join(', ') + ". What's still available?";
     },
-    /* "Text Jude this budget" beside the inventory sliders: whichever of the two caps the visitor set. */
+    /* "Text us this budget" beside the inventory sliders: whichever of the two caps the visitor set. */
     budget: function (down, monthly) {
       var d = parseMoney(down), m = parseMoney(monthly);
       if (d === null && m === null) return msg.emptyHunt();
@@ -473,28 +473,29 @@
       if (!skip(f.city)) out += ' Trying to get it in ' + clean(f.city).replace(/[.\s]+$/, '') + '.';
       if (!skip(f.down)) {
         var d = budgetChoice(f.down);
-        out += ' Working with ' + (d.kind === 'under' ? 'under ' + d.amount : d.kind === 'over' ? d.amount + ' or more' : 'about ' + d.amount) + ' down.';
+        out += ' Working with ' + (d.over ? d.amount + ' or more' : 'about ' + d.amount) + ' down.';
       }
       if (!skip(f.monthly)) {
         var m = budgetChoice(f.monthly);
-        out += m.kind === 'under' ? ' Looking to stay under ' + m.amount + ' a month.'
-          : m.kind === 'over' ? ' Can do ' + m.amount + ' or more a month.'
-          : ' Looking to stay around ' + m.amount + ' a month.';
+        out += m.over ? ' Can do ' + m.amount + ' or more a month.' : ' Looking to stay around ' + m.amount + ' a month.';
       }
       if (!skip(f.when)) out += ' Timing: ' + clean(f.when).toLowerCase() + '.';
       return out;
     }
   };
 
-  /* A budget choice from the request form, so the text reads like a person wrote it:
-   * "Under $15K" or "$15K or less" -> under, "$50K+" or "$50K or more" -> over, anything else -> about. */
+  /* The request form's budget choices (Revision 1: luxury and exotic only, so no "Under" and no "Not sure yet").
+   * request/index.html draws exactly these, and tools/test.js checks that every pair reads like a person wrote it. */
+  var BUDGETS = {
+    down: ['$15K–$25K', '$25K–$35K', '$35K–$50K', '$50K+'],
+    monthly: ['$2,000–$3,000', '$3,000–$5,000', '$5,000+']
+  };
+  /* A budget choice, so the text reads like a person wrote it: "$50K+" or "$50K or more" -> over ("$50K or more"),
+   * a range -> about ("about $15K–$25K"). */
   function budgetChoice(v) {
     v = clean(v).replace(/[.\s]+$/, '');
-    var m = /^under\s+(.+)$/i.exec(v) || /^(.+?)\s+or\s+less$/i.exec(v);
-    if (m) return { kind: 'under', amount: m[1] };
-    m = /^(.+?)\s*\+$/.exec(v) || /^(.+?)\s+or\s+more$/i.exec(v);
-    if (m) return { kind: 'over', amount: m[1] };
-    return { kind: 'about', amount: v };
+    var m = /^(.+?)\s*\+$/.exec(v) || /^(.+?)\s+or\s+more$/i.exec(v);
+    return m ? { over: true, amount: m[1] } : { over: false, amount: v };
   }
 
   /* ------------------------------------------------------------ runtime state */
@@ -685,7 +686,7 @@
   if (hasDOM) win.addEventListener('storage', function (e) { if (e.key === GARAGE_KEY) garageListeners.slice().forEach(function (fn) { try { fn(garageRead()); } catch (err) {} }); });
 
   var api = {
-    config: config, TABS: TABS, SORTS: SORTS,
+    config: config, TABS: TABS, SORTS: SORTS, BUDGETS: BUDGETS,
     ready: ready,
     inventory: function () { return cars; },
     source: function () { return source; },
