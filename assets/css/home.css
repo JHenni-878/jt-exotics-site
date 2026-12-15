@@ -39,6 +39,9 @@
   --slide: .76; --bleed: var(--pad); --fade: 4%;
   --home-bay-h: min(var(--home-fit), calc(var(--slide) * 100vw / 1.5));
   --home-bay-h: min(var(--home-fit), calc(var(--slide) * 100cqw / 1.5));
+  /* The middle car's width: its share of the reel, and less when the first screen is short, so that its
+     bay keeps a landscape photo's shape and the photo fills it instead of standing between two walls. */
+  --slide-w: min(calc(var(--slide) * 100%), calc(var(--home-bay-h) * 1.5));
   position: relative; display: grid; margin-top: var(--s-4);
 }
 @supports (height: 1svh) {
@@ -58,7 +61,7 @@
   mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
 }
 .home-slide {
-  grid-area: 1 / 1; justify-self: center; width: calc(var(--slide) * 100%); min-width: 0;
+  grid-area: 1 / 1; justify-self: center; width: var(--slide-w); min-width: 0;
   color: inherit; text-decoration: none;
   opacity: 0; visibility: hidden;
   transform-origin: 50% calc(var(--home-bay-h) / 2);
@@ -91,27 +94,26 @@
 
 /* Which car is up, and how many: one segment per car, under the middle car's caption. The row keeps its
    height when there is nothing to count, so the page never moves for it. */
-.home-segments { grid-area: 2 / 1; justify-self: center; width: calc(var(--slide) * 100%); height: 2px; margin-block: var(--s-3) 2px; }
+.home-segments { grid-area: 2 / 1; justify-self: center; width: var(--slide-w); height: 2px; margin-block: var(--s-3) 2px; }
 .home-segments:empty { visibility: hidden; }
 
 /* Arrows: over the cars at the sides, from tablet-landscape up and only with a mouse. */
 .home-arrow { position: absolute; z-index: 4; top: calc(var(--home-bay-h) / 2); margin-top: calc(var(--tap) / -2); }
 .home-arrow::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: rgba(var(--c-room-rgb), .72); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
-.home-arrow--prev { left: calc((1 - var(--slide)) * 25%); transform: translateX(-50%); }
-.home-arrow--next { right: calc((1 - var(--slide)) * 25%); transform: translateX(50%); }
+.home-arrow--prev { left: calc((100% - var(--slide-w)) / 4); transform: translateX(-50%); }
+.home-arrow--next { right: calc((100% - var(--slide-w)) / 4); transform: translateX(50%); }
 .home-arrow[disabled] { opacity: 0; pointer-events: none; }
 .home-arrow:not([hidden]) { display: none; }
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   .home-arrow:not([hidden]) { display: inline-flex; }
 }
 
-/* One car stands alone at the full width of the copy, at the same height, with nothing beside it to fade. */
+/* One car stands alone in the middle at the same size, with nothing beside it to fade. */
 .home-show--solo .home-reel { -webkit-mask-image: none; mask-image: none; }
-.home-show--solo .home-slide { width: calc(100% - 2 * var(--bleed)); }
 
 /* With no car to show, the stage is the restocking bay at the full width of the copy, as before: no head, no
    peeks, no fade, no dots. */
-html[data-floor="clear"] .home-show { --home-rest: 340px; --slide: 1; --home-bay-h: var(--home-fit); }
+html[data-floor="clear"] .home-show { --home-rest: 340px; --slide: 1; --home-bay-h: var(--home-fit); --slide-w: 100%; }
 html[data-floor="clear"] .home-show { --bleed: 0px; }
 html[data-floor="clear"] .home-reel { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 html[data-floor="clear"] .home-bay { border-radius: 0; }
@@ -140,6 +142,8 @@ html[data-floor="clear"] .home-if-listed { display: none; }
 html:not([data-floor]) .home-swap > .home-if-none,
 html[data-floor] .home-swap > .home-if-cars { display: flex; visibility: hidden; }
 .home-foot { display: grid; align-items: center; min-height: var(--tap); }
+/* The places line stays on one line on a narrow phone. */
+@media (max-width: 389.98px) { .home-foot > .label { letter-spacing: .06em; } }
 .home-facts { margin-top: var(--s-5); }
 
 /* --------------------------------------------------------------------------

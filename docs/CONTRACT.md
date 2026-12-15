@@ -87,7 +87,7 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 
 | Page part | Pieces |
 |---|---|
-| Home hero | `.kicker`, `.display.display--1`, `.lede`; the High-demand inventory carousel (a `.kicker` label, a row of `.home-slide`s, each a `.bay` stage sized in `svh` + `.floor` with the caption: `.title` or body text, one `.badge`, the numbers; `.segments` under it); `.slab`, `.btn--secondary.btn--block.btn--split` |
+| Home hero | `.kicker`, `.display.display--1`, `.lede`; the High-demand inventory carousel (a `.kicker` label, a row of `.home-slide`s, each a `.bay` stage sized in `svh`, the middle one `--slide-w` wide: its share of the row, narrower when the first screen is short so that the bay keeps a landscape photo's shape; + `.floor` with the caption: `.title` or body text, one `.badge`, the numbers; `.segments` under it); `.slab`, `.btn--secondary.btn--block.btn--split` |
 | Credit check / Bank / Approval rows | `.facts` |
 | Places line (fixed text since Revision 1), proof strip, count lines | `.label` (in a `.cluster` for a strip) |
 | On the floor, More on the floor | `.section-head` + `.card-grid` (`.card-grid--rail` for a short row) |
@@ -510,7 +510,7 @@ Every state the CSS or a screen reader picks up, and how it is switched on. Noth
 | Sheet shows a QR code | `sheet--qr` on `#jt-text`, `[data-text-qr]` un-hidden | `JT.ui.openText` |
 | Reveal not yet seen | `reveal is-waiting` on a `.reveal` or `[data-reveal]` block | `JT.ui.reveal` |
 | The photo that morphs between pages | `vt-photo` on one `.bay__plate` | ui.js, car page |
-| Home carousel position | `is-on` (the middle car), `is-near` (the cars peeking either side), `is-far` (the rest) on `.home-slide`; `home-show--solo` on `[data-home-show]` with one car (no peeks, segments or movement) | home.js |
+| Home carousel position | `is-on` (the middle car), `is-near` (the cars peeking either side), `is-far` (the rest) on `.home-slide`; `home-show--solo` on `[data-home-show]` with one car (the middle slide alone at the same size: no peeks, segments or movement) | home.js |
 | Photo reached (segments) | `is-on` on `.segments > i` | lightbox, gallery |
 | Lightbox strip easing to rest | `is-sliding` on `.lightbox__track` | `JT.ui.lightbox` |
 | Lightbox photo measured | `lightbox__img--sized` on `.lightbox__img` | `JT.ui.lightbox` |
