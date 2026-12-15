@@ -16,7 +16,8 @@
  *   4. stamps tools/partials/*.html into every page between <!-- jt:NAME --> ... <!-- /jt:NAME -->
  *   5. stamps ?v=<hash> onto every local CSS / JS reference so browsers never mix old and new files,
  *      and data-floor="clear" onto <html> while no car is built in, so pages open the right way round
- *   6. writes one page per baked car, cars/<slug>/index.html, with its own title and link preview
+ *   6. writes one page per baked car, cars/<slug>/index.html, with its own title and link preview, and the shape
+ *      of its first photo (--car-first on <html>), so the page stands right before its script has run
  *   7. draws the link-preview cards, assets/og/default.jpg and assets/og/<slug>.jpg (never with a price)
  */
 'use strict';
@@ -276,8 +277,9 @@ function stampVersions(html, file) {
 }
 
 /* Says on <html> what the built-in list holds: data-floor="clear" while it has no car that is not sold. The home
- * page then stands as an empty floor from its first paint, before any script has run (assets/css/home.css), in
- * place of showing the buttons for a full floor and swapping them a moment later. */
+ * page and the inventory then stand as an empty floor from their first paint, before any script has run
+ * (assets/css/home.css, inventory.css), in place of showing a full floor's buttons or a waiting grid and swapping
+ * them a moment later. */
 function stampFloor(html, clear) {
   return html.replace(/<html\b([^>]*)>/i, (m, attrs) => '<html' + attrs.replace(/\s+data-floor="[^"]*"/, '') + (clear ? ' data-floor="clear"' : '') + '>');
 }
@@ -285,7 +287,8 @@ function stampFloor(html, clear) {
 /* ------------------------------------------------------------------ 6. one page per car */
 function carMeta(car, ogUrl) {
   const title = car.car + ' — JT Exotics';
-  const desc = car.kind === 'sale'
+  /* car.sale, the same test the link-preview card uses: a for-sale-only car reads as one whatever its status. */
+  const desc = car.sale
     ? car.car + ', for sale through JT Exotics. Text Jude at 832-995-6761.'
     : car.car + ', lease-to-own with JT Exotics. No credit check. Text Jude at 832-995-6761.';
   const url = SITE_URL + '/cars/' + car.slug + '/';
@@ -304,19 +307,31 @@ function carMeta(car, ogUrl) {
     '<meta name="twitter:card" content="summary_large_image">'
   ].join('\n');
 }
-function buildCarPages(cars, template) {
+function firstShape(car, meta) {
+  const size = meta && car.photos.length ? meta[car.photos[0]] : null;
+  return size && size[0] > 0 && size[1] > 0 ? ' style="--car-first:' + (size[0] / size[1]).toFixed(4) + '"' : '';
+}
+/* A car's own page also states the shape of its first photo (--car-first, width / height, on <html>): the stage
+ * then stands in that shape from the first paint, and nothing under it moves when the script puts the photo in
+ * (car.css and car.js read the same value). */
+function buildCarPages(cars, template, meta) {
   const carsDir = path.join(ROOT, 'cars');
   const want = new Set();
   if (!template) { if (cars.length) notes.push('cars/index.html is missing, so no car pages were written'); return 0; }
   if (!/<!--\s*jt:meta\s*-->[\s\S]*?<!--\s*\/jt:meta\s*-->/.test(template)) { errors.push('cars/index.html needs a <!-- jt:meta --> ... <!-- /jt:meta --> block around its title and description'); return 0; }
+  /* The card's address carries its key from the manifest, so a card that is redrawn (new first photo, new name)
+   * gets a new address and apps that keep link previews by address fetch the new picture. This is why main()
+   * draws the cards before it writes the pages. */
+  let ogKeys = {};
+  try { ogKeys = JSON.parse(read(path.join(ROOT, 'tools/og-manifest.json'))); } catch (e) {}
   let n = 0;
   cars.forEach(car => {
     want.add(car.slug);
-    const hasOg = exists(path.join(ROOT, 'assets/og', car.slug + '.jpg'));
-    const og = SITE_URL + '/assets/og/' + (hasOg ? car.slug : 'default') + '.jpg';
+    const card = exists(path.join(ROOT, 'assets/og', car.slug + '.jpg')) ? car.slug : 'default';
+    const og = SITE_URL + '/assets/og/' + card + '.jpg' + (/^[0-9a-f]+$/.test(ogKeys[card] || '') ? '?v=' + ogKeys[card] : '');
     let html = template
       .replace(/(<!--\s*jt:meta\s*-->)[\s\S]*?(<!--\s*\/jt:meta\s*-->)/, (m, a, b) => a + '\n' + carMeta(car, og) + '\n' + b)
-      .replace(/<html\b([^>]*)>/i, (m, attrs) => '<html' + attrs.replace(/\s+data-car="[^"]*"/, '') + ' data-car="' + escHtml(car.slug) + '">')
+      .replace(/<html\b([^>]*)>/i, (m, attrs) => '<html' + attrs.replace(/\s+data-car="[^"]*"/, '').replace(/\s+style="--car-first:[^"]*"/, '') + ' data-car="' + escHtml(car.slug) + '"' + firstShape(car, meta) + '>')
       .replace(/<!doctype html>/i, m => m + '\n' + GENERATED_MARK);
     if (writeIfChanged(path.join(carsDir, car.slug, 'index.html'), html)) n++;
   });
@@ -370,6 +385,7 @@ function buildOg(cars) {
     return;
   }
   leftovers.forEach(f => { fs.unlinkSync(path.join(outDir, f)); delete manifest[f.replace(/\.jpg$/, '')]; });
+  if (leftovers.length) done.push('removed ' + leftovers.length + ' left-over link-preview card' + (leftovers.length === 1 ? '' : 's') + ' from assets/og/');
   if (todo.length) {
     const chrome = findChrome();
     if (!chrome) notes.push('Google Chrome not found, so ' + todo.length + ' link-preview card(s) were not drawn (set CHROME_PATH, or pass --no-og)');
@@ -436,7 +452,7 @@ function main() {
     const file = path.join(previewDir, f);
     writeIfChanged(file, stampVersions(stampPartials(read(file), partials, file), file));
   });
-  const carPages = buildCarPages(cars, template);
+  const carPages = buildCarPages(cars, template, meta);
   if (carPages) done.push(carPages + ' car page' + (carPages === 1 ? '' : 's') + ' written');
 
   const line = '─'.repeat(60);

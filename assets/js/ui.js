@@ -838,6 +838,12 @@
     doc.addEventListener('DOMContentLoaded', onLoaded);
     window.addEventListener('load', onLoaded);
     window.addEventListener('pageshow', e => { if (e.persisted) safely(syncGarage); });
+    /* A page-to-page transition the browser decides to skip (a hidden tab, a quick second tap) rejects its own
+     * promises. Nothing here waits on them, so the rejection is answered and the console stays clean. */
+    ['pageswap', 'pagereveal'].forEach(type => window.addEventListener(type, e => {
+      const vt = e.viewTransition;
+      if (vt) [vt.ready, vt.finished, vt.updateCallbackDone].forEach(p => { if (p && p.catch) p.catch(() => {}); });
+    }));
     window.addEventListener('resize', measureBar);
     watch(WIDE, () => safely(onWidth));
     [markNav, wireBackdrops, wireLightbox, ribbon, () => upgrade(doc), syncGarage, measureBar].forEach(safely);

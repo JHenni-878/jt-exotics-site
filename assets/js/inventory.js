@@ -41,9 +41,11 @@
   const upTo = (kind, v) => (v === null ? 'Any' : 'Up to ' + JT.money(v) + (kind === 'mo' ? '/mo' : ''));
 
   const TAB_IDS = JT.TABS.map(t => t.id), SORT_IDS = JT.SORTS.map(s => s.id);
+  /* No line here says "available": every one of these tabs but the last two can hold a car with a deposit pending,
+   * and the line under the title already gives the one true "{n} available now". */
   const COUNT = {
     all: n => n + (n === 1 ? ' vehicle' : ' vehicles'),
-    lease: n => n + ' available to lease', both: n => n + ' lease-or-buy', sale: n => n + ' for sale',
+    lease: n => n + ' to lease', both: n => n + ' lease-or-buy', sale: n => n + ' for sale',
     soon: n => n + ' coming soon', sold: n => n + ' recently closed'
   };
   const EMPTY_TAB = { soon: 'Nothing on deck right&nbsp;now.', sold: 'Nothing closed&nbsp;yet.' };
@@ -384,8 +386,10 @@
 
   /* The page arrives with its filters held back (is-holding). With nothing built into the site that could be on
    * the floor, the empty floor is the likely answer, and filters shown now would only be taken away a moment
-   * later. With a car already known they come out at once; otherwise the first draw settles it. */
-  if (JT.inventory().some(c => c.kind !== 'sold')) page.classList.remove('is-holding');
+   * later: the build has marked that page (html[data-floor="clear"]) and it stands as the empty floor from its
+   * first paint (inventory.css). With a car already known the filters come out at once and the empty floor
+   * steps aside; otherwise the first draw settles it. */
+  if (JT.inventory().some(c => c.kind !== 'sold')) { show(el.vacant, false); page.classList.remove('is-holding'); }
 
   readUrl();
   paintControls();

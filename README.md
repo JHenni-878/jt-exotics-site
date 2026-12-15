@@ -43,7 +43,7 @@ Remove a car for good: delete its entry and its photos, then build, check, push.
 - Design system and shared components: `assets/css/site.css`, `assets/js/ui.js`. How to use them: `docs/CONTRACT.md`.
 - Page-specific styles and scripts: `assets/css/<page>.css`, `assets/js/<page>.js`.
 - Run `node tools/build.js` after any change (it re-stamps the `?v=` hashes so browsers never mix old and new files), then `node tools/check.js`.
-- While no car is built in, the build marks every page (`data-floor="clear"` on `<html>`), and the home page opens as the empty floor from its first paint. The first car added to `inventory-data.js` takes the mark off at the next build.
+- While no car is built in, the build marks every page (`data-floor="clear"` on `<html>`), and the home page and the inventory open as the empty floor from their first paint. The first car added to `inventory-data.js` takes the mark off at the next build.
 
 ## Preview on this computer
 ```bash

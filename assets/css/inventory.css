@@ -96,6 +96,15 @@
   position: absolute; top: 0; left: 0; right: 0;
   display: grid; grid-template-columns: minmax(0, 26rem); gap: 57px; padding-top: 18px;
 }
+/* While it waits the page shows one of two things, and the build has already
+   said which: with no car built in (html[data-floor="clear"]) it opens as the
+   empty floor, the way the home page does, so the sheet's answer changes
+   nothing on screen; with a car built in it opens as the waiting grid. */
+.inv.is-holding .inv__vacant,
+html[data-floor="clear"] .inv.is-holding .inv__now,
+html[data-floor="clear"] .inv.is-holding .inv__floor,
+html[data-floor="clear"] .inv.is-holding ~ [data-inv-ask] { display: none; }
+html[data-floor="clear"] .inv.is-holding .inv__vacant { display: grid; }
 
 /* --------------------------------------------------------------------------
    The floor with no cars on it: the sign, then the six open bays. What has

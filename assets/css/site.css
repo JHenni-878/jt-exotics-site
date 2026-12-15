@@ -134,24 +134,27 @@
 /* --------------------------------------------------------------------------
    2. Fallback faces
    Local faces stretched to the web fonts' widths and baselines, so the
-   swap from fallback to web font does not move a line.
+   swap from fallback to web font moves as few lines as it can. The widths
+   are set on this site's own words (every page's text, measured in both
+   faces): a wider or narrower fallback wraps a line the web font does not.
+   The two overrides scale with size-adjust, so they move with it.
    -------------------------------------------------------------------------- */
 @font-face {
   font-family: "Michroma Fallback";
   src: local("Arial"), local("ArialMT"), local("Roboto");
-  size-adjust: 141.5%; ascent-override: 82%; descent-override: 19%; line-gap-override: 0%;
+  size-adjust: 143.5%; ascent-override: 80.9%; descent-override: 18.7%; line-gap-override: 0%;
 }
 @font-face {
   font-family: "Instrument Sans Fallback";
   font-weight: 400 500;
   src: local("Arial"), local("ArialMT"), local("Roboto");
-  size-adjust: 102%; ascent-override: 95%; descent-override: 24.5%; line-gap-override: 0%;
+  size-adjust: 101%; ascent-override: 95.9%; descent-override: 24.7%; line-gap-override: 0%;
 }
 @font-face {
   font-family: "Instrument Sans Fallback";
   font-weight: 600 700;
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold");
-  size-adjust: 97%; ascent-override: 100%; descent-override: 25.8%; line-gap-override: 0%;
+  size-adjust: 98%; ascent-override: 99%; descent-override: 25.5%; line-gap-override: 0%;
 }
 
 /* --------------------------------------------------------------------------

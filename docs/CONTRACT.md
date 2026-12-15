@@ -497,7 +497,8 @@ Every state the CSS or a screen reader picks up, and how it is switched on. Noth
 | Field invalid | `aria-invalid="true"` on the control, and its `.field__error` un-hidden | page script |
 | Button off | `disabled` on a `<button>`, `aria-disabled="true"` on a link | page script |
 | Anything hidden | the `hidden` attribute | whoever owns the element |
-| What the floor holds | `data-floor` on `<html>`: absent while a car can be had today, `spoken` when cars are listed but none can (deposit pending, coming soon), `clear` when there is no car to show | `tools/build.js` writes `clear` into every page while no car that is not sold is built in, so the first paint is already right; `home.js` keeps it true on the home page, whose buttons, stage and first section follow it (`home.css`) |
+| What the floor holds | `data-floor` on `<html>`: absent while a car can be had today, `spoken` when cars are listed but none can (deposit pending, coming soon), `clear` when there is no car to show | `tools/build.js` writes `clear` into every page while no car that is not sold is built in, so the first paint is already right; `home.js` keeps it true on the home page, whose buttons, stage and first section follow it (`home.css`); the inventory page reads the build's mark only until its first draw, to open as the empty floor instead of a waiting grid (`inventory.css`) |
+| The shape of a car page's first photo | `--car-first` (width / height) in the `style` of `<html>`, on generated car pages only | `tools/build.js` writes it from the photo's measured size; `car.css` gives the stage that shape before any script runs and `car.js` keeps it, so nothing under the stage moves when the photo goes in |
 | Toast showing | `is-on` on `[data-toast]` | `JT.ui.toast` |
 | Text bar stepped away | `is-away` on `[data-textbar]` (the partial ships it that way) | ui.js |
 | Text bar off for a page | `hidden` on `[data-textbar]` | `JT.ui.setTextBar(null)` |
