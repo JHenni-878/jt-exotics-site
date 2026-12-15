@@ -14,7 +14,8 @@
  *   2. measures every photo in img/ and writes assets/js/photo-meta.js
  *   3. makes the small card photos in img/t/ (and the same for the local-only _preview/img/)
  *   4. stamps tools/partials/*.html into every page between <!-- jt:NAME --> ... <!-- /jt:NAME -->
- *   5. stamps ?v=<hash> onto every local CSS / JS reference so browsers never mix old and new files
+ *   5. stamps ?v=<hash> onto every local CSS / JS reference so browsers never mix old and new files,
+ *      and data-floor="clear" onto <html> while no car is built in, so pages open the right way round
  *   6. writes one page per baked car, cars/<slug>/index.html, with its own title and link preview
  *   7. draws the link-preview cards, assets/og/default.jpg and assets/og/<slug>.jpg (never with a price)
  */
@@ -274,6 +275,13 @@ function stampVersions(html, file) {
   });
 }
 
+/* Says on <html> what the built-in list holds: data-floor="clear" while it has no car that is not sold. The home
+ * page then stands as an empty floor from its first paint, before any script has run (assets/css/home.css), in
+ * place of showing the buttons for a full floor and swapping them a moment later. */
+function stampFloor(html, clear) {
+  return html.replace(/<html\b([^>]*)>/i, (m, attrs) => '<html' + attrs.replace(/\s+data-floor="[^"]*"/, '') + (clear ? ' data-floor="clear"' : '') + '>');
+}
+
 /* ------------------------------------------------------------------ 6. one page per car */
 function carMeta(car, ogUrl) {
   const title = car.car + ' — JT Exotics';
@@ -414,9 +422,10 @@ function main() {
 
   const partials = loadPartials();
   const pages = findPages(ROOT).filter(f => !isGenerated(f));
+  const clear = !cars.some(c => c.kind !== 'sold');
   let stamped = 0, template = null;
   pages.forEach(file => {
-    const html = stampVersions(stampPartials(read(file), partials, file), file);
+    const html = stampFloor(stampVersions(stampPartials(read(file), partials, file), file), clear);
     if (writeIfChanged(file, html)) stamped++;
     if (rel(file) === 'cars/index.html') template = html;
   });

@@ -62,14 +62,15 @@
    2. The bay with the text, and the button under it
    The lamp is low until there is a name and a car to send, then it comes
    up. While the text is being written the bay is an open one, and the words
-   keep to the wall: the bottom 30%, where the floor is marked out, stays
-   clear. Once the text is ready the marks go (request.js) and the bay is
-   as tall as what it holds. The side keeps 1px clear of the slip's frame.
+   keep to the wall (.bay--sign): the bottom 30%, where the floor is marked
+   out, stays clear. Once the text is ready the marks go (request.js) and
+   the bay is as tall as what it holds. The side keeps 1px clear of the
+   slip's frame.
    -------------------------------------------------------------------------- */
 .rq__side { margin-inline: 1px; border-top: 1px solid var(--c-line); }
 .rq__bay { --lamp-level: .35; }
 .rq__bay.is-lit { --lamp-level: 1; }
-.rq__bay.bay--open { display: grid; grid-template-rows: 7fr 3fr; min-height: 264px; }
+.rq__bay.bay--open { min-height: 264px; }
 .rq__text { position: relative; z-index: 3; display: grid; align-content: start; gap: var(--s-3); padding: var(--s-6) var(--s-4) var(--s-5); }
 /* Room for two lines, so nothing moves when the text is first written in. */
 .rq__msg { min-height: 3em; }

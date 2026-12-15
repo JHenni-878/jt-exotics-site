@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-floor="clear">
 <head>
 <!-- jt:head -->
 <meta charset="utf-8">
@@ -14,13 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=8e4b3c6f">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap" data-fonts>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/site.css?v=678f6865">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
-<script defer src="/assets/js/jt.js?v=91ba60f3"></script>
+<script defer src="/assets/js/jt.js?v=c453eacd"></script>
 <script defer src="/assets/js/qr.js?v=ce172c89"></script>
-<script defer src="/assets/js/ui.js?v=55e39dae"></script>
+<script defer src="/assets/js/ui.js?v=ef1500ff"></script>
 <!-- /jt:head -->
 <!-- jt:meta -->
 <title>How Lease-to-Own Works — JT Exotics</title>
@@ -36,7 +37,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /jt:meta -->
-<link rel="stylesheet" href="/assets/css/how.css?v=c1113e35">
+<link rel="stylesheet" href="/assets/css/how.css?v=7d1c72d3">
 </head>
 <body data-page="how">
 <!-- jt:header -->
@@ -87,7 +88,7 @@
       </a>
       <a class="btn btn--secondary btn--block" href="tel:+18329956761">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
-        Call 832-995-6761
+        Call <span class="num num--inline">832-995-6761</span>
       </a>
     </div>
     <img class="menu__lockup" src="/assets/brand/jt-lockup-tagline.png" width="859" height="506" alt="JT Exotics. Rent | Lease | Drive More" loading="lazy" decoding="async">
@@ -123,7 +124,7 @@
       <header class="section-head">
         <p class="kicker">Start to finish</p>
         <h2 class="display" id="how-steps-title">Seven&nbsp;steps</h2>
-        <p class="lede">One person, one number. You deal with Jude from your first text to delivery: <a class="link link--tap num how-tel" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>832-995-6761</a>, or <a class="link link--tap" href="https://instagram.com/exoticsbyjt" rel="noopener">@exoticsbyjt</a> on&nbsp;Instagram.</p>
+        <p class="lede">One person, one number. You deal with Jude from your first text to delivery: <a class="link link--tap num num--inline" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-text-sheet>832-995-6761</a>, or <a class="link link--tap" href="https://instagram.com/exoticsbyjt" rel="noopener">@exoticsbyjt</a> on&nbsp;Instagram.</p>
       </header>
       <ol class="how-steps" role="list">
         <li class="how-step">
@@ -275,12 +276,14 @@
 
   <section class="section" aria-labelledby="how-next-title">
     <div class="container">
-      <div class="bay bay--open how-next">
-        <div class="how-next__sign">
-          <p class="kicker">Step one</p>
-          <h2 class="display" id="how-next-title">Ready when you&nbsp;are.</h2>
-          <p class="lede">Text Jude and he'll tell you what's available&nbsp;today.</p>
-          <div class="how-next__go">
+      <div class="bay bay--open bay--sign">
+        <div class="sign">
+          <div class="sign__words">
+            <p class="kicker">Step one</p>
+            <h2 class="display" id="how-next-title">Ready when you&nbsp;are.</h2>
+            <p class="lede">Text Jude and he'll tell you what's available&nbsp;today.</p>
+          </div>
+          <div class="cluster cluster--fill">
             <a class="btn btn--secondary" href="/inventory/">View Available Inventory</a>
             <a class="btn btn--primary" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg> Text Jude</a>
           </div>
@@ -386,6 +389,5 @@
 </dialog>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 <!-- /jt:footer -->
-<script defer src="/assets/js/how.js?v=8c5161b5"></script>
 </body>
 </html>

@@ -8,17 +8,15 @@
    screen. The available line keeps its row while the list is on its way.
    -------------------------------------------------------------------------- */
 .inv { padding-top: var(--s-5); padding-bottom: var(--s-4); }
-.inv__head { gap: var(--s-2); margin-bottom: var(--s-4); padding-top: var(--s-4); }
 .inv__now:empty { visibility: hidden; }
 @media (min-width: 768px) {
   .inv { padding-top: var(--s-6); }
-  .inv__head { gap: var(--s-3); margin-bottom: var(--s-5); padding-top: var(--s-5); }
 }
 
 /* --------------------------------------------------------------------------
    Filters. Two sliders side by side at every width. Under 600px each readout
-   sits under its label, and the monthly column is a touch the wider of the
-   two, because its longest readout is the longer one. On the tabs the
+   sits under its label (.range__head--stack), and the monthly column is a
+   touch the wider of the two, because its longest readout is the longer one. On the tabs the
    sliders do not apply to, they keep their space and a line about the tab
    stands in it, so the grid never jumps when a tab is tapped.
    -------------------------------------------------------------------------- */
@@ -27,7 +25,6 @@
 .inv__slot > * { grid-area: 1 / 1; min-width: 0; }
 .inv__ranges { display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 17fr); gap: var(--s-4); }
 .inv__slot.is-off > .inv__ranges { visibility: hidden; }
-.inv__range-head { flex-direction: column; align-items: flex-start; gap: 3px; }
 .inv__note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s-3); }
 .inv__note > .label { color: var(--c-silver-1); }
 
@@ -45,7 +42,6 @@
 }
 @media (min-width: 600px) {
   .inv__ranges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
-  .inv__range-head { flex-direction: row; align-items: baseline; gap: var(--s-3); }
 }
 @media (min-width: 768px) {
   .inv__filters { padding-top: var(--s-4); row-gap: var(--s-4); }
@@ -70,7 +66,6 @@
 .inv__reset { flex: none; min-width: var(--tap); }
 .inv__budget { display: none; flex: none; }
 .inv__find-toggle { margin-right: -12px; }
-.inv__find-toggle[aria-expanded="true"] { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
 @media (min-width: 768px) {
   .inv__tally { min-height: 60px; }
   .inv__count { flex: 0 1 auto; }
@@ -111,13 +106,6 @@
 .inv__sign-words { display: grid; gap: var(--s-3); }
 .inv__sign-title { font-size: clamp(1rem, 4.6vw, 2.25rem); }
 .inv__sign-go { display: grid; justify-items: start; gap: var(--s-5); }
-/* A measure in rem holds its lines when the web font arrives; one in ch does not. */
-.inv__sign-go > .lede { max-width: 36rem; }
-.inv__sign-btns { display: flex; flex-wrap: wrap; gap: var(--s-3); }
-@media (max-width: 479.98px) {
-  .inv__sign-btns { justify-self: stretch; }
-  .inv__sign-btns > .btn { flex: 1 1 100%; }
-}
 @media (min-width: 900px) {
   .inv__vacant { gap: var(--s-7); padding-top: var(--s-4); }
   .inv__sign { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; gap: var(--s-8); }

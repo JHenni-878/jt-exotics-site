@@ -1,14 +1,14 @@
 /* Car page. Shared components live in site.css; this file arranges them:
    the first screen (name, photo, numbers), the stage with its strip of
-   photos, the buy block, the contact sheet, and the sign that stands in for
-   a car that is off the board.
+   photos, the buy block and the contact sheet. The sign that stands in for
+   a car that is off the board is site.css's (.sign), built by car.js.
 
    Contents
     1. First screen and head
     2. Stage: one bay, a strip of slides, the floor under it
     3. Numbers, button, actions
     4. Facts, details, contact sheet
-    5. Next steps and the off-the-board sign
+    5. Next steps
     6. Tablet and desktop
     7. Hover, focus, motion
    -------------------------------------------------------------------------- */
@@ -125,8 +125,6 @@
 .car-cta__note { text-align: center; }
 .car-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-4); }
 .car-actions > .btn { padding-inline: 10px; }
-.car-save[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--c-silver-1); }
-.car-save[aria-pressed="true"] .icon { fill: currentColor; }
 
 /* --------------------------------------------------------------------------
    4. Facts, details, contact sheet
@@ -135,7 +133,7 @@
 .car-details { display: grid; align-content: start; gap: var(--s-3); }
 .car-note { display: grid; gap: var(--s-4); }
 .car-note__lead { font-size: 1.1875rem; font-weight: 500; line-height: 1.4; color: var(--c-silver-1); }
-.car-note__text { max-width: 62ch; color: var(--c-silver-1); }
+.car-note__text { max-width: 41em; color: var(--c-silver-1); }
 .car-note__list { border-top: 1px solid var(--c-line); }
 .car-note__list > li {
   position: relative; padding: 11px 0 11px 22px; border-bottom: 1px solid var(--c-line);
@@ -146,7 +144,6 @@
 /* Every photo, whole, in rows of one height: a tall photo takes one column
    and a wide one takes two, so nothing is cropped to make the rows even. */
 .car-photos { container-type: inline-size; }
-.car-photos > .section-head { margin-bottom: var(--s-5); }
 .car-sheet {
   --cols: 4; --gap: 8px;
   display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap); grid-auto-flow: dense;
@@ -165,30 +162,11 @@
 }
 
 /* --------------------------------------------------------------------------
-   5. Next steps and the off-the-board sign
-   The sign is the 404 page's: an open bay with the lamp off.
+   5. Next steps
    -------------------------------------------------------------------------- */
 .car-next__steps { margin-top: var(--s-5); }
 .car-next__link { margin-top: var(--s-4); }
-.car-next__fine { max-width: 64ch; margin-top: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--c-line); }
-
-.car-gone {
-  display: grid; grid-template-rows: 7fr 3fr;
-  min-height: min(68vh, 600px);
-  min-height: min(68svh, 600px);
-}
-.car-gone__sign {
-  position: relative; z-index: 3;
-  display: grid; align-content: center; justify-items: center; gap: var(--s-5);
-  padding: var(--s-7) var(--s-4) var(--s-4);
-  text-align: center;
-}
-.car-gone__words { display: grid; justify-items: center; gap: var(--s-3); max-width: 100%; }
-.car-gone__go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); }
-@media (max-width: 479.98px) {
-  .car-gone__go { justify-self: stretch; }
-  .car-gone__go > .btn { flex: 1 1 auto; }
-}
+.car-next__fine { max-width: 42.5em; margin-top: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--c-line); }
 
 /* --------------------------------------------------------------------------
    6. Tablet and desktop

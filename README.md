@@ -25,6 +25,8 @@ A reachable sheet with no rows means an empty showroom. The rules that turn a sh
 ```bash
 node tools/photos.js "../photos/2023 BMW M4 CSL" m4csl --first 3   # photos -> img/m4csl-1.jpg ... (upright, max 1600px, hidden data removed)
 ```
+It also cuts off a border baked into a picture (the sliver of app background a cropped screenshot keeps down one side, or letterbox bars) and lists every cut it made. Look at those photos; if a cut took part of a picture, run it again with `--no-trim` and a new stem.
+
 Paste the `photos:[...]` line it prints into a new entry in `assets/js/inventory-data.js` (the entry shapes are documented at the top of that file), add the matching row to the sheet, then:
 ```bash
 node tools/build.js      # card photos, the car's own page, its link-preview card, fresh ?v= stamps
@@ -41,12 +43,13 @@ Remove a car for good: delete its entry and its photos, then build, check, push.
 - Design system and shared components: `assets/css/site.css`, `assets/js/ui.js`. How to use them: `docs/CONTRACT.md`.
 - Page-specific styles and scripts: `assets/css/<page>.css`, `assets/js/<page>.js`.
 - Run `node tools/build.js` after any change (it re-stamps the `?v=` hashes so browsers never mix old and new files), then `node tools/check.js`.
+- While no car is built in, the build marks every page (`data-floor="clear"` on `<html>`), and the home page opens as the empty floor from its first paint. The first car added to `inventory-data.js` takes the mark off at the next build.
 
 ## Preview on this computer
 ```bash
-python3 -m http.server 8765 --bind 127.0.0.1 --directory .
+node tools/serve.js      # http://127.0.0.1:8765/, this computer only
 ```
-Open http://127.0.0.1:8765/. On localhost only, a small ribbon switches the data: **Sample cars** (`?preview=demo`, needs the git-ignored `_preview/` folder), **No photos** (`?preview=bare`, the sample cars with their photos taken away), **Empty** (`?preview=empty`), **New cars** (`?preview=baked`, only what is in `inventory-data.js`), **Live sheet** (`?preview=live`, exactly what the public site does). None of that code runs on the real domain.
+It answers the way GitHub Pages does: an unknown address gets `404.html` at any depth, and nothing is cached. (Any static server shows the pages, but most answer a missing address with their own error page, so old car links and the 404 page cannot be tried there.) On localhost only, a small ribbon switches the data: **Sample cars** (`?preview=demo`, needs the git-ignored `_preview/` folder), **No photos** (`?preview=bare`, the sample cars with their photos taken away), **Empty** (`?preview=empty`), **New cars** (`?preview=baked`, only what is in `inventory-data.js`), **Live sheet** (`?preview=live`, exactly what the public site does). None of that code runs on the real domain.
 
 ## Rules the checker enforces
 `node tools/check.js` fails when: a page loses its `noindex` tag (it stays until the lease-facilitator licence is filed); a word the business must not use about itself appears; any phone number but the business line appears; a price is typed into a page instead of coming from the data; a local link or file is missing; the local-only `_preview/` data is tracked or referenced; a third-party script is loaded; a script does not parse; the tests fail; or the build is out of date.

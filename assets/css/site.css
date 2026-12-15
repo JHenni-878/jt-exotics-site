@@ -8,8 +8,8 @@
     1. Tokens
     2. Fallback faces
     3. Reset and base
-    4. Layout: container, section, stack, cluster
-    5. Type: display, title, kicker, label, lede, fine, num, link, prose
+    4. Layout: container, section, cluster
+    5. Type: display, title, kicker, label, lede, fine, num, link
     6. Icons and the status badge
     7. Buttons and the slab
     8. Bay, floor and the photo rules
@@ -17,7 +17,7 @@
    10. Price block and fact list
    11. Form controls, search, range
    12. Tabs and sticky bar
-   13. Section header, steps, empty state, slip, segments
+   13. Section header, steps, empty state, sign, slip, segments
    14. Site header and menu
    15. Site footer
    16. Phone text bar
@@ -68,6 +68,8 @@
 
   /* Where the wall of a bay meets the floor. */
   --floor-line: linear-gradient(90deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .34) 50%, rgba(255, 255, 255, .04)) 0 0 / 100% 1px no-repeat;
+  /* The small lamp over a heading: a short bright line with a shallow glow under it. */
+  --lamp-mark: linear-gradient(90deg, #fff 55%, transparent) 0 0 / 100% 2px no-repeat, radial-gradient(ellipse 70% 100% at 40% 0, rgba(255, 255, 255, .26), transparent 75%);
 
   /* Type. Michroma: display headings, decorative kickers, numerals.
      Instrument Sans: car names, body copy, buttons, informational labels. */
@@ -209,16 +211,16 @@ dialog:not([open]) { display: none; }
   width: 100%; max-width: calc(var(--maxw) + 2 * var(--pad)); margin-inline: auto;
   padding-left: max(var(--pad), var(--safe-l)); padding-right: max(var(--pad), var(--safe-r));
 }
-.container--narrow { max-width: calc(760px + 2 * var(--pad)); }
 .section { padding-block: var(--section-y); }
 .section--top { padding-top: var(--s-6); }
 .section--line { border-top: 1px solid var(--c-line); }
-.stack { display: flex; flex-direction: column; gap: var(--s-4); }
-.stack--tight { gap: var(--s-2); }
-.stack--loose { gap: var(--s-6); }
 .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
-.cluster--tight { gap: var(--s-2); }
-.cluster--between { justify-content: space-between; }
+/* A row of buttons that fills a narrow phone: they share the row or stack,
+   at full width either way. */
+@media (max-width: 479.98px) {
+  .cluster--fill { justify-self: stretch; }
+  .cluster--fill > .btn { flex: 1 1 auto; }
+}
 
 /* --------------------------------------------------------------------------
    5. Type
@@ -249,9 +251,14 @@ dialog:not([open]) { display: none; }
   font: 600 var(--fs-label)/1.3 var(--font-text);
   letter-spacing: .1em; text-transform: uppercase; color: var(--c-silver-3);
 }
-.lede { max-width: 46ch; font-size: var(--fs-lede); line-height: 1.5; color: var(--c-silver-2); }
+/* Measures are set in em, never ch: a ch is the width of the face's zero, so
+   a measure in ch moves, and the lines with it, when the web font lands. */
+.lede { max-width: 30.5em; font-size: var(--fs-lede); line-height: 1.5; color: var(--c-silver-2); }
 .fine { font-size: var(--fs-xs); line-height: 1.5; color: var(--c-silver-3); }
 .num { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
+/* A figure inside a line of words (the phone number in a sentence or on a
+   button): the wide face comes down to the height of the words around it. */
+.num--inline { font-size: .8em; }
 .link { color: var(--c-silver-1); text-decoration: underline; text-decoration-color: var(--c-line-strong); }
 /* A phone number or handle inside a sentence: the line keeps its height and
    the link gets a 44px touch area around it. */
@@ -260,13 +267,6 @@ dialog:not([open]) { display: none; }
 @media (hover: hover) {
   .link:hover { text-decoration-color: currentColor; }
 }
-.prose { max-width: 62ch; }
-.prose > * + * { margin-top: 1em; }
-.prose > h2, .prose > h3 { margin-top: 2em; font: 600 1.1875rem/var(--lh-snug) var(--font-text); }
-.prose strong { font-weight: 600; color: var(--c-silver-1); }
-.prose a { color: var(--c-silver-1); }
-.prose ul, .prose ol { padding-left: 1.25em; }
-.prose li + li { margin-top: .4em; }
 
 /* --------------------------------------------------------------------------
    6. Icons and the status badge
@@ -333,9 +333,11 @@ dialog:not([open]) { display: none; }
   text-decoration: none; cursor: not-allowed; pointer-events: none;
 }
 .btn--quiet:disabled, .btn--quiet[aria-disabled="true"] { background: none; box-shadow: none; }
+/* A button that is switched on (Saved): a bright edge and a filled icon. */
+.btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--c-silver-1); }
+.btn[aria-pressed="true"] .icon { fill: currentColor; }
 
-/* The slab: the huge View Available Inventory plate. .slab--quiet is its
-   outline form for when the floor is empty. */
+/* The slab: the huge View Available Inventory plate. */
 .slab {
   position: relative; overflow: hidden;
   display: flex; align-items: center; gap: 14px;
@@ -359,14 +361,6 @@ dialog:not([open]) { display: none; }
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(104deg, transparent 38%, rgba(255, 255, 255, .8) 50%, transparent 62%);
   transform: translateX(-110%);
-}
-.slab--quiet { min-height: 64px; padding-block: 10px; background: none; color: var(--c-silver-1); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
-.slab--quiet .slab__label { font-size: .8125rem; }
-.slab--quiet .slab__sub { color: var(--c-silver-3); }
-.slab--quiet .slab__go { width: var(--tap); height: var(--tap); background: none; box-shadow: inset 0 0 0 1px var(--c-line-strong); }
-.slab--quiet::after { content: none; }
-@media (hover: hover) {
-  .slab--quiet:hover { background-color: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); }
 }
 
 /* --------------------------------------------------------------------------
@@ -608,7 +602,6 @@ dialog:not([open]) { display: none; }
    -------------------------------------------------------------------------- */
 .field { display: grid; gap: var(--s-2); }
 .field__label { font: 600 var(--fs-sm)/1.35 var(--font-text); color: var(--c-silver-1); }
-.field__hint { font-size: var(--fs-xs); line-height: 1.4; color: var(--c-silver-3); }
 .field__error { font: 600 var(--fs-xs)/1.4 var(--font-text); color: var(--c-warm); }
 .input, .textarea, .select {
   display: block; width: 100%; min-height: 52px; padding: 14px;
@@ -647,6 +640,10 @@ dialog:not([open]) { display: none; }
    script sets --fill (0 to 1) so the rail is lit up to the thumb. */
 .range { display: grid; gap: 2px; min-width: 0; }
 .range__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+/* Two sliders side by side on a phone: each readout goes under its label. */
+@media (max-width: 599.98px) {
+  .range__head--stack { flex-direction: column; align-items: flex-start; gap: 3px; }
+}
 .range__out { font: 400 var(--fs-xs)/1.2 var(--font-display); color: var(--c-silver-1); white-space: nowrap; }
 .range__input {
   -webkit-appearance: none; appearance: none;
@@ -721,16 +718,21 @@ dialog:not([open]) { display: none; }
    13. Section header, steps, empty state, slip, segments
    -------------------------------------------------------------------------- */
 .section-head { position: relative; display: grid; gap: var(--s-3); margin-bottom: var(--s-6); padding-top: var(--s-5); }
-.section-head::before {
-  content: ""; position: absolute; left: 0; top: 0; width: 64px; height: 14px;
-  background:
-    linear-gradient(90deg, #fff 55%, transparent) 0 0 / 100% 2px no-repeat,
-    radial-gradient(ellipse 70% 100% at 40% 0, rgba(255, 255, 255, .26), transparent 75%);
+.section-head::before { content: ""; position: absolute; left: 0; top: 0; width: 64px; height: 14px; background: var(--lamp-mark); }
+/* The head of a page whose list should start as high as it can: closer to
+   what it heads, and on a phone closer all round. */
+.section-head--tight { margin-bottom: var(--s-5); }
+@media (max-width: 767.98px) {
+  .section-head--tight { gap: var(--s-2); margin-bottom: var(--s-4); padding-top: var(--s-4); }
 }
+/* Beside the heading, the link stands on the heading's last line. It spans
+   the rows the head really has (two, or three with a lede), so a link that
+   turns up later adds no row and moves nothing. */
 @media (min-width: 768px) {
   .section-head { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-6); }
   .section-head > * { grid-column: 1; }
-  .section-head > .section-head__link { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
+  .section-head > .section-head__link { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  .section-head > .lede ~ .section-head__link { grid-row: 1 / span 3; }
 }
 
 .steps { display: grid; gap: var(--s-5) var(--s-6); counter-reset: step; }
@@ -748,13 +750,33 @@ dialog:not([open]) { display: none; }
   .steps--cols { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 }
 
-/* Add .bay to an .empty block and it is lit like one. On a narrow phone its
-   buttons share the row or stack, at full width either way. */
+/* Add .bay to an .empty block and it is lit like one. Its row of buttons is
+   a .cluster.cluster--fill. */
 .empty { display: grid; justify-items: start; gap: var(--s-4); padding: var(--s-7) var(--s-5); }
 .empty > * { position: relative; z-index: 3; }
-@media (max-width: 479.98px) {
-  .empty > .cluster { justify-self: stretch; }
-  .empty > .cluster > .btn { flex: 1 1 auto; }
+
+/* The sign: words hung in an open bay, centred, over an empty marked floor
+   (404, a car that is off the board, the closing call). The floor marks fill
+   the bottom 30% of an open bay; .bay--sign's two rows at 7 to 3 keep that
+   share clear of the words however tall they run, and only while the bay is
+   open. .bay--sign-page is the bay that is the whole page. */
+.bay--open.bay--sign { display: grid; grid-template-rows: 7fr 3fr; }
+.bay--sign-page { min-height: min(68vh, 600px); min-height: min(68svh, 600px); }
+.sign {
+  position: relative; z-index: 3;
+  display: grid; align-content: center; justify-items: center; gap: var(--s-5);
+  padding: var(--s-7) var(--s-4) var(--s-4); text-align: center;
+}
+.sign__words { position: relative; display: grid; justify-items: center; gap: var(--s-3); max-width: 100%; }
+.sign > .cluster { justify-content: center; }
+/* "That one's off the board." is the longest sign. Its widest line, "That
+   one's off", is 12.1em, a little more than a phone's bay holds at the hero
+   size, so the size gives way just enough for the sign to stand in two
+   lines. A browser that cannot measure the bay keeps the hero size and
+   takes three. */
+@supports (width: 1cqi) {
+  .sign__words { justify-self: stretch; container-type: inline-size; }
+  .sign__title--long { font-size: min(var(--fs-d1), calc(100cqi / 12.4)); }
 }
 
 /* The slip: the framed text message, in the request form and the text sheet. */
@@ -813,6 +835,8 @@ dialog:not([open]) { display: none; }
   min-width: var(--tap); height: var(--tap); border-radius: var(--r-1); color: var(--c-silver-1);
 }
 .icon-btn:active { background-color: rgba(255, 255, 255, .12); }
+/* Lit along its bottom edge while what it opens is open. */
+.icon-btn[aria-expanded="true"] { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
 .icon-btn__count {
   position: absolute; right: 2px; top: 4px; min-width: 17px; height: 17px; padding: 0 4px;
   border-radius: var(--r-pill); background: var(--c-silver-1); color: var(--c-ink);
@@ -890,7 +914,7 @@ dialog:not([open]) { display: none; }
 .site-footer__contact { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); font-size: var(--fs-sm); color: var(--c-silver-2); }
 .site-footer__contact a { color: var(--c-silver-1); text-decoration-color: var(--c-line-strong); }
 .site-footer__contact .num { font-size: var(--fs-xs); }
-.site-footer__fine { padding: var(--s-5) max(0px, calc(100% - 76ch)) 0 0; border-top: 1px solid var(--c-line); }
+.site-footer__fine { padding: var(--s-5) max(0px, calc(100% - 50.5em)) 0 0; border-top: 1px solid var(--c-line); }
 @media (hover: hover) {
   .site-footer__nav a:hover { text-decoration: underline; }
   .site-footer__contact a:hover { text-decoration-color: currentColor; }
@@ -961,8 +985,10 @@ dialog:not([open]) { display: none; }
 .sheet__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
 .sheet__actions > .btn--block, .sheet__actions > .btn--quiet { grid-column: 1 / -1; }
 .sheet__qr { display: grid; gap: var(--s-3); justify-items: center; text-align: center; }
-.sheet__qr-code { width: 100%; max-width: 220px; padding: 10px; background: #fff; }
-.sheet__qr-code svg { width: 100%; height: auto; }
+/* The light plate under the code. The script gives the code its size, a whole number of pixels a module,
+   so the plate takes the code's size and never stretches it. */
+.sheet__qr-code { max-width: 100%; padding: 10px; background: #fff; }
+.sheet__qr-code svg { display: block; max-width: 100%; height: auto; }
 @media (min-width: 768px) {
   .sheet {
     inset: 50% auto auto 50%; width: min(480px, calc(100% - 48px)); max-height: calc(100% - 48px);
@@ -970,7 +996,7 @@ dialog:not([open]) { display: none; }
   }
   .sheet__inner { padding: var(--s-6); }
   .sheet--qr { width: min(780px, calc(100% - 48px)); }
-  .sheet--qr .sheet__inner { grid-template-columns: minmax(0, 1fr) 220px; column-gap: var(--s-6); }
+  .sheet--qr .sheet__inner { grid-template-columns: minmax(0, 1fr) 264px; column-gap: var(--s-6); }
   .sheet--qr .sheet__inner > * { grid-column: 1; }
   .sheet--qr .sheet__inner > .sheet__qr { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
 }

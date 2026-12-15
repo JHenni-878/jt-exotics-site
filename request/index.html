@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-floor="clear">
 <head>
 <!-- jt:head -->
 <meta charset="utf-8">
@@ -14,13 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=8e4b3c6f">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap" data-fonts>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/site.css?v=678f6865">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
-<script defer src="/assets/js/jt.js?v=91ba60f3"></script>
+<script defer src="/assets/js/jt.js?v=c453eacd"></script>
 <script defer src="/assets/js/qr.js?v=ce172c89"></script>
-<script defer src="/assets/js/ui.js?v=55e39dae"></script>
+<script defer src="/assets/js/ui.js?v=ef1500ff"></script>
 <!-- /jt:head -->
 <!-- jt:meta -->
 <title>Request a Vehicle — JT Exotics</title>
@@ -36,7 +37,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /jt:meta -->
-<link rel="stylesheet" href="/assets/css/request.css?v=585e76ef">
+<link rel="stylesheet" href="/assets/css/request.css?v=74a59fb6">
 </head>
 <body data-page="request">
 <!-- jt:header -->
@@ -87,7 +88,7 @@
       </a>
       <a class="btn btn--secondary btn--block" href="tel:+18329956761">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
-        Call 832-995-6761
+        Call <span class="num num--inline">832-995-6761</span>
       </a>
     </div>
     <img class="menu__lockup" src="/assets/brand/jt-lockup-tagline.png" width="859" height="506" alt="JT Exotics. Rent | Lease | Drive More" loading="lazy" decoding="async">
@@ -121,7 +122,7 @@
             <legend class="field__label">Down payment budget</legend>
             <div class="rq__opts">
               <label class="rq__opt"><input type="radio" name="down" value="Not sure yet" checked><span>Not sure yet</span></label>
-              <label class="rq__opt"><input type="radio" name="down" value="$15K or less"><span>Under $15K</span></label>
+              <label class="rq__opt"><input type="radio" name="down" value="Under $15K"><span>Under $15K</span></label>
               <label class="rq__opt"><input type="radio" name="down" value="$15K–$30K"><span>$15K–$30K</span></label>
               <label class="rq__opt"><input type="radio" name="down" value="$30K–$50K"><span>$30K–$50K</span></label>
               <label class="rq__opt"><input type="radio" name="down" value="$50K+"><span>$50K+</span></label>
@@ -131,7 +132,7 @@
             <legend class="field__label">Monthly budget</legend>
             <div class="rq__opts">
               <label class="rq__opt"><input type="radio" name="monthly" value="Not sure yet" checked><span>Not sure yet</span></label>
-              <label class="rq__opt"><input type="radio" name="monthly" value="$2,500 or less"><span>Under $2,500</span></label>
+              <label class="rq__opt"><input type="radio" name="monthly" value="Under $2,500"><span>Under $2,500</span></label>
               <label class="rq__opt"><input type="radio" name="monthly" value="$2,500–$5,000"><span>$2,500–$5,000</span></label>
               <label class="rq__opt"><input type="radio" name="monthly" value="$5,000+"><span>$5,000+</span></label>
             </div>
@@ -153,12 +154,12 @@
 
         <div class="rq__side">
           <div class="rq__stick">
-            <div class="bay bay--open rq__bay" data-rq-bay>
+            <div class="bay bay--open bay--sign rq__bay" data-rq-bay>
               <div class="rq__text">
                 <p class="label" data-rq-label>Your text</p>
                 <div class="rq__ready" data-rq-ready hidden>
                   <h2 class="display rq__ready-title" tabindex="-1" data-rq-ready-title>Your text is&nbsp;ready.</h2>
-                  <p>If your messages app didn't open, send this to <a class="link link--tap num" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-rq-send>832-995-6761</a>:</p>
+                  <p>If your messages app didn't open, send this to <a class="link link--tap num num--inline" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="general" data-rq-send>832-995-6761</a>:</p>
                 </div>
                 <p class="slip__msg rq__msg" data-text-message></p>
               </div>

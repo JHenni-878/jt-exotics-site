@@ -2,15 +2,15 @@
    How It Works
    Page layout only. Type, buttons, the fact list, the bay and the section
    header are the design system's (site.css) and keep their looks here. The
-   only sizes set on them are the page title's, fitted to its box, and those
-   of the two figures in the display face: the phone number and the range.
+   only sizes set on them are the page title's, fitted to its box, and that
+   of the shipping range, which is set like a price.
 
    Contents
     1. Title, intro and the deal sheet
     2. The seven steps: seven lamps, one more lit at every step
     3. What you need, delivery
     4. Questions
-    5. The closing bay
+   The closing bay is site.css's sign (.bay--sign, .sign).
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -99,8 +99,6 @@
 }
 .how-step__title { margin-top: var(--s-4); font: 600 1.25rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
 .how-step p { margin-top: 6px; max-width: 34em; }
-/* The number in the section's lede: Michroma runs large beside the text face. */
-.how-tel { font-size: .8em; }
 
 /* The last step ends three ways, and each way out has a lamp of its own. */
 .how-exits { display: grid; margin-top: var(--s-4); }
@@ -196,27 +194,4 @@
 @media (min-width: 1240px) {
   .how-q { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
 }
-.how-q:target::before {
-  content: ""; position: absolute; left: 0; top: -1px; width: 64px; height: 14px; pointer-events: none;
-  background:
-    linear-gradient(90deg, #fff 55%, transparent) 0 0 / 100% 2px no-repeat,
-    radial-gradient(ellipse 70% 100% at 40% 0, rgba(255, 255, 255, .26), transparent 75%);
-}
-
-/* --------------------------------------------------------------------------
-   5. The closing bay
-   An open bay, lit and waiting. The shared floor marks fill the bottom 30%
-   of an open bay; two rows at 7 to 3 keep that share clear of the words
-   however tall they run.
-   -------------------------------------------------------------------------- */
-.how-next { display: grid; grid-template-rows: 7fr 3fr; }
-.how-next__sign {
-  position: relative; z-index: 3;
-  display: grid; justify-items: center; gap: var(--s-4);
-  padding: var(--s-7) var(--s-5) var(--s-4); text-align: center;
-}
-.how-next__go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); margin-top: var(--s-2); }
-@media (max-width: 479.98px) {
-  .how-next__go { justify-self: stretch; }
-  .how-next__go > .btn { flex: 1 1 auto; }
-}
+.how-q:target::before { content: ""; position: absolute; left: 0; top: -1px; width: 64px; height: 14px; pointer-events: none; background: var(--lamp-mark); }

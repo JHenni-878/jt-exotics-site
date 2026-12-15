@@ -12,9 +12,8 @@
    -------------------------------------------------------------------------- */
 .home-hero { padding-block: var(--s-3) var(--s-6); }
 .home-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-.home-title { font-size: var(--fs-d1); line-height: 1.08; }
 .home-lede {
-  max-width: 46ch; margin-top: var(--s-2);
+  max-width: 30.5em; margin-top: var(--s-2);
   font-size: .9375rem; line-height: 1.45; color: var(--c-silver-2); text-wrap: balance;
 }
 
@@ -54,7 +53,23 @@
 .home-hero__actions { display: grid; gap: 10px; margin-top: var(--s-3); }
 .home-swap { display: grid; }
 .home-swap > .slab { grid-area: 1 / 1; }
-.home-swap > .is-off { visibility: hidden; }
+
+/* --------------------------------------------------------------------------
+   What the floor holds
+   The hero's buttons, what stands on its stage and the section that follows
+   are one state, html[data-floor]: absent while a car can be had today,
+   "spoken" when cars are listed but every one is spoken for or still on its
+   way, "clear" when there is no car to show. The build writes it from the
+   built-in list, so the first paint already stands the way the script will
+   leave it; home.js keeps it true. The form of the big button that is off
+   keeps its room.
+   -------------------------------------------------------------------------- */
+html:not([data-floor]) .home-if-none,
+html[data-floor] .home-if-cars,
+html:not([data-floor="clear"]) .home-if-clear,
+html[data-floor="clear"] .home-if-listed { display: none; }
+html:not([data-floor]) .home-swap > .home-if-none,
+html[data-floor] .home-swap > .home-if-cars { display: flex; visibility: hidden; }
 .home-foot { display: grid; align-items: center; min-height: var(--tap); }
 .home-facts { margin-top: var(--s-5); }
 
@@ -69,11 +84,6 @@
 /* A section that ends in a card grid: the last row of cards brings its own
    bottom margin, so the section gives that much less. */
 .home-floor, .home-bays, .home-gone { padding-bottom: calc(var(--section-y) - var(--s-6)); }
-/* Beside the heading, the featured link sits within the heading's own two rows, so the grid under it
-   stays where it is when the list arrives and the link appears. */
-@media (min-width: 768px) {
-  .home-floor .section-head__link { grid-row: 1 / span 2; }
-}
 
 /* --------------------------------------------------------------------------
    The four questions and the three beats: one column on a phone, then rows

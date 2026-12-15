@@ -56,7 +56,7 @@ Read by the script: `--card-cols` on `.card-grid` (2 on phones, 4 from 768px). A
 
 1. Copy an existing shell (`how-it-works/index.html`). Keep the `<!-- jt:head -->`, `<!-- jt:meta -->`, `<!-- jt:header -->`, `<!-- jt:footer -->` blocks exactly; the build fills them. Never edit header or footer markup in a page.
 2. `<body data-page="home|inventory|car|how|request|notfound">`, then `<main id="main">` (the skip link targets it).
-3. One `<h1>` in the static HTML. Page CSS in `assets/css/<page>.css`, page script in `assets/js/<page>.js` with `defer`. No inline `<script>`, `<style>` or `on*=`.
+3. One `<h1>` in the static HTML. Page CSS in `assets/css/<page>.css`, page script in `assets/js/<page>.js` with `defer` (a page with nothing to script, such as How It Works, has none). No inline `<script>`, `<style>` or `on*=`.
 4. Build the page from sections:
 
 ```html
@@ -76,7 +76,7 @@ Read by the script: `--card-cols` on `.card-grid` (2 on phones, 4 from 768px). A
 </main>
 ```
 
-5. Lists of cars: `JT.ui.skeletonCards(grid, n)` on a `.card-grid` (or write `JT.ui.skeletonHTML(n)` into it yourself), then `await JT.ready`, then `JT.ui.mountCards(...)`, and again on `JT.onChange`.
+5. Lists of cars: `JT.ui.skeletonCards(grid, n)` on a `.card-grid`, then `await JT.ready`, then `JT.ui.mountCards(...)`, and again on `JT.onChange`.
 6. Every "Text Jude" control is a real `<a>` with a `data-text…` attribute (section 7). Written in static HTML it carries the general message in full, so it works before the script runs; the script then sets the right one (a `<button>` with the same attributes also works, but only once the script runs, so prefer the link):
    `href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory."`
    In script, never build an `sms:` address by hand (`JT.sms(JT.msg…)` does it), and never put a price into a text.
@@ -99,16 +99,15 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 | Filter or tab comes up empty | `.bay.empty` |
 | Car page | the `h1.title` with the year over the name (`.title__year`); a `.bay` stage + `.floor`; `.segments` and a `.num` counter; `.price--lg` in a `.price-box`; `.fine`; `.facts`; the car button `.btn--primary.btn--block`; `.steps`; `.card-grid--rail` |
 | Request form, ready message | `.slip` with `.field`s inside |
-| How It Works text | `.container--narrow` + `.prose`, `.steps` for the seven steps |
+| A closing call, a page that is only a message (404, a car that is off the board) | `.bay.bay--open.bay--sign` > `.sign` (6.10) |
 
 ## 4. Layout primitives
 
 | Class | Use |
 |---|---|
-| `.container` | Centred column, max 1320px, page gutters, safe-area aware. `.container--narrow` caps at 760px for long text. |
+| `.container` | Centred column, max 1320px, page gutters, safe-area aware. |
 | `.section` | Vertical rhythm (`--section-y` top and bottom; two sections never add up to more than 96px of gap on a phone). `.section--top` for the first section under the header. `.section--line` draws a hairline above. |
-| `.stack` | Vertical flow, 16px gap. `.stack--tight` 8px, `.stack--loose` 32px. |
-| `.cluster` | Wrapping row, centred, 12px gap. `.cluster--tight` 8px. `.cluster--between` pushes the ends apart. |
+| `.cluster` | Wrapping row, centred, 12px gap. `.cluster--fill` on a row of buttons: below 480px they share the row or stack, at full width either way. |
 | `.card-grid` | The car grid (section 6.5). |
 | `.sticky-bar` | Sticks under the header on an opaque background (the inventory tab row). |
 | `.visually-hidden` | Screen-reader-only text. |
@@ -122,11 +121,10 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 | `.title` | A car's name as a heading (car page `h1`, hero caption). Instrument Sans 600. | Year over name: `<h1 class="title"><span class="title__year">2022</span> BMW M4 CSL</h1>`. The longest name on the board takes two lines at 360px. |
 | `.kicker` | The short decorative line above a heading. Michroma 11px, tracked. | Decorative only. Never for information a visitor needs. |
 | `.label` | Small uppercase labels that carry information: field names, DOWN / MONTHLY, counts. Instrument Sans 600, 12px. | Never smaller than 12px. |
-| `.lede` | The one or two sentences under a heading. | Max 46 characters wide. |
+| `.lede` | The one or two sentences under a heading. | Max 30.5em wide (about 46 characters). Measures are set in em, never in ch: a ch is the width of the face's zero, so a measure in ch moves, and the lines with it, when the web font lands. |
 | `.fine` | Small print, 13px. | |
-| `.num` | Numerals in Michroma: phone number, counters, prices outside a price block. | No wrapping. |
+| `.num` | Numerals in Michroma: phone number, counters, prices outside a price block. | No wrapping. The phone number is always `.num`. Inside a line of words (a sentence, a button's label) add `.num--inline`, which brings the wide face down to the height of the words around it: `<a class="link link--tap num num--inline" …>832-995-6761</a>`. |
 | `.link` | Inline text link. Add `.link--tap` to an inline phone or Instagram link: it gets a 44px-tall touch area and never breaks across lines, and the sentence keeps its line height. A link that stands on its own line (the `Link:` lines in COPY.md, such as `How it works, start to finish`) is not a `.link`: write it as `.btn.btn--quiet`, which is 44px tall. | |
-| `.prose` | Long text: paragraphs, `h2`/`h3`, lists, `strong`. | Put it in `.container--narrow`. |
 
 **Heading rules.** Bind the last two words of every display heading with `&nbsp;` (`On the&nbsp;floor`) so it can never end on a one-word line. A heading made of two sentences takes a `<br>` between them (`Lease to own.<br>No&nbsp;bank.`). Bound words cannot break apart, so a two-word heading must fit on one line at 360px: at the hero size (`display--1`) that is about 12 characters. Every heading in COPY.md was checked at 360 and 390 wide. Never add `white-space: nowrap` to a heading.
 
@@ -159,10 +157,10 @@ Icons are inline SVG: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
 
 - `.btn--primary` brushed metal · `.btn--secondary` hairline outline · `.btn--quiet` underlined text link, 44px tall.
 - Sizes: default 52px · `.btn--sm` 44px · `.btn--block` full width · `.btn--split` label left, `.btn__meta` right (the hero's second button).
-- States: `:hover` (pointer devices only), `:active`, `:focus-visible`, disabled (`disabled` on a `<button>`, `aria-disabled="true"` on an `<a>`).
+- States: `:hover` (pointer devices only), `:active`, `:focus-visible`, disabled (`disabled` on a `<button>`, `aria-disabled="true"` on an `<a>`), and switched on (`aria-pressed="true"` on a toggle such as Save to garage: a bright edge and a filled icon).
 - Works on `<a>` and `<button>`. Always `type="button"` on buttons that do not submit.
 - The car button is `.btn--primary.btn--block` with the labels from COPY.md, the same on phone and desktop. Under it: `<p class="fine">Opens a text to Jude with this car already typed in.</p>`
-- **Icon button:** `<button class="icon-btn" type="button" aria-label="Next photo">{icon next}</button>`, a 44px square with an icon and a hover tint. Always give it an `aria-label`. A count bubble inside it is `<span class="icon-btn__count">3</span>`, hidden while the button carries `data-count="0"`.
+- **Icon button:** `<button class="icon-btn" type="button" aria-label="Next photo">{icon next}</button>`, a 44px square with an icon and a hover tint. Always give it an `aria-label`. A count bubble inside it is `<span class="icon-btn__count">3</span>`, hidden while the button carries `data-count="0"`. One that opens something on the page carries `aria-expanded`, and is lit along its bottom edge while that is `true`.
 
 ### 6.2 The slab (the hero button)
 
@@ -177,7 +175,7 @@ Icons are inline SVG: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
 ```
 
 - The live count line goes in `.slab__sub`; hide the span (`hidden`) until the count is known.
-- **Empty floor:** the slab becomes the text: label `Text Jude what you're hunting`, sub `<span class="num">832-995-6761</span>`, `{icon text}` in `.slab__go`, `data-text="hunt"`. View Available Inventory drops to `<a class="slab slab--quiet">` with sub `Restocking`.
+- **Empty floor:** the slab becomes the text: label `Text Jude what you're hunting`, sub `<span class="num">832-995-6761</span>`, `{icon text}` in `.slab__go`, `data-text="hunt"`. View Available Inventory drops to a small split button: `<a class="btn btn--secondary btn--sm btn--block btn--split" href="/inventory/">View Available Inventory <span class="btn__meta">Restocking</span></a>`.
 - A light sweeps across it once after load (motion allowed only). It does not loop.
 
 ### 6.3 Status badge
@@ -335,7 +333,6 @@ Hairline rows, label left, value right. Also used for the home page's three rows
 <div class="field">
   <label class="field__label" for="rq-want">What are you looking for?</label>
   <textarea class="textarea" id="rq-want"></textarea>
-  <p class="field__hint">…</p>
 </div>
 <select class="select" id="rq-down"> … </select>
 ```
@@ -365,7 +362,7 @@ Range slider (the script sets `--fill` on every `input` event, and the text of t
 </div>
 ```
 
-`--fill` = (value − min) / (max − min). The thumb is 44px to the touch. `disabled` dims it.
+`--fill` = (value − min) / (max − min). The thumb is 44px to the touch. `disabled` dims it. Where two sliders stand side by side on a phone, add `.range__head--stack` to each head: under 600px the readout goes under its label.
 
 ### 6.9 Tabs
 
@@ -403,13 +400,25 @@ Range slider (the script sets `--fill` on every `input` event, and the text of t
   <p class="kicker">Nothing matches</p>
   <h2 class="display">Nothing in that range&nbsp;yet.</h2>
   <p class="lede">Widen the sliders, or tell Jude your numbers and he'll find the car.</p>
-  <div class="cluster"><button class="btn btn--secondary" type="button">Reset filters</button><a class="btn btn--primary" data-text="hunt" href="…">{icon text} Text Jude</a></div>
+  <div class="cluster cluster--fill"><button class="btn btn--secondary" type="button">Reset filters</button><a class="btn btn--primary" data-text="hunt" href="…">{icon text} Text Jude</a></div>
+</div>
+
+<div class="bay bay--open bay--sign">
+  <div class="sign">
+    <div class="sign__words">
+      <p class="kicker">Step one</p>
+      <h2 class="display">Ready when you&nbsp;are.</h2>
+      <p class="lede">Text Jude and he'll tell you what's available&nbsp;today.</p>
+    </div>
+    <div class="cluster cluster--fill"><a class="btn btn--secondary" href="/inventory/">View Available Inventory</a><a class="btn btn--primary" data-text="general" href="…">{icon text} Text Jude</a></div>
+  </div>
 </div>
 ```
 
-- `.section-head`: a short light bar, kicker, heading, optional lede. `.section-head__link` sits under the heading on a phone and at the right from 768px.
+- `.section-head`: a short light bar, kicker, heading, optional lede. `.section-head__link` sits under the heading on a phone and at the right from 768px, on the heading's last line; it is the head's last child, and a link that turns up later moves nothing. `.section-head--tight` is the head of a page whose list should start as high as it can (the inventory): closer to what it heads, and on a phone closer all round. The light bar is the token `--lamp-mark`.
 - `.steps`: numbered automatically (01, 02…). `.steps--cols` lays them in columns from 768px. Use it for "how it works" and for the four "Is this legit?" questions.
-- `.empty`: add `.bay` and it is a lit empty bay. For filter and tab empties. Put its buttons in one `.cluster` as a direct child: below 480px they share the row or stack, at full width either way. The whole-floor-empty state uses the open-bay stage and prompts (6.4, 6.5).
+- `.empty`: add `.bay` and it is a lit empty bay. For filter and tab empties. Put its buttons in one `.cluster.cluster--fill`: below 480px they share the row or stack, at full width either way. The whole-floor-empty state uses the open-bay stage and prompts (6.4, 6.5).
+- `.sign`: words hung in an open bay, centred, over the empty marked floor. The bay is `.bay.bay--open.bay--sign`: the floor marks fill the bottom 30% of an open bay, and `.bay--sign`'s two rows keep that share clear of the words however tall they run (the request page's bay uses the same modifier for its text). `.bay--sign-page` makes the bay most of the first screen, for a page that is nothing but its sign (404, a car that is off the board). A title too long for a phone's bay at the hero size takes `.sign__title--long` and gives way just enough to stand in two lines. Add `.bay--sold` and the lamp is off.
 
 ### 6.11 The slip (the text message, framed)
 
@@ -436,7 +445,7 @@ For a finished message use `<p class="slip__body slip__msg">{message}</p>` in pl
 
 ## 7. What is in the partials, and the hooks
 
-`head.html`: meta, icons, the font link (Michroma 400, Instrument Sans 400 to 600, `display=swap`), `site.css`, then `inventory-data.js`, `photo-meta.js`, `jt.js`, `qr.js`, `ui.js` (all `defer`).
+`head.html`: meta, icons, the font link (Michroma 400, Instrument Sans 400 to 600, `display=swap`), `site.css`, then `inventory-data.js`, `photo-meta.js`, `jt.js`, `qr.js`, `ui.js` (all `defer`). The font stylesheet is a `rel="preload"` link marked `data-fonts`; `ui.js` applies it when it boots (a `<noscript>` copy covers scripting off). It must never go back to a plain stylesheet link in the head: a font host that is slow to answer would then hold the whole page blank, scripts included, for as long as the request hangs.
 `header.html`: skip link, `<header class="site-header">`, the menu dialog.
 `footer.html`: `<footer class="site-footer">`, the phone text bar, the text sheet, the garage drawer, the lightbox, the toast.
 
@@ -488,9 +497,10 @@ Every state the CSS or a screen reader picks up, and how it is switched on. Noth
 | Field invalid | `aria-invalid="true"` on the control, and its `.field__error` un-hidden | page script |
 | Button off | `disabled` on a `<button>`, `aria-disabled="true"` on a link | page script |
 | Anything hidden | the `hidden` attribute | whoever owns the element |
+| What the floor holds | `data-floor` on `<html>`: absent while a car can be had today, `spoken` when cars are listed but none can (deposit pending, coming soon), `clear` when there is no car to show | `tools/build.js` writes `clear` into every page while no car that is not sold is built in, so the first paint is already right; `home.js` keeps it true on the home page, whose buttons, stage and first section follow it (`home.css`) |
 | Toast showing | `is-on` on `[data-toast]` | `JT.ui.toast` |
 | Text bar stepped away | `is-away` on `[data-textbar]` (the partial ships it that way) | ui.js |
-| Text bar off for a page | `hidden` on `[data-textbar]` | `JT.ui.setTextBar(null)`, `JT.ui.hideTextBar()` |
+| Text bar off for a page | `hidden` on `[data-textbar]` | `JT.ui.setTextBar(null)` |
 | Sheet shows a QR code | `sheet--qr` on `#jt-text`, `[data-text-qr]` un-hidden | `JT.ui.openText` |
 | Reveal not yet seen | `reveal is-waiting` on a `.reveal` or `[data-reveal]` block | `JT.ui.reveal` |
 | The photo that morphs between pages | `vt-photo` on one `.bay__plate` | ui.js, car page |
@@ -500,8 +510,8 @@ Every state the CSS or a screen reader picks up, and how it is switched on. Noth
 | Grid is showing skeletons | `aria-busy="true"` on the `.card-grid` | `JT.ui.skeletonCards` (taken off by `mountCards`) |
 | Copy button just used | its text reads `Copied` or `Copy failed` for 1.6s; the original is kept in `data-label` | ui.js |
 | Slider position | `--fill` on `.range__input` | page script |
-| Car status | `card--{tone}`, `bay--{tone}`, `badge--{tone}` | `cardHTML`, `bayHTML`, `badgeHTML` |
-| Double bay | `card--wide` | `cardHTML`, `mountCards` |
+| Car status | `card--{tone}`, `bay--{tone}`, `badge--{tone}` | `mountCards`, `bayHTML`, `badgeHTML` |
+| Double bay | `card--wide` | `mountCards` |
 | Photo not measured | `bay--unsized` | `bayHTML` |
 | Preview mode showing | `aria-current="true"` on that ribbon link | ui.js |
 | Preview ribbon on the page | `has-ribbon` on `<html>`; `open` on the ribbon while it is expanded | ui.js, local preview only |
@@ -512,7 +522,7 @@ Header behaviour by width, all CSS: under 480px the bar is mark · Inventory · 
 
 `window.JT.ui`, ES2019, no modules, no dependencies. It adds no global but `JT.ui` and logs nothing. Every string from the sheet goes through `JT.esc()` before it enters HTML. Functions that return HTML return strings. Nothing throws when an element is missing, and one part failing does not stop the rest: on the live site a mistake inside a part is swallowed; on a local preview it is thrown again out of band, so it shows in the console.
 
-Everything it exposes: `icon`, `badgeHTML`, `priceHTML`, `priceLine`, `bayHTML`, `carCta` (8.1) · `cardHTML`, `openBayHTML`, `skeletonHTML`, `skeletonCards`, `mountCards` (8.2) · `upgrade` (8.3) · `textLink`, `openText` (8.4) · `setTextBar`, `hideTextBar` (8.5) · `lightbox` (8.6) · `openGarage`, `closeGarage` (8.7) · `toast`, `copy`, `share` (8.8) · `reveal`, `isDarkPhoto` (8.10) · `_.pack` (the packing rule on its own, for the style guide's proof; not for pages).
+Everything it exposes: `icon`, `badgeHTML`, `priceHTML`, `priceLine`, `bayHTML`, `carCta` (8.1) · `openBayHTML`, `skeletonCards`, `mountCards` (8.2) · `upgrade` (8.3) · `textLink`, `openText` (8.4) · `setTextBar` (8.5) · `lightbox` (8.6) · `openGarage` (8.7) · `toast`, `copy`, `share` (8.8) · `reveal`, `isDarkPhoto` (8.10) · `_.pack` (the packing rule on its own, for the style guide's proof; not for pages).
 
 ### 8.1 Small builders
 
@@ -543,10 +553,7 @@ JT.ui.carCta(car)                   // { label, sub } for the car button and the
 
 ### 8.2 Cards
 
-```js
-JT.ui.cardHTML(car, { heading = 'h3', eager = false, save = true, count = true, placard = false })
-```
-Returns the `<article class="card …">` of 6.5: `JT.ui.bayHTML(car, { cls: 'card__bay', eager, placard })`, `badgeHTML`, the name link, the meta line, `priceHTML`, then the count and the save button. `card--wide` when the first photo is measured and `w / h >= 1.2`. Tone classes on the card, the bay and the badge from `JT.statusTone(car)`. `heading` is `h2` to `h6` (anything else gives `h3`). `save: false` and `count: false` leave those two out. With `placard: true` a sold car gets the Sold placard in its bay and an empty status row (`<p class="card__status"></p>`, no badge); every other car is unchanged.
+Cards are built by `mountCards` only. Each is the `<article class="card …">` of 6.5: `JT.ui.bayHTML(car, { cls: 'card__bay', eager, placard })`, `badgeHTML`, the name link, the meta line, `priceHTML`, then the count and the save button. `card--wide` when the first photo is measured and `w / h >= 1.2`. Tone classes on the card, the bay and the badge from `JT.statusTone(car)`. `heading` is `h2` to `h6` (anything else gives `h3`). `save: false` and `count: false` leave those two out. With `placard: true` a sold car gets the Sold placard in its bay and an empty status row (`<p class="card__status"></p>`, no badge); every other car is unchanged.
 
 ```js
 JT.ui.openBayHTML({ title, sub, cta, href, hunt, wide, kicker = 'Open bay', heading = 'h3' })
@@ -554,11 +561,10 @@ JT.ui.openBayHTML({ title, sub, cta, href, hunt, wide, kicker = 'Open bay', head
 Returns the open-bay `<a class="card">` of 6.5. With `hunt: 'a G-Wagon'` it adds `data-text="hunt" data-hunt="…"` and the href of that text, and the CTA reads `Text Jude`. `wide: true` adds `card--wide`. Defaults are the request tile's words and `href="/request/"`; pass `sub: ''` for a prompt (the empty meta row stays in the markup).
 
 ```js
-JT.ui.skeletonHTML(n = 4)             // n skeleton cards (6.5), as a string
-JT.ui.skeletonCards(container, n = 4) // writes them into a .card-grid and sets aria-busy="true" on it
+JT.ui.skeletonCards(container, n = 4) // writes n skeleton cards (6.5) into a .card-grid and sets aria-busy="true" on it
 JT.ui.mountCards(container, cars, { tile = true, eager = 4, heading = 'h3', placard = false, save = true, count = true })
 ```
-`mountCards` fills a `.card-grid` and owns the packing. `tile` is `true` (the request tile may be used), `false` (never), or an object of `openBayHTML` words for a tile that says something else (`{ title, sub, cta, href, hunt, kicker }`). The other options are `cardHTML`'s, applied to every card. Empty entries in `cars` (`null`, `undefined`: a saved slug that is no longer on the board) are skipped; a missing container does nothing.
+`mountCards` fills a `.card-grid` and owns the packing. `tile` is `true` (the request tile may be used), `false` (never), or an object of `openBayHTML` words for a tile that says something else (`{ title, sub, cta, href, hunt, kicker }`). The other options are the card's (above), applied to every card. Empty entries in `cars` (`null`, `undefined`: a saved slug that is no longer on the board) are skipped; a missing container does nothing.
 
 1. `cols` = `parseInt(getComputedStyle(container).getPropertyValue('--card-cols'), 10) || 2`.
 2. Walk the cars in the order given, keeping `x`, the columns taken in the current row. A single bay needs 1 column, a double bay 2.
@@ -588,7 +594,7 @@ JT.ui.openText(body, from)                    // opens #jt-text with this messag
 - `textLink(el, body)` writes `body` into `data-text-body` (`null` takes it off, and the element goes back to what its other attributes say), adds `data-text-sheet` when `sheet` is true, and sets the `href`. It adds no listener; the click is handled like any other text control's.
 - **On click** (a plain click or keyboard activation; a click with a modifier key, or one another listener has already prevented, is left alone): when the control has `data-text-sheet`, or the visitor is at a desk, the default is prevented and the sheet opens with the message. Otherwise an `<a>` simply follows its `sms:` link and a `<button>` goes to the same address. If the sheet cannot open (no dialog on the page, or a browser without `showModal`), the link is followed as it would be on a phone.
 - **At a desk** means `matchMedia('(hover: hover) and (pointer: fine)')` matches and the user agent is not a phone's (`/Mobi|Android|iP(hone|od)/i`). A phone with a stylus or a mouse still goes straight to Messages.
-- `openText(body, from)` puts `body` (default: the general message) in `[data-text-message]` as text, sets `[data-text-send]`'s `href` to `JT.sms(body)`, empties `[data-text-status]`, and at a desk draws the code: `[data-text-qr-code].innerHTML = JT.qr.svg(JT.smsQr(body), { label: 'Scan to text Jude' })` inside `try`/`catch`. On success `[data-text-qr]` is un-hidden and the dialog gets `sheet--qr`. With no `JT.qr`, a message too long for a code, or away from a desk, the code stays hidden and the class comes off: the sheet is complete without it. When `from` (the control that asked) is inside the menu, the menu closes first. Then `showModal()`.
+- `openText(body, from)` puts `body` (default: the general message) in `[data-text-message]` as text, sets `[data-text-send]`'s `href` to `JT.sms(body)`, empties `[data-text-status]`, and at a desk draws the code: `[data-text-qr-code].innerHTML = JT.qr.svg(JT.smsQr(body), { label: 'Scan to text Jude' })` inside `try`/`catch`, then gives the `<svg>` its `width` and `height`: a whole number of screen pixels a module, the most that fit 244px (never style that `<svg>` to a width; stretched, its modules come out uneven and a camera struggles). `.sheet__qr-code` is the white plate that takes the code's size. On success `[data-text-qr]` is un-hidden and the dialog gets `sheet--qr`. With no `JT.qr`, a message too long for a code or for modules of at least 2px, or away from a desk, the code stays hidden and the class comes off: the sheet is complete without it. When `from` (the control that asked) is inside the menu, the menu closes first. Then `showModal()`.
 - `[data-copy="message"]` copies the text of the `[data-text-message]` in the same dialog, `[data-copy="number"]` copies `JT.config.phoneDisplay`, both through `JT.ui.copy`. Feedback stays in place: the button's text becomes `Copied` (or `Copy failed`) for 1.6s, and the `[data-text-status]` in the same dialog (a hidden live region) is set to `Message copied`, `Number copied` or `Copy failed`. No toast here: a toast lives on the page, behind an open dialog. On a page, outside any dialog, the two hooks work the same way with the page's own `[data-text-message]` and `[data-text-status]` (the request page's ready message); a page that uses `data-copy="message"` must have its own `[data-text-message]`.
 - The messages are exactly what `JT.msg.*` returns. Nothing is appended.
 
@@ -597,7 +603,6 @@ JT.ui.openText(body, from)                    // opens #jt-text with this messag
 ```js
 JT.ui.setTextBar({ label, body, sub })   // replace its content. label: default 'Text Jude'. body: default the general message
 JT.ui.setTextBar(null)                   // no bar on this page
-JT.ui.hideTextBar()                      // the same
 ```
 - Sets `[data-textbar-label]` text, `[data-textbar-sub]` text (`hidden` when empty), and makes `[data-textbar-link]` a text link for `body`. `null` sets `hidden` on `[data-textbar]`; a later call with an object shows it again.
 - **Phones only.** From 768px the bar is not displayed, whatever is set.
@@ -656,7 +661,7 @@ What the script builds inside `[data-lightbox-stage]`:
   No photo: the thumb link is empty, with no whitespace inside it (`<a class="garage-item__thumb" …></a>`); the stylesheet draws the faint mark in an empty thumb. A photo with no card version uses the full photo, without `width` and `height`. The name link is stretched over the whole row, so the row is one tap target that opens the car; the Remove button sits above it. For a car that is not Available the price line starts with its status: `Sold · $4,000 down · $1,100/mo`.
 - With cars: the list and `[data-garage-foot]` are un-hidden, `[data-garage-empty]` is hidden, and `[data-garage-text]` is a text link for `JT.msg.garage(cars)`. With none: the reverse, and that link goes back to the general message. Before `JT.ready`, while slugs are saved but their cars are not known yet, neither the list nor the empty state shows.
 - `[data-garage-remove]` removes that car (`JT.garage.remove(slug)`); the row leaving the list is the feedback. Focus then moves to the next row's Remove button, else the previous one, else the drawer's close button.
-- `JT.ui.openGarage()` (true when it opened) and `JT.ui.closeGarage()`. A link followed inside the drawer closes it.
+- `JT.ui.openGarage()` (true when it opened). A link followed inside the drawer closes it.
 - **Saving:** a click on any `[data-garage-toggle]` calls `JT.garage.toggle(slug)` and shows the toast `Saved to your garage` or `Removed from your garage`. Every button for that slug is then synced, so a page never sets `aria-pressed` itself and never adds a listener for saving.
 - **Cars that left the board** are dropped from the saved list quietly when `JT.ready` resolves and on every `JT.onChange`, except while the list on screen is only the built-in fallback (`JT.source() === 'baked'`: the sheet could not be reached, so a missing car proves nothing). The header count is the number of saved cars that are on the board.
 

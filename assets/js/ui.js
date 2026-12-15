@@ -117,6 +117,7 @@
     return bits.length ? bits.join(' · ') : 'Shipping available';
   }
 
+  /* One car's card. o: { heading: 'h3', eager: false, save: true, count: true, placard: false } */
   function card(car, o, wide) {
     const t = tone(car), h = headingTag(o.heading), n = (car.photos || []).length;
     return '<article class="card card--' + t + (wide ? ' card--wide' : '') + '">' +
@@ -130,8 +131,6 @@
         JT.garage.has(car.slug) + '" aria-label="' + esc('Save ' + car.car + ' to your garage') + '">' + icon('save') + '</button>' : '') +
       '</article>';
   }
-  /* o: { heading: 'h3', eager: false, save: true, count: true, placard: false } */
-  const cardHTML = (car, o) => card(car, o || {}, isWide(car));
 
   /* The request tile, and (with hunt) an empty-floor prompt that starts a text. */
   function openBayHTML(o) {
@@ -323,6 +322,19 @@
     setHref(el);
   }
 
+  /* Sizes a freshly drawn code to a whole number of screen pixels a module, the most that fit QR_SIDE. Left to
+   * stretch to any other size its modules come out uneven, two pixels wide here and three there, which is the
+   * hard case for a phone's camera. False when the modules would be too fine to read off a screen at all. */
+  const QR_SIDE = 244, QR_MODULE_MIN = 2;
+  function fitCode(svg) {
+    const units = svg.viewBox.baseVal.width, dpr = window.devicePixelRatio || 1;
+    const px = Math.floor(QR_SIDE * dpr / units) / dpr;
+    if (px < QR_MODULE_MIN) return false;
+    svg.setAttribute('width', units * px);
+    svg.setAttribute('height', units * px);
+    return true;
+  }
+
   /* Opens the text sheet with this message. Returns false when it cannot (the sms: link is then left to work). */
   function openText(body, from) {
     const d = $('[data-text-dialog]');
@@ -337,7 +349,8 @@
       code.innerHTML = '';
       /* A code to scan only helps someone at a computer. A message too long for a code simply goes without. */
       if (atDesk() && JT.qr) {
-        try { code.innerHTML = JT.qr.svg(JT.smsQr(body), { label: 'Scan to text Jude' }); qr = true; } catch (e) { qr = false; }
+        try { code.innerHTML = JT.qr.svg(JT.smsQr(body), { label: 'Scan to text Jude' }); qr = fitCode(code.firstElementChild); } catch (e) { qr = false; }
+        if (!qr) code.innerHTML = '';
       }
       qrBox.hidden = !qr;
     }
@@ -417,7 +430,6 @@
     }
     measureBar();
   }
-  const hideTextBar = () => setTextBar(null);
   function onFieldFocus() {
     setTimeout(() => {
       const a = doc.activeElement;
@@ -638,7 +650,6 @@
     renderGarage();
     return openDialog($('[data-garage]'));
   }
-  const closeGarage = () => closeDialog($('[data-garage]'));
 
   /* ---------------------------------------- nav, reveal, photos, ribbon */
   /* Marks the nav links for the section the visitor is in. A car page counts as Inventory. */
@@ -801,7 +812,19 @@
     safely(() => upgrade(doc));
   }
 
+  /* The web fonts' stylesheet is only preloaded in the head and is applied here. A font host that is slow to
+   * answer then holds up nothing: the page paints and works in the fallback faces until the fonts land. */
+  function applyFonts() {
+    const hint = $('link[rel="preload"][data-fonts]');
+    if (!hint) return;
+    const sheet = doc.createElement('link');
+    sheet.rel = 'stylesheet';
+    sheet.href = hint.href;
+    doc.head.appendChild(sheet);
+  }
+
   function boot() {
+    safely(applyFonts);
     /* Instagram's and Facebook's own browsers on iPhone draw a toolbar over the bottom of the page. */
     if (/iP(hone|ad|od)/.test(UA) && /Instagram|FBAN|FBAV/.test(UA)) root.style.setProperty('--textbar-lift', '50px');
     doc.addEventListener('click', onPress, true);
@@ -839,9 +862,9 @@
 
   JT.ui = {
     icon: icon, badgeHTML: badgeHTML, priceHTML: priceHTML, priceLine: priceLine, bayHTML: bayHTML, carCta: carCta,
-    cardHTML: cardHTML, openBayHTML: openBayHTML, skeletonHTML: skeletonHTML, skeletonCards: skeletonCards, mountCards: mountCards,
-    upgrade: upgrade, textLink: textLink, openText: openText, setTextBar: setTextBar, hideTextBar: hideTextBar,
-    lightbox: lightbox, openGarage: openGarage, closeGarage: closeGarage,
+    openBayHTML: openBayHTML, skeletonCards: skeletonCards, mountCards: mountCards,
+    upgrade: upgrade, textLink: textLink, openText: openText, setTextBar: setTextBar,
+    lightbox: lightbox, openGarage: openGarage,
     toast: toast, copy: copy, share: share, reveal: reveal, isDarkPhoto: isDarkPhoto,
     _: { pack: pack }      // the packing rule on its own, for the style guide's proof
   };

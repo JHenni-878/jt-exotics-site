@@ -444,11 +444,11 @@
     if (!gone) {
       gone = doc.createElement('section');
       gone.className = 'section section--top';
-      gone.innerHTML = '<div class="container"><div class="bay bay--open bay--sold car-gone"><div class="car-gone__sign">' +
-        '<div class="car-gone__words"><p class="kicker">Lights off</p>' +
-        '<h1 class="display display--1">That one\'s off the&nbsp;board.</h1>' +
+      gone.innerHTML = '<div class="container"><div class="bay bay--open bay--sold bay--sign bay--sign-page"><div class="sign">' +
+        '<div class="sign__words"><p class="kicker">Lights off</p>' +
+        '<h1 class="display display--1 sign__title--long">That one\'s off the&nbsp;board.</h1>' +
         '<p class="lede">It sold, or the link\'s&nbsp;old.</p></div>' +
-        '<div class="car-gone__go"><a class="btn btn--secondary" href="/inventory/">View Available Inventory</a>' +
+        '<div class="cluster cluster--fill"><a class="btn btn--secondary" href="/inventory/">View Available Inventory</a>' +
         '<a class="btn btn--primary" href="' + esc(JT.sms(JT.msg.general())) + '" data-text="general">' + ui.icon('text') + 'Text Jude</a></div>' +
         '</div></div></div>';
       el.page.insertBefore(gone, el.page.firstChild);

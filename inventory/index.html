@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-floor="clear">
 <head>
 <!-- jt:head -->
 <meta charset="utf-8">
@@ -14,13 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=8e4b3c6f">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap" data-fonts>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Michroma&amp;display=swap"></noscript>
+<link rel="stylesheet" href="/assets/css/site.css?v=678f6865">
 <script defer src="/assets/js/inventory-data.js?v=d265ccc1"></script>
 <script defer src="/assets/js/photo-meta.js?v=d43f8b3d"></script>
-<script defer src="/assets/js/jt.js?v=91ba60f3"></script>
+<script defer src="/assets/js/jt.js?v=c453eacd"></script>
 <script defer src="/assets/js/qr.js?v=ce172c89"></script>
-<script defer src="/assets/js/ui.js?v=55e39dae"></script>
+<script defer src="/assets/js/ui.js?v=ef1500ff"></script>
 <!-- /jt:head -->
 <!-- jt:meta -->
 <title>Available Inventory — JT Exotics</title>
@@ -36,7 +37,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /jt:meta -->
-<link rel="stylesheet" href="/assets/css/inventory.css?v=e2bf908f">
+<link rel="stylesheet" href="/assets/css/inventory.css?v=e4f90791">
 </head>
 <body data-page="inventory">
 <!-- jt:header -->
@@ -87,7 +88,7 @@
       </a>
       <a class="btn btn--secondary btn--block" href="tel:+18329956761">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
-        Call 832-995-6761
+        Call <span class="num num--inline">832-995-6761</span>
       </a>
     </div>
     <img class="menu__lockup" src="/assets/brand/jt-lockup-tagline.png" width="859" height="506" alt="JT Exotics. Rent | Lease | Drive More" loading="lazy" decoding="async">
@@ -97,7 +98,7 @@
 <main id="main">
   <section class="section section--top inv is-holding" data-inv>
     <div class="container">
-      <header class="section-head inv__head">
+      <header class="section-head section-head--tight">
         <p class="kicker">The showroom</p>
         <h1 class="display display--1">Inventory</h1>
         <p class="badge badge--available inv__now" data-inv-now></p>
@@ -130,14 +131,14 @@
           <div class="inv__slot">
             <div class="inv__ranges">
               <div class="range">
-                <div class="range__head inv__range-head">
+                <div class="range__head range__head--stack">
                   <label class="label" for="inv-down">Max down</label>
                   <output class="range__out" for="inv-down" aria-live="off" data-inv-out="down">Any</output>
                 </div>
                 <input class="range__input" id="inv-down" type="range" min="0" max="49" step="1" value="49" aria-valuetext="Any" autocomplete="off" data-inv-range="down">
               </div>
               <div class="range">
-                <div class="range__head inv__range-head">
+                <div class="range__head range__head--stack">
                   <label class="label" for="inv-mo">Max monthly</label>
                   <output class="range__out" for="inv-mo" aria-live="off" data-inv-out="mo">Any</output>
                 </div>
@@ -201,7 +202,7 @@
             <p class="kicker">Open bay</p>
             <h2 class="display" data-inv-none-title></h2>
             <p class="lede" data-inv-none-line></p>
-            <div class="cluster">
+            <div class="cluster cluster--fill">
               <button class="btn btn--secondary" type="button" data-inv-reset hidden>Reset filters</button>
               <a class="btn btn--primary" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt" data-inv-none-text>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
@@ -221,7 +222,7 @@
         </div>
         <div class="inv__sign-go">
           <p class="lede">Lights are on and the bays are open. Tap the one you want filled, or text Jude what you're hunting and get first&nbsp;look.</p>
-          <div class="inv__sign-btns">
+          <div class="cluster cluster--fill">
             <a class="btn btn--primary" href="sms:+18329956761?&amp;body=Yo%20Jude!%20Came%20from%20your%20site%2C%20looking%20at%20the%20inventory." data-text="hunt">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></svg>
               Text Jude what you're hunting
@@ -400,6 +401,6 @@
 </dialog>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 <!-- /jt:footer -->
-<script defer src="/assets/js/inventory.js?v=2da83a7a"></script>
+<script defer src="/assets/js/inventory.js?v=84e1f5d0"></script>
 </body>
 </html>

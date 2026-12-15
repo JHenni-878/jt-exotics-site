@@ -42,7 +42,7 @@
 
   const TAB_IDS = JT.TABS.map(t => t.id), SORT_IDS = JT.SORTS.map(s => s.id);
   const COUNT = {
-    all: n => n + (n === 1 ? ' vehicle available' : ' vehicles available'),
+    all: n => n + (n === 1 ? ' vehicle' : ' vehicles'),
     lease: n => n + ' available to lease', both: n => n + ' lease-or-buy', sale: n => n + ' for sale',
     soon: n => n + ' coming soon', sold: n => n + ' recently closed'
   };

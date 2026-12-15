@@ -19,7 +19,7 @@
   function say() {
     bay.querySelector('[data-nf-kicker]').textContent = 'Lights off';
     title.textContent = "That one's off the board.";
-    title.classList.add('nf__title--long');
+    title.classList.add('sign__title--long');
     bay.querySelector('[data-nf-line]').textContent = "It sold, or the link's old.";
   }
 
@@ -41,6 +41,7 @@
     bay.classList.add('bay--sold');
     words.removeAttribute('aria-busy');
     say();   // written again now that they show, so a screen reader reads them out
+    document.title = "That one's off the board — JT Exotics";   // the tab says what the sign says, as the car page's does
   }
 
   /* Until the list is in: the words that may be needed hold their place unseen, so nothing shifts later. */

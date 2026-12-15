@@ -688,10 +688,9 @@
     onChange: function (fn) { listeners.push(fn); },
     refresh: refresh,
     bySlug: bySlug, carUrl: carUrl, photo: photo,
-    kind: function (c) { return c.kind || kindOf(c); },
     counts: counts, filter: filter, sort: sort, slidersApply: slidersApply,
     pickFeatured: pickFeatured, similar: similar, cities: cities,
-    money: money, parseMoney: parseMoney, statusLabel: statusLabel, statusTone: statusTone, esc: esc, slugify: slugify,
+    money: money, parseMoney: parseMoney, statusLabel: statusLabel, statusTone: statusTone, esc: esc,
     sms: sms, smsQr: smsQr, tel: tel, msg: msg,
     garage: garage,
     isLocal: isLocal,
@@ -699,8 +698,7 @@
     get previewNote() { return previewNote; },
     /* internals, exported for tools/test.js and tools/build.js */
     _: { parseCSV: parseCSV, parseSheet: parseSheet, fromBaked: fromBaked, mergeBaked: mergeBaked, finalize: finalize,
-         slugify: slugify, photoStem: photoStem, parseMoney: parseMoney, kindOf: kindOf, inTab: inTab, inRange: inRange,
-         matches: matches, statusRank: statusRank, assignSlugs: assignSlugs, showable: showable }
+         slugify: slugify, photoStem: photoStem, parseMoney: parseMoney }
   };
 
   start();

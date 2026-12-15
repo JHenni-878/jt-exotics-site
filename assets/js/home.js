@@ -4,10 +4,13 @@
  * it: the hero's cars (or the restocking bay), the count on the slab, the cities, the featured grid (or the
  * open bays), the status ledger and the sold row. It runs again whenever the list changes.
  * Every word that depends on the data is computed here; nothing about a car is typed into the page.
+ *
+ * Which buttons the hero offers, whether its stage is the restocking bay and which section follows are one
+ * state, html[data-floor] (home.css). The build writes it from the built-in list; this script keeps it true.
  */
 (function () {
   'use strict';
-  const JT = window.JT, ui = JT && JT.ui, doc = document;
+  const JT = window.JT, ui = JT && JT.ui, doc = document, root = doc.documentElement;
   if (!ui) return;
 
   const $ = sel => doc.querySelector(sel);
@@ -17,13 +20,14 @@
   const WIDE = media('(min-width: 768px)'), CALM = media('(prefers-reduced-motion: reduce)');
   const DWELL = 5500;           // how long each car holds the hero's stage
   const el = {};
-  ['show', 'loading', 'restock', 'segments', 'slab', 'count', 'hunt', 'text', 'request', 'quiet', 'cities', 'floor', 'grid',
-    'all', 'all-label', 'bays', 'real', 'ledger', 'gone', 'gone-grid'].forEach(k => { el[k] = $('[data-home-' + k + ']'); });
+  ['show', 'loading', 'segments', 'count', 'quiet', 'quiet-tag', 'cities', 'floor-kicker', 'floor-title', 'grid',
+    'all', 'all-label', 'real', 'ledger', 'gone', 'gone-grid'].forEach(k => { el[k] = $('[data-home-' + k + ']'); });
   if (!el.show || !el.grid) return;
 
   const hide = (node, yes) => { if (node) node.hidden = !!yes; };
-  const off = (node, yes) => { if (node) node.classList.toggle('is-off', !!yes); };
   const setText = (node, s) => { if (node && node.textContent !== s) node.textContent = s; };
+  /* '' while a car can be had today, 'spoken' when cars are listed but none can, 'clear' with no car to show. */
+  const setFloor = state => { if (state) root.setAttribute('data-floor', state); else root.removeAttribute('data-floor'); };
   /* One part failing must not take the rest of the page with it. Locally the mistake is thrown again, out of band. */
   const safely = fn => { try { fn(); } catch (e) { if (JT.isLocal) setTimeout(() => { throw e; }, 0); } };
 
@@ -119,7 +123,7 @@
     setTimeout(go, 6000);
   }
 
-  /* Puts these cars on the stage, or the restocking bay when there are none. */
+  /* Puts these cars on the stage. With none, the restocking bay stands there (html[data-floor="clear"]). */
   function stage(cars) {
     const next = [CALM.matches, WIDE.matches].concat(cars.map(c => [c.slug, c.status, c.down, c.monthly, (c.photos || []).join(',')].join('~'))).join('|');
     if (next === sig) return;
@@ -130,7 +134,6 @@
     lead = cars;
     at = 0;
     hide(el.loading, true);
-    hide(el.restock, cars.length > 0);
     el.segments.innerHTML = turning() ? cars.map(() => '<i></i>').join('') : '';
     hide(el.segments, !turning());
     if (!cars.length) return;
@@ -202,33 +205,38 @@
     /* The home page's picks; when none of the cars has photos yet, simply the first six in the usual order. */
     let picks = empty ? [] : JT.pickFeatured(cars, 6);
     if (!empty && !picks.length) picks = JT.sort(live, 'default').slice(0, 6);
-    floorCars = empty ? null : picks;
+    /* Landscape photos lead on the stage: it is a landscape frame. The car that leads there closes the grid
+     * below, so the same photo is not the first thing in both places. */
+    const onStage = picks.filter(isWide).concat(picks.filter(c => !isWide(c)));
+    const onGrid = picks.length > 1 ? picks.filter(c => c !== onStage[0]).concat(onStage[0]) : picks;
+    floorCars = empty ? null : onGrid;
 
-    /* The hero. With an empty floor the big button becomes the text, and inventory steps back to an outline.
-     * The count keeps its line on the slab even when there is nothing to count, so the slab keeps its height. */
+    /* The hero. While a car can be had today the big button is the inventory, with the count on it. When none
+     * can (an empty floor, or every car listed is spoken for or still on its way) the big button becomes the
+     * text, and the inventory steps back to a small outline that says what it opens and never opens an empty
+     * tab. The count keeps its line on the slab even with nothing to count, so the slab keeps its height. */
     safely(() => {
-      off(el.slab, empty);
-      off(el.hunt, !empty);
-      hide(el.text, empty);
-      hide(el.request, !empty);
-      hide(el.quiet, !empty);
+      setFloor(empty ? 'clear' : n.available ? '' : 'spoken');
       setText(el.count, n.available ? n.available + (n.available === 1 ? ' car' : ' cars') + ' on the floor now' : '\u00a0');
-      /* The big button never opens an empty tab: with coming-soon cars only, it opens theirs. */
-      el.slab.setAttribute('href', kinds.all || !kinds.soon ? '/inventory/' : '/inventory/?tab=soon');
+      setText(el['quiet-tag'], empty ? 'Restocking'
+        : !kinds.all ? n.soon + ' coming soon'
+          : n.pending === kinds.all ? n.pending + ' deposit pending' : kinds.all + ' listed');
+      el.quiet.setAttribute('href', kinds.all || !kinds.soon ? '/inventory/' : '/inventory/?tab=soon');
       const towns = JT.cities(cars);
       setText(el.cities, towns.length ? 'Cars in ' + towns.join(' · ') : '');
       hide(el.cities, !towns.length);
-      /* Landscape photos lead on the stage: it is a landscape frame. */
-      stage(picks.filter(isWide).concat(picks.filter(c => !isWide(c))));
+      stage(onStage);
     });
 
     safely(() => {
-      hide(el.floor, empty);
-      hide(el.bays, !empty);
+      /* Cars that are all still on their way are not on the floor yet: the section says so. */
+      const deck = !empty && !kinds.all;
+      setText(el['floor-kicker'], deck ? 'Coming soon' : 'Lit right now');
+      if (el['floor-title']) el['floor-title'].innerHTML = deck ? 'On&nbsp;deck' : 'On the&nbsp;floor';
       /* "View all" only when there is more to see than the cars shown here. */
       setText(el['all-label'], 'View all ' + n.available + ' available');
       hide(el.all, n.available <= picks.filter(c => c.status === 'AVAILABLE').length);
-      if (empty) { el.grid.innerHTML = ''; el.grid.removeAttribute('aria-busy'); } else mountFloor(picks);
+      if (empty) { el.grid.innerHTML = ''; el.grid.removeAttribute('aria-busy'); } else mountFloor(onGrid);
     });
 
     safely(() => {
@@ -247,6 +255,11 @@
 
   /* ---------------------------------------- start */
   ui.skeletonCards(el.grid, WIDE.matches ? 4 : 2);
+  /* Until the sheet answers, the page stands the way the built-in list says. With no car built in, which is
+   * how the site launches, the empty floor is drawn in full at once and nothing moves when the sheet agrees.
+   * A local preview with sample cars waits for them as a site with cars built in would. */
+  if (JT.preview === 'demo' || JT.preview === 'bare') setFloor('');
+  else if (!JT.inventory().some(c => c.kind !== 'sold')) safely(() => render(JT.inventory()));
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => { seen = entries[entries.length - 1].isIntersecting; queue(); }).observe(el.show);
