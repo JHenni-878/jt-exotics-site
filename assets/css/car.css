@@ -90,6 +90,25 @@
 }
 .car-slide--blank { cursor: auto; }
 
+/* The video slide, second when the car has a clip: the clip's poster
+   cropped to fill a 4:5 plate (the bay's own plate rules size it, as they
+   would a 4:5 photo), a play mark in the middle big enough to read as a
+   video at a glance (64px; the home tiles' glyph is 36px). A tap opens the clips
+   viewer. Its look is all here, so it never waits for watch.css; a poster
+   that fails is removed and the plate keeps its size and tone. */
+.car-slide--clip { cursor: pointer; }
+.car-clip__poster {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 50%; -webkit-user-drag: none; pointer-events: none;
+}
+.car-clip .clip__play {
+  position: absolute; z-index: 2; left: 50%; top: 50%;
+  display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  background: rgba(var(--c-room-rgb), .72); color: var(--c-silver-1); pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34);
+}
+.car-clip .clip__play .icon { width: 28px; height: 28px; fill: currentColor; stroke: none; }
+
 .car-count {
   position: absolute; z-index: 3; left: var(--s-2); top: var(--s-2);
   padding: 6px 8px 5px; background: rgba(var(--c-room-rgb), .72);
@@ -203,6 +222,8 @@
     --bay-h: var(--thumb); --lamp-level: 0; opacity: .6;
   }
   .car-thumb.is-on { --lamp-level: 1; opacity: 1; }
+  .car-thumb .clip__play { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+  .car-thumb .clip__play .icon { width: 12px; height: 12px; }
 
   .car-buy { margin-top: var(--s-3); }
   .car-more { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }

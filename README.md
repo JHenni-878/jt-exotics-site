@@ -39,7 +39,7 @@ Commit and push. Pages publishes in about a minute. The car's link is `https://j
 Remove a car for good: delete its entry and its photos, then build, check, push. Mark it sold: set the sheet's Status cell to `SOLD`; no code. A sold car keeps showing under Sold for as long as it has photos; a sold row with no photos is left off the site entirely (that is how the old board, parked as `SOLD` in the sheet, stays invisible).
 
 ## Video clips
-A car can have one short vertical clip. Nothing about clips shows on the site until a car has one.
+A car can have one short vertical clip. Nothing about clips shows on the site until a car has one. Once it does (and while it is not sold), the clip is in the home page's "In motion" row, a Video badge sits on the car's card, and the car's own page has a "Watch video" button over the photos and the clip's cover as the second slide of its photos; either opens the full-screen viewer.
 ```bash
 node tools/video.js "../photos/2023 BMW M4 CSL/m4csl.mp4" m4csl   # -> vid/m4csl.mp4 + its cover vid/m4csl.jpg
 ```

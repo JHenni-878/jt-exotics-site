@@ -7,11 +7,130 @@
  * and are drawn again whenever the list changes. A slug no list knows turns the page into the off-the-board
  * sign.
  * Text from the sheet is escaped before it enters HTML.
+ *
+ * The stage's plan and markup (what stands on it, in which order, and its HTML) need nothing but jt.js. In Node
+ * that is all this file does: it hands them to tools/test.js and stops.
  */
 (function () {
   'use strict';
+
+  /* ---------------------------------------- the stage's plan and markup */
+  const BLANK = '<span class="bay__blank"><span class="label">Photos coming</span></span>';
+  const FOCUS = /^\d{1,3}% \d{1,3}%$/;
+  const PAIR = 0.85;          // a photo this narrow stands beside the next one on the wide stage
+  const SAME = 0.06;          // shapes this close count as one, so near-identical photos never move the page
+  const OPEN = 4 / 3;         // the stage's shape for a photo that has not been measured
+  const FRAME = 1.5;          // the wide stage's shape, which only a photo wider than it changes
+  const DOUBLE = 1.15;        // a photo this wide takes two columns of the contact sheet
+  const CLIP = 0.8;           // the video slide's shape (4:5): to the stage it is a tall photo
+  const VIDEO = -1;           // the video slide in the stage's order, where every photo stands as its index
+  /* The play glyph of the clips' tiles (watch.js), written here so the slide never waits for the clips' files. */
+  const PLAY = '<svg class="icon icon--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+
+  function stageKit(JT) {
+    const esc = JT.esc;
+    const ratio = file => { const p = JT.photo(file); return p.w && p.h ? p.w / p.h : 0; };
+
+    /* A photo's plate, as docs/CONTRACT.md 6.4 has it. o: { stage, first, eager, alt }.
+     * The stage shows the full photo with the car's name behind it; thumbnails and tiles show the card photo. */
+    function plateHTML(c, file, o) {
+      const p = JT.photo(file), sized = !!(p.w && p.h), small = !o.stage && sized && !!p.thumb;
+      return '<span class="bay__plate' + (o.first ? ' vt-photo' : '') + '"' + (sized ? ' style="--ar:' + (p.w / p.h).toFixed(4) + '"' : '') + '>' +
+        (o.stage ? '<span class="bay__ph" aria-hidden="true">' + esc(c.car) + '</span>' : '') +
+        '<img class="bay__img" src="' + esc(small ? p.thumb : p.src) + '"' +
+        (sized ? ' width="' + (small ? p.tw : p.w) + '" height="' + (small ? p.th : p.h) + '"' : '') +
+        ' alt="' + esc(o.alt || '') + '"' +
+        (o.first && sized && FOCUS.test(c.focus || '') ? ' style="object-position:' + c.focus + '"' : '') +
+        (o.eager ? (o.first ? ' fetchpriority="high"' : '') : ' loading="lazy"') + ' decoding="async"></span>';
+    }
+
+    /* What stands on the stage, in order: every photo as its index, and the clip (VIDEO) second, right after the
+     * first photo, when the car has one and is not sold (the rule the Watch video button follows). A car with no
+     * photo gets no video slide: its stage stays the "Photos coming" one. */
+    function orderOf(c) {
+      const order = c.photos.map((file, i) => i);
+      if (order.length && c.status !== 'SOLD' && JT.clip(c)) order.splice(1, 0, VIDEO);
+      return order;
+    }
+    /* Photos keep their own numbers (alt text, thumbnails, the lightbox); the stage counts slides. Slide k shows
+     * photo order[k] (or the clip). Photo i stands at slide stageAt(order, i); a number past the last photo means
+     * the last photo, as the stage has always clamped. */
+    function stageAt(order, i) {
+      for (let k = order.length - 1; k > 0; k--) if (order[k] !== VIDEO && order[k] <= i) return k;
+      return 0;
+    }
+    /* Each slide's shape, as the stage's shape logic reads it: a photo's own (0 when not measured), the clip's 4:5. */
+    const ratiosOf = (c, order) => order.map(i => (i === VIDEO ? CLIP : ratio(c.photos[i])));
+
+    /* The stage's shape for each slide on a phone (and for each view on the wide stage): its own, or that of an
+     * earlier one it nearly matches. A shape the stage stands in before any photo is on it counts as the
+     * earliest, so a first photo that nearly matches it leaves the stage as it stood. */
+    function shapesOf(ratios, standing) {
+      const seen = standing ? [standing] : [];
+      return ratios.map(r => {
+        const v = r || OPEN, near = seen.filter(s => Math.abs(s - v) / v <= SAME)[0];
+        if (near) return near;
+        seen.push(v);
+        return v;
+      });
+    }
+    /* What stands on the wide stage together: two tall slides in a row share it, anything else has it alone. */
+    function viewsOf(ratios) {
+      const out = [], tall = r => r > 0 && r <= PAIR;
+      for (let i = 0; i < ratios.length; i++) {
+        if (tall(ratios[i]) && tall(ratios[i + 1])) { out.push([i, i + 1]); i++; } else out.push([i]);
+      }
+      return out;
+    }
+
+    const slideHTML = (c, file, i, n, eager) => '<button class="car-slide' + (ratio(file) ? '' : ' bay--unsized') + '" type="button" data-car-open="' + i + '">' +
+      plateHTML(c, file, { stage: true, first: i === 0, eager: eager, alt: n > 1 ? c.car + ', photo ' + (i + 1) + ' of ' + n : c.car }) + '</button>';
+    /* The clip's plate: its poster cropped to fill a 4:5 plate, centred, with the play glyph in the middle. held:
+     * drawn before the sheet is in, when the car may yet turn out sold, so the poster waits in data-src. */
+    const clipPlateHTML = (c, eager, held) => '<span class="bay__plate car-clip" style="--ar:' + CLIP.toFixed(4) + '">' +
+      '<img class="car-clip__poster" ' + (held ? 'data-src' : 'src') + '="' + esc(JT.clip(c).poster) + '" alt=""' + (eager ? '' : ' loading="lazy"') + ' decoding="async">' +
+      '<span class="clip__play" aria-hidden="true">' + PLAY + '</span></span>';
+    /* The video slide. A tap opens the clips viewer on this car (data-car-video, wired below), never the lightbox. */
+    const clipSlideHTML = (c, eager, held) => '<button class="car-slide car-slide--clip" type="button" data-car-video aria-label="' +
+      esc('Watch the ' + c.car + ' video') + '">' + clipPlateHTML(c, eager, held) + '</button>';
+
+    /* The strip of slides, a view at a time (one slide, or a pair on the wide stage). lead: the slides that load
+     * at once. held: the poster waits (clipPlateHTML). With no photo, the one "Photos coming" slide. */
+    function trackHTML(c, order, views, lead, held) {
+      const n = c.photos.length, now = k => lead.indexOf(k) !== -1;
+      return order.length ? views.map(view => '<div class="car-view' + (view.length > 1 ? ' car-view--pair' : '') + '">' +
+        view.map(k => (order[k] === VIDEO ? clipSlideHTML(c, now(k), held) : slideHTML(c, c.photos[order[k]], order[k], n, now(k)))).join('') + '</div>').join('')
+        : '<div class="car-slide car-slide--blank">' + BLANK + '</div>';
+    }
+
+    /* The wide stage's thumbnails, one per slide: a photo's card photo, or the clip's poster with a small glyph. */
+    function stripHTML(c, order, tone, held) {
+      const n = c.photos.length;
+      return order.length < 2 ? '' : order.map((i, k) => {
+        if (i === VIDEO) {
+          return '<button class="bay bay--' + tone + ' car-thumb car-thumb--clip" type="button" data-car-go="' + k + '" style="--ar:' + CLIP.toFixed(4) +
+            '" aria-label="Video">' + clipPlateHTML(c, false, held) + '</button>';
+        }
+        const file = c.photos[i], r = ratio(file);
+        return '<button class="bay bay--' + tone + ' car-thumb' + (r ? '' : ' bay--unsized') + '" type="button" data-car-go="' + k + '"' +
+          (r ? ' style="--ar:' + r.toFixed(4) + '"' : '') + ' aria-label="Photo ' + (i + 1) + ' of ' + n + '">' + plateHTML(c, file, {}) + '</button>';
+      }).join('');
+    }
+
+    /* The counter over the stage: "2 / 4", or "1–2 / 4" for a pair on the wide stage. on: the slides on the stage;
+     * total: every slide, the video's included. */
+    const countText = (on, total) => (on.length > 1 ? (on[0] + 1) + '–' + (on[on.length - 1] + 1) : String(on[0] + 1)) + ' / ' + total;
+
+    return { ratio, plateHTML, orderOf, stageAt, ratiosOf, shapesOf, viewsOf, trackHTML, stripHTML, countText };
+  }
+  if (typeof window === 'undefined') {
+    if (typeof module !== 'undefined' && module.exports) module.exports = Object.assign(stageKit, { VIDEO: VIDEO, CLIP: CLIP });
+    return;
+  }
+
   const JT = window.JT, ui = JT && JT.ui, doc = document, root = doc.documentElement;
   if (!ui) return;
+  const { ratio, plateHTML, orderOf, stageAt, ratiosOf, shapesOf, viewsOf, trackHTML, stripHTML, countText } = stageKit(JT);
 
   const $ = (sel, scope) => (scope || doc).querySelector(sel);
   const $$ = (sel, scope) => Array.from((scope || doc).querySelectorAll(sel));
@@ -44,8 +163,6 @@
   let gone = null;      // the off-the-board sign, built the first time it is needed
   let named = '';       // the name the heading shows
   let alike = '';       // what the "More on the floor" row shows
-
-  const ratio = file => { const p = JT.photo(file); return p.w && p.h ? p.w / p.h : 0; };
 
   /* ---------------------------------------- name, numbers, facts */
   /* The year stands over the name. A name that does not open with a year is set whole. */
@@ -114,28 +231,7 @@
       (parts.length > 1 ? '<ul class="car-note__list">' + parts.slice(1).map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : ''));
   }
 
-  /* ---------------------------------------- photos: the plate, the contact sheet */
-  const BLANK = '<span class="bay__blank"><span class="label">Photos coming</span></span>';
-  const FOCUS = /^\d{1,3}% \d{1,3}%$/;
-  const PAIR = 0.85;          // a photo this narrow stands beside the next one on the wide stage
-  const SAME = 0.06;          // shapes this close count as one, so near-identical photos never move the page
-  const OPEN = 4 / 3;         // the stage's shape for a photo that has not been measured
-  const FRAME = 1.5;          // the wide stage's shape, which only a photo wider than it changes
-  const DOUBLE = 1.15;        // a photo this wide takes two columns of the contact sheet
-
-  /* A photo's plate, as docs/CONTRACT.md 6.4 has it. o: { stage, first, eager, alt }.
-   * The stage shows the full photo with the car's name behind it; thumbnails and tiles show the card photo. */
-  function plateHTML(c, file, o) {
-    const p = JT.photo(file), sized = !!(p.w && p.h), small = !o.stage && sized && !!p.thumb;
-    return '<span class="bay__plate' + (o.first ? ' vt-photo' : '') + '"' + (sized ? ' style="--ar:' + (p.w / p.h).toFixed(4) + '"' : '') + '>' +
-      (o.stage ? '<span class="bay__ph" aria-hidden="true">' + esc(c.car) + '</span>' : '') +
-      '<img class="bay__img" src="' + esc(small ? p.thumb : p.src) + '"' +
-      (sized ? ' width="' + (small ? p.tw : p.w) + '" height="' + (small ? p.th : p.h) + '"' : '') +
-      ' alt="' + esc(o.alt || '') + '"' +
-      (o.first && sized && FOCUS.test(c.focus || '') ? ' style="object-position:' + c.focus + '"' : '') +
-      (o.eager ? (o.first ? ' fetchpriority="high"' : '') : ' loading="lazy"') + ' decoding="async"></span>';
-  }
-
+  /* ---------------------------------------- photos: the contact sheet */
   /* "All N photos": every photo as a tile that opens the viewer. With one photo the stage already shows it all. */
   function drawSheet(c) {
     const n = c.photos.length, tone = JT.statusTone(c);
@@ -150,42 +246,11 @@
   }
 
   /* ---------------------------------------- the stage */
-  const g = { key: null, tone: '', files: [], shapes: [], frames: [], views: [], viewOf: [], slides: [], viewEls: [], thumbs: [], segs: [],
+  /* g.order is what stands on the stage (see orderOf): g.i, the views, shapes, slides, thumbnails and segments
+   * all count its slides. g.files stays the photos alone, which is what the lightbox is given. */
+  const g = { key: null, tone: '', files: [], order: [], shapes: [], frames: [], views: [], viewOf: [], slides: [], viewEls: [], thumbs: [], segs: [],
     i: 0, now: 0, timer: 0, touching: false, warm: false };
   let track = null, count = null, prev = null, next = null, floor = null, segments = null;
-
-  /* The stage's shape for each photo on a phone (and for each view on the wide stage): its own, or that of an
-   * earlier one it nearly matches. A shape the stage stands in before any photo is on it counts as the
-   * earliest, so a first photo that nearly matches it leaves the stage as it stood. */
-  function shapesOf(ratios, standing) {
-    const seen = standing ? [standing] : [];
-    return ratios.map(r => {
-      const v = r || OPEN, near = seen.filter(s => Math.abs(s - v) / v <= SAME)[0];
-      if (near) return near;
-      seen.push(v);
-      return v;
-    });
-  }
-  /* What stands on the wide stage together: two tall photos in a row share it, anything else has it alone. */
-  function viewsOf(ratios) {
-    const out = [], tall = r => r > 0 && r <= PAIR;
-    for (let i = 0; i < ratios.length; i++) {
-      if (tall(ratios[i]) && tall(ratios[i + 1])) { out.push([i, i + 1]); i++; } else out.push([i]);
-    }
-    return out;
-  }
-
-  const slideHTML = (c, file, i, n, eager) => '<button class="car-slide' + (ratio(file) ? '' : ' bay--unsized') + '" type="button" data-car-open="' + i + '">' +
-    plateHTML(c, file, { stage: true, first: i === 0, eager: eager, alt: n > 1 ? c.car + ', photo ' + (i + 1) + ' of ' + n : c.car }) + '</button>';
-
-  function stripHTML(c, tone) {
-    const n = c.photos.length;
-    return n < 2 ? '' : c.photos.map((file, i) => {
-      const r = ratio(file);
-      return '<button class="bay bay--' + tone + ' car-thumb' + (r ? '' : ' bay--unsized') + '" type="button" data-car-go="' + i + '"' +
-        (r ? ' style="--ar:' + r.toFixed(4) + '"' : '') + ' aria-label="Photo ' + (i + 1) + ' of ' + n + '">' + plateHTML(c, file, {}) + '</button>';
-    }).join('');
-  }
 
   /* The stage's fixed parts, written once: the strip of slides, the counter, the arrows and the floor. */
   function frame() {
@@ -214,22 +279,28 @@
     if ('ResizeObserver' in window) new ResizeObserver(() => safely(align)).observe(track);
   }
 
-  function drawGallery(c) {
-    const files = c.photos.slice(), n = files.length, tone = JT.statusTone(c), key = c.car + '\n' + files.join('\n');
+  /* held: the early draw, before the sheet is in (see the end of this file). The video slide stands in its place,
+   * so nothing moves when the sheet confirms it, but its poster is not fetched until then. */
+  function drawGallery(c, held) {
+    const files = c.photos.slice(), order = orderOf(c), n = order.length, tone = JT.statusTone(c);
+    /* The clip is part of the key, so the video slide comes and goes with it (and with the car selling). */
+    const key = c.car + '\n' + files.join('\n') + (order.indexOf(VIDEO) !== -1 ? '\n' + JT.clip(c).src : '');
+    let had = false;
     frame();
     el.stage.className = 'bay bay--' + tone + ' car-stage';
     el.stage.setAttribute('role', 'group');
     el.stage.setAttribute('aria-label', c.car + ' photos');
     g.tone = tone;
     hide(el.strip, n < 2);
-    if (setHTML(el.strip, stripHTML(c, tone))) g.thumbs = $$('.car-thumb', el.strip);
+    if (setHTML(el.strip, stripHTML(c, order, tone, held))) g.thumbs = $$('.car-thumb', el.strip);
     if (key !== g.key) {
-      const ratios = files.map(ratio);
+      const ratios = ratiosOf(c, order), was = g.order[g.i];
       /* What the stage already stands in: the frame on the wide stage, and on any width the first photo's
        * own shape when the page states it (car.css reads the same --car-first). */
       const stated = parseFloat(getComputedStyle(root).getPropertyValue('--car-first')) || 0;
       g.key = key;
       g.files = files;
+      g.order = order;
       g.shapes = shapesOf(ratios, stated);
       g.views = viewsOf(ratios);
       g.viewOf = [];
@@ -237,9 +308,8 @@
       g.frames = shapesOf(g.views.map(view => (view.length > 1 ? FRAME : Math.max(FRAME, ratios[view[0]] || FRAME))), Math.max(FRAME, stated));
       /* What shows without a swipe loads now, the first photo ahead of everything; the rest wait their turn. */
       const lead = WIDE.matches ? g.views[0] || [] : [0];
-      track.innerHTML = n ? g.views.map(view => '<div class="car-view' + (view.length > 1 ? ' car-view--pair' : '') + '">' +
-        view.map(i => slideHTML(c, files[i], i, n, lead.indexOf(i) !== -1)).join('') + '</div>').join('')
-        : '<div class="car-slide car-slide--blank">' + BLANK + '</div>';
+      had = track.contains(doc.activeElement);
+      track.innerHTML = trackHTML(c, order, g.views, lead, held);
       g.slides = n ? $$('.car-slide', track) : [];
       g.viewEls = $$('.car-view', track);
       segments.innerHTML = new Array(n + 1).join('<i></i>');
@@ -248,7 +318,10 @@
       hide(count, n < 2);
       g.now = 0;
       g.warm = false;
-      g.i = Math.min(g.i, Math.max(n - 1, 0));
+      /* The visitor stays on the photo (or the video) they were on when it is still there; otherwise on the same
+       * place, as far as the new list reaches. */
+      const at = order.indexOf(was);
+      g.i = at !== -1 ? at : Math.min(g.i, Math.max(n - 1, 0));
       const first = n ? $('img', g.slides[0]) : null;
       if (first) {
         const go = () => { g.warm = true; warm(g.i); };
@@ -257,9 +330,13 @@
     }
     if (n) seek(g.i);
     else { hide(prev, true); hide(next, true); reshape(false); mirror(); }
+    /* A slide that had focus when the stage was drawn again hands it to the slide the visitor is on. */
+    if (had && g.slides[g.i]) g.slides[g.i].focus({ preventScroll: true });
+    /* The sheet is in and the car still has its slide: the poster may load. */
+    if (!held) $$('.car-clip__poster[data-src]', track).forEach(img => { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); });
   }
 
-  /* The photos either side of the current one start loading before they are swiped to. */
+  /* The slides either side of the current one start loading before they are swiped to (the video's poster too). */
   function warm(i) {
     [i + 1, i - 1, i + 2].forEach(j => {
       const img = g.slides[j] ? $('img[loading="lazy"]', g.slides[j]) : null;
@@ -267,12 +344,12 @@
     });
   }
 
-  /* Counter, segments, thumbnails and arrows for photo i. On the wide stage a pair of tall photos counts together. */
+  /* Counter, segments, thumbnails and arrows for slide i. On the wide stage a pair of tall slides counts together. */
   function mark(i) {
-    const n = g.files.length, k = g.viewOf[i] || 0, view = g.views[k] || [i], on = WIDE.matches ? view : [i];
+    const n = g.order.length, k = g.viewOf[i] || 0, view = g.views[k] || [i], on = WIDE.matches ? view : [i];
     const held = doc.activeElement;
     g.i = i;
-    setText(count, (on.length > 1 ? (on[0] + 1) + '–' + (on[on.length - 1] + 1) : String(i + 1)) + ' / ' + n);
+    setText(count, countText(on, n));
     g.segs.forEach((seg, j) => seg.classList.toggle('is-on', j <= i));
     g.thumbs.forEach((thumb, j) => {
       thumb.classList.toggle('is-on', on.indexOf(j) !== -1);
@@ -293,21 +370,21 @@
     if (g.warm) warm(i);
   }
 
-  /* Focus left on a photo that has gone off the stage moves to the one that is on it. */
+  /* Focus left on a slide that has gone off the stage moves to the one that is on it. */
   function hold() {
     const at = g.slides.indexOf(doc.activeElement), now = g.slides[g.i];
     if (at !== -1 && now && g.slides[at].tabIndex < 0) now.focus({ preventScroll: true });
   }
 
-  /* Where photo i sits in the strip: its own slide on a phone, the view it stands in on the wide stage. */
+  /* Where slide i sits in the strip: on its own on a phone, in the view it stands in on the wide stage. */
   const seat = i => (WIDE.matches ? g.viewEls[g.viewOf[i]] : g.slides[i]);
   function align() {
     const node = seat(g.i);
     if (node && Math.abs(track.scrollLeft - node.offsetLeft) > 1) track.scrollLeft = node.offsetLeft;
   }
-  /* Brings photo i onto the stage: eased for an arrow or a thumbnail, at once when the viewer hands a photo back. */
+  /* Brings slide i onto the stage: eased for an arrow or a thumbnail, at once when the viewer hands a photo back. */
   function seek(i, eased) {
-    const n = g.files.length;
+    const n = g.order.length;
     if (!n) return;
     i = Math.min(Math.max(i, 0), n - 1);
     const node = seat(i);
@@ -320,12 +397,12 @@
   function step(dir) {
     const wide = WIDE.matches, k = (wide ? g.viewOf[g.i] || 0 : g.i) + dir;
     const i = wide ? (g.views[k] || [])[0] : k;
-    if (i == null || i < 0 || i >= g.files.length) return;
+    if (i == null || i < 0 || i >= g.order.length) return;
     seek(i, true);
   }
 
   function onScroll() {
-    const w = track.clientWidth, n = g.files.length;
+    const w = track.clientWidth, n = g.order.length;
     if (!w || !n) return;
     const k = Math.round(track.scrollLeft / w);
     const i = WIDE.matches ? g.views[Math.min(k, g.views.length - 1)][0] : Math.min(k, n - 1);
@@ -336,20 +413,20 @@
     clearTimeout(g.timer);
     g.timer = setTimeout(rest, 140);
   }
-  /* The strip has come to rest on a photo (and no finger is holding it between two). */
+  /* The strip has come to rest on a slide (and no finger is holding it between two). */
   function rest() {
     clearTimeout(g.timer);
-    if (g.touching || !g.files.length) return;
+    if (g.touching || !g.order.length) return;
     reshape(true);
     mirror();
   }
 
-  /* The stage takes the shape of what stands on it: on a phone the current photo's own, on the wide stage the
-   * frame, or the photo's when it is wider than the frame. The change of height is instant; with eased, what
-   * moved (the photo, and everything the stage pushed) glides from where it stood, by transform alone. */
+  /* The stage takes the shape of what stands on it: on a phone the current photo's own (4:5 for the video), on the
+   * wide stage the frame, or the photo's when it is wider than the frame. The change of height is instant; with
+   * eased, what moved (the photo, and everything the stage pushed) glides from where it stood, by transform alone. */
   function reshape(eased) {
     const wide = WIDE.matches;
-    const want = !g.files.length ? FRAME : wide ? g.frames[g.viewOf[g.i]] || FRAME : g.shapes[g.i] || OPEN;
+    const want = !g.order.length ? FRAME : wide ? g.frames[g.viewOf[g.i]] || FRAME : g.shapes[g.i] || OPEN;
     if (Math.abs(want - g.now) < 0.0005) return;
     const stage = el.stage, a = stage.getBoundingClientRect();
     const glide = eased && g.now > 0 && !CALM.matches && typeof stage.animate === 'function' && a.bottom > 0 && a.top < window.innerHeight;
@@ -380,11 +457,12 @@
     setTimeout(() => { el.page.style.overflowAnchor = ''; }, opts.duration + 40);
   }
 
-  /* A dark photo that fills the stage from side to side is reflected in the floor. Nothing else is:
-   * not a bright photo, not one standing narrow, not a pair, and not a car whose lamp is low or off. */
+  /* A dark photo that fills the stage from side to side is reflected in the floor. Nothing else is: not a bright
+   * photo, not one standing narrow, not a pair, not the video slide (it has no photo), and not a car whose lamp
+   * is low or off. */
   function mirror() {
     if (!floor) return;
-    const i = g.i, file = g.files[i], slide = g.slides[i], img = slide ? $('.bay__img', slide) : null;
+    const i = g.i, file = g.files[g.order[i]], slide = g.slides[i], img = slide ? $('.bay__img', slide) : null;
     const plate = img ? img.closest('.bay__plate') : null;
     const off = () => {
       const old = $('.floor__mirror', floor);
@@ -394,7 +472,7 @@
     const pair = WIDE.matches && (g.views[g.viewOf[i]] || []).length > 1;
     if (!plate || pair || g.tone === 'sold' || g.tone === 'soon' || plate.offsetWidth < el.stage.clientWidth - 2) { off(); return; }
     ui.isDarkPhoto(img).then(dark => {
-      if (g.files[g.i] !== file || !img.isConnected) return;      // the visitor has moved on
+      if (g.files[g.order[g.i]] !== file || !img.isConnected) return;      // the visitor has moved on
       if (!dark) { off(); return; }
       const p = JT.photo(file);
       let glass = $('.floor__mirror', floor);
@@ -437,12 +515,26 @@
   }
 
   /* "Watch video" over a corner of the stage, for a car that has a clip and is not sold. watch.js draws the button
-   * and the viewer; they are only fetched when this car has a clip. The gallery itself is not touched. */
+   * and the viewer; they are only fetched when this car has a clip. The stage's video slide is car.js's own
+   * (drawGallery) and needs nothing from watch.js until it is tapped. */
   const gallery = $('[data-car-gallery]');
   function drawWatch(c) {
     if (!gallery) return;
     if (!c || c.status === 'SOLD' || !JT.clip(c)) { if (JT.watch) JT.watch.button(gallery, null); return; }
     ui.loadWatch().then(w => { if (w && car === c) safely(() => w.button(gallery, c)); });
+  }
+
+  /* The video slide opens the clips viewer on this car. A tap before the sheet is in waits for it (the car may turn
+   * out sold, and then nothing is fetched), then for watch.js, and does nothing if the clip has gone meanwhile.
+   * The slide takes focus first: the viewer hands focus back to what had it when it opened, and Safari does not
+   * focus a button that is tapped. */
+  const live = () => car && car.status !== 'SOLD' && JT.clip(car);
+  function watchFrom(slide) {
+    JT.ready.then(() => (live() && slide.isConnected ? ui.loadWatch() : null)).then(w => safely(() => {
+      if (!w || !live() || !slide.isConnected) return;
+      if (doc.activeElement !== slide) slide.focus({ preventScroll: true });
+      w.open(car.slug);
+    }));
   }
 
   /* The list is in and this car is not on it. */
@@ -480,15 +572,22 @@
 
   /* ---------------------------------------- wiring */
   el.page.addEventListener('click', e => {
-    const hit = e.target.closest ? e.target.closest('[data-car-open],[data-car-go],[data-car-step]') : null;
+    const hit = e.target.closest ? e.target.closest('[data-car-open],[data-car-go],[data-car-step],[data-car-video]') : null;
     if (!hit || !car) return;
     if (hit.hasAttribute('data-car-open')) {
-      /* The viewer hands back the photo it closed on, and the stage picks up there. Focus returns to the
-       * photo that opened the viewer once this has run, so it is looked at again a moment later. */
-      ui.lightbox(g.files, +hit.getAttribute('data-car-open'), { name: car.car, onClose: i => { seek(i); setTimeout(hold, 0); } });
-    } else if (hit.hasAttribute('data-car-go')) seek(+hit.getAttribute('data-car-go'), true);
+      /* The lightbox gets the photos alone and works in photo numbers (data-car-open is one). It hands back the
+       * photo it closed on, and the stage picks up at that photo's slide. Focus returns to the photo that opened
+       * the viewer once this has run, so it is looked at again a moment later. */
+      ui.lightbox(g.files, +hit.getAttribute('data-car-open'), { name: car.car, onClose: i => { seek(stageAt(g.order, i)); setTimeout(hold, 0); } });
+    } else if (hit.hasAttribute('data-car-video')) watchFrom(hit);
+    else if (hit.hasAttribute('data-car-go')) seek(+hit.getAttribute('data-car-go'), true);
     else step(+hit.getAttribute('data-car-step'));
   });
+  /* A video poster that cannot load is removed: its plate keeps its size and tone. (ui.js sees to photos only.) */
+  el.page.addEventListener('error', e => {
+    const t = e.target;
+    if (t && t.classList && t.classList.contains('car-clip__poster')) t.remove();
+  }, true);
 
   /* Back to the list the visitor came from, as they left it, when that is where they came from. */
   if (el.back) {
@@ -533,7 +632,7 @@
   if (early) {
     car = early;
     safely(() => drawName(early));
-    safely(() => drawGallery(early));
+    safely(() => drawGallery(early, true));
     safely(() => holdNumbers(early));
   }
   const update = () => {

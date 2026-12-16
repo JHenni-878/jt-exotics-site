@@ -99,7 +99,7 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 | Empty floor | the stage as `.bay.bay--open` with a `.bay__placard`, then `.card-grid.card-grid--short` of prompts (the home page's featured grid shows the same six prompts when its one car is already on the stage) |
 | Inventory filters | `.sticky-bar` > `.tabs`; `.range` twice; `.search`; a `.select.input--sm` for the sort; the count line as `.label` |
 | Filter or tab comes up empty | `.bay.empty` |
-| Car page | the `h1.title` with the year over the name (`.title__year`); a `.bay` stage + `.floor`; `.segments` and a `.num` counter; `.price--lg` in a `.price-box`; `.fine`; `.facts`; the car button `.btn--primary.btn--block`; `.steps`; `.card-grid--rail` |
+| Car page | the `h1.title` with the year over the name (`.title__year`); a `.bay` stage + `.floor` (a car with a clip has the clip's slide second, 8.11); `.segments` and a `.num` counter; `.price--lg` in a `.price-box`; `.fine`; `.facts`; the car button `.btn--primary.btn--block`; `.steps`; `.card-grid--rail` |
 | Request form, ready message | `.slip` with `.field`s inside |
 | A closing call, a page that is only a message (404, a car that is off the board) | `.bay.bay--open.bay--sign` > `.sign` (6.10) |
 
@@ -227,7 +227,7 @@ Other bay pieces:
 - `.bay--open`: a lit, empty bay with floor marks (the request tile, the empty-floor prompts, the empty home stage). No plate inside.
 - `.bay__placard`: centred content inside a bay. In an open bay: `<div class="bay__placard"><p class="kicker">Restocking</p><p class="display display--3">The floor is&nbsp;clear.<br>New&nbsp;cars are&nbsp;landing.</p></div>` (one sentence a line; it fits two lines from 360px up). In a sold bay ("Already gone"), after the plate: `<span class="bay__placard"><span class="display display--3">Sold</span></span>`, which becomes a small plate over the photo. A card whose bay carries the Sold placard has an empty status row (`<p class="card__status"></p>`): the word Sold is on the card once.
 - `.floor`: the strip under a large bay (home hero, car page stage) that carries the floor line and its glow. Put the caption inside it.
-- `.floor--mirror` + `<img class="floor__mirror" src="{same photo}" alt="" aria-hidden="true">` as the floor's first child: a faint reflection. **Home hero and car page stage only, and only when `JT.ui.isDarkPhoto()` says the photo is dark.** A bright photo gets the plain `.floor`. Grid cards never have a mirror.
+- `.floor--mirror` + `<img class="floor__mirror" src="{same photo}" alt="" aria-hidden="true">` as the floor's first child: a faint reflection. **Home hero and car page stage only, and only when `JT.ui.isDarkPhoto()` says the photo is dark.** A bright photo gets the plain `.floor`. Grid cards never have a mirror, and neither does the car page's video slide (8.11): it has no photo.
 
 ```html
 <div class="bay bay--available home-stage"> …plate… </div>
@@ -742,7 +742,7 @@ JT.ui.isDarkPhoto(img)              // Promise<boolean>: after the image loads, 
 
 ### 8.11 Clips (`assets/js/watch.js`, `assets/css/watch.css`)
 
-Short vertical videos of the cars on the floor: a row on the home page, a button on the car page, a badge on the card, and one full-screen viewer. **The feature is dormant until a car has a clip**: with none, no page fetches `watch.js`, `watch.css` or any video, the home section stays `hidden` (no height), and every card is unchanged.
+Short vertical videos of the cars on the floor: a row on the home page, a button and a slide in the photo stage on the car page, a badge on the card, and one full-screen viewer. **The feature is dormant until a car has a clip**: with none, no page fetches `watch.js`, `watch.css`, any poster or any video, the home section stays `hidden` (no height), and every card and every car page's stage is unchanged. A sold car's clip is dormant the same way on its own page.
 
 **Data (jt.js).** A baked entry may carry `video:"<stem>.mp4"`; the files are `vid/<stem>.mp4` and its poster `vid/<stem>.jpg` (clip spec: README, checked by `tools/check.js` through `tools/lib/mp4.js`). The field rides through `fromBaked`, `mergeBaked` (a sheet row takes the clip of the baked entry it is matched to, by name or by its Photos cell) and `finalize`, like `focus` and `featured`, and is part of the change signature.
 
@@ -756,7 +756,7 @@ JT.loadStyle(href)    // the same for a stylesheet
 JT.ui.loadWatch()     // Promise<JT.watch | null>: loads watch.css and watch.js (both stamped ?v= by the build) once
 ```
 
-A page calls `JT.ui.loadWatch()` only when it has something to show (`home.js`: `JT.watchList` is not empty; `car.js`: this car has a clip and is not sold), and again on `JT.onChange`. Then:
+A page calls `JT.ui.loadWatch()` only when it has something to show (`home.js`: `JT.watchList` is not empty; `car.js`: this car has a clip and is not sold, and again when its video slide is tapped), and again on `JT.onChange`. Then:
 
 ```js
 JT.watch.rail(section, cars)   // fills [data-watch-row] inside section with a tile per car and un-hides it; [] hides it again
@@ -780,7 +780,27 @@ JT.watch.sync()                // remakes an open viewer's slides when the list 
 
 The frame is 9:16 through `padding-top`, never through a flex or grid item's own `aspect-ratio` (the Safari card bug, 6.5). The tile most in view (60% or more of it on screen, the first one on a tie) plays, muted and inline, up to three passes, then rests on its play glyph; it starts again when it comes back into view. Every other tile shows its poster and holds no source. With reduced motion, or `navigator.connection.saveData`, the row shows posters only. A tap opens the viewer at that car.
 
-**The car page button:** `<button class="btn btn--secondary btn--sm watch-open" data-watch-car data-watch-open="{slug}">{play} Watch video</button>`, the first child of `[data-car-gallery]`, absolutely placed over the stage's top right corner (the counter is top left, the arrows at the sides; the phone text bar is at the bottom of the screen). Keyboard order: after the back link, before the stage. It is not a slide in the gallery: `car.js` draws the gallery exactly as before.
+**The car page button:** `<button class="btn btn--secondary btn--sm watch-open" data-watch-car data-watch-open="{slug}">{play} Watch video</button>`, the first child of `[data-car-gallery]`, absolutely placed over the stage's top right corner (the counter is top left, the arrows at the sides; the phone text bar is at the bottom of the screen). Keyboard order: after the back link, before the stage. It stays when the stage has the video slide too.
+
+**The car page's video slide.** When the car has a clip, is not sold (the button's rule) and has at least one photo, `car.js` puts one more slide on its stage, second, right after the first photo. With no photo the stage stays the "Photos coming" one. `car.js` draws it itself, so it never waits for `watch.js` or `watch.css` (its style is in `car.css`):
+
+```html
+<button class="car-slide car-slide--clip" type="button" data-car-video aria-label="Watch the {car} video">
+  <span class="bay__plate car-clip" style="--ar:0.8000">
+    <img class="car-clip__poster" src="{poster}" alt="" loading="lazy" decoding="async">   <!-- no loading="lazy" when it shows without a swipe -->
+    <span class="clip__play" aria-hidden="true">{play, as on the tiles}</span>
+  </span>
+</button>
+```
+
+- **No words on it** and nothing plays on the stage: the poster, cropped to fill its plate (`object-fit: cover`, centred), and a play mark in the middle: the tiles' glyph (`.clip__play`) at 64px with a hairline edge, so the slide reads as a video at a glance. (The home tiles keep 36px; the strip's video thumbnail uses 20px.) The plate is the bay's own (6.4), so the poster stands exactly where a 4:5 photo would, top feathered into the wall, dimmed like a photo when the lamp is low.
+- **A tap, a click, Enter or Space** calls `JT.ui.loadWatch()` (after `JT.ready`) and then `JT.watch.open(slug)`, so a tap that comes before `watch.js` has loaded waits for it (and does nothing if the clip has gone meanwhile). The slide takes focus first, so the viewer gives focus back to it when it closes (Safari does not focus a tapped button). It never opens the lightbox and never carries `data-watch-open` (only `watch.js` writes that hook).
+- **Shape:** the stage's shape logic counts it as a photo of ratio 0.8 (4:5). On a phone the stage takes that shape on it, as for any photo; on the wide stage it is a tall photo, so it stands beside a tall neighbour (a pair view) or alone in the frame.
+- **Counting:** it is a slide like the others: the counter (`2 / 4`), the segments, the arrows, ArrowLeft / ArrowRight, the tab order (only what is on the stage takes a Tab), the hand-off of focus, the preloading of neighbours (its poster too) and the phone / wide switch all include it. The wide stage's strip gives it a thumbnail: `<button class="bay bay--{tone} car-thumb car-thumb--clip" data-car-go="{slide}" style="--ar:0.8000" aria-label="Video">` with the same plate and a small glyph.
+- **Photos keep their own numbers:** alt text and thumbnail labels say `photo {i} of {n}` with n the number of photos, the lightbox gets the photos alone, and `data-car-open` is a photo number. The lightbox's `onClose` index is a photo number too, and the stage maps it back to that photo's slide. "All N photos" is photos only. `car.js` keeps the order in `g.order` (`orderOf`, `stageAt`, both tested by `tools/test.js`).
+- **When the list changes** (the sheet arrives, the clip comes or goes, the car sells), the stage is drawn again (its key includes the clip) and the visitor stays on the photo they were on; on the video slide when it goes, on the photo that took its place. A slide that had focus gives it to the slide the visitor is then on.
+- The floor's reflection never shows under it. A poster that fails is removed (`car.js`); the plate keeps its size and tone.
+- Before the sheet is in (`JT.ready`), the built-in list decides where the slide stands, like everything else drawn early, so nothing moves when the sheet confirms it. Until then its poster waits in `data-src` (stage and thumbnail) and a tap waits for `JT.ready` before it loads `watch.js`: a car the sheet has since marked sold loses the slide having fetched no poster and no watch file.
 
 **The viewer** is `<dialog class="watch" data-watch aria-label="Videos">`, built once, opened with `JT.ui.openDialog` (8.9: `has-modal`, focus return to the tile or button, Escape). Inside: the top bar, as wide as the clip's column (`[data-watch-pause]` "Pause", `[data-watch-sound]` "Sound", `[data-close]` "Close"), `.watch__steps` with `[data-watch-prev]` "Previous video" and `[data-watch-next]` "Next video" (displayed only with `(hover: hover) and (pointer: fine)`, hidden with one clip), `[data-watch-track]` (`tabindex="-1" autofocus`, so first focus is the strip and Space is free for play), and a visually hidden live region `[data-watch-status]` that says "Saved to your garage" / "Removed from your garage" (the page's toast is behind the dialog). The track is a vertical scroll-snap strip, one slide per car (`scroll-snap-stop: always`), so a finger swipe moves one car natively:
 
@@ -812,7 +832,7 @@ The frame is 9:16 through `padding-top`, never through a flex or grid item's own
 - **Size:** `100vh`, then `100dvh` where known; the top bar, the bar and the words keep inside the safe areas. Nothing overflows sideways at 320px.
 - **Closing** (the button, Escape, a link followed): every clip stops and gives back its source, the slides are removed, and the home row may play again.
 
-**Media rules**, for every `<video>` here: `muted` and `playsinline` set as attributes and properties (plus `webkit-playsinline`) before it has a source; no `controls`; `preload="none"`; `disablepictureinpicture`, `disableremoteplayback`; the poster set; `object-fit: cover`; `aria-hidden="true"` and out of the tab order (the button or slide around it carries the words). The source is in `data-watch-src` and goes into `src` only for the tile or slide on show, and in the viewer the next slide (`preload="auto"`); any other video has `src` removed and `load()` called, so a phone holds two decoders at most. One video plays on the page at a time. `visibilitychange` to hidden pauses all of them. Every `play()` promise is handled: a refusal with sound (`NotAllowedError`) falls back to muted (and the sound button shows off); any other failure leaves the sound as it is; a refusal muted (Low Power Mode, autoplay blocked) leaves the poster and the play glyph, and a tap plays. A clip that fails (`error`) keeps its poster, hides its glyph in the viewer and never stops a move to the next clip; a poster that fails is removed and the frame keeps its size and tone.
+**Media rules**, for every `<video>` here: `muted` and `playsinline` set as attributes and properties (plus `webkit-playsinline`) before it has a source; no `controls`; `preload="none"`; `disablepictureinpicture`, `disableremoteplayback`; the poster set; `object-fit: cover`; `aria-hidden="true"` and out of the tab order (the button or slide around it carries the words). The source is in `data-watch-src` and goes into `src` only for the tile or slide on show, and in the viewer the next slide (`preload="auto"`); any other video has `src` removed and `load()` called, so a phone holds two decoders at most. One video plays on the page at a time. `visibilitychange` to hidden pauses all of them. Every `play()` promise is handled: a refusal with sound (`NotAllowedError`) falls back to muted (and the sound button shows off); any other failure leaves the sound as it is; a refusal muted (Low Power Mode, autoplay blocked) leaves the poster and the play glyph, and a tap plays. A clip that fails (`error`) keeps its poster, hides its glyph in the viewer and never stops a move to the next clip; a poster that fails is removed and the frame keeps its size and tone (the car page's video slide: its plate). The stage's video slide holds no `<video>` at all.
 
 ## 9. Do and do not
 

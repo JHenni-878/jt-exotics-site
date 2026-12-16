@@ -1,13 +1,18 @@
 #!/usr/bin/env node
-/* Unit tests for the data rules in assets/js/jt.js. Run: node tools/test.js
+/* Unit tests for the data rules in assets/js/jt.js, and for the car page stage's plan and markup in
+ * assets/js/car.js. Run: node tools/test.js
  * No dependencies. Exits 1 on the first failing group so a broken rule never ships quietly. */
 'use strict';
 const assert = require('assert');
 const path = require('path');
 
 globalThis.JT_BAKED = [];
+/* Measured sizes for the stage tests' photos (a wide one and two tall ones); no other test uses these names. */
+globalThis.JT_PHOTO_META = { 'stw-1.jpg': [1500, 1000, 960, 640], 'stt-1.jpg': [800, 1000, 720, 900], 'stt-2.jpg': [750, 1000, 720, 960] };
 const JT = require(path.join(__dirname, '..', 'assets', 'js', 'jt.js'));
 const _ = JT._;
+const stageKit = require(path.join(__dirname, '..', 'assets', 'js', 'car.js'));
+const stage = stageKit(JT), VIDEO = stageKit.VIDEO;
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -255,6 +260,112 @@ test('clips: the resolver gives the clip and its poster, under /vid/ or the loca
   eq(_.clipFor({ video: 'test-a.mp4' }, '/_preview/vid/'), { src: '/_preview/vid/test-a.mp4', poster: '/_preview/vid/test-a.jpg' });
   [undefined, null, '', 'clip.mov', '../x.mp4', '/vid/x.mp4', 'https://example.com/x.mp4', 'a b.mp4', '.mp4'].forEach(v => eq(JT.clip({ video: v }), null));
   eq(JT.clip(null), null); eq(JT.clip({}), null);
+});
+
+/* ------------------------------------------- the car page stage (car.js) */
+/* A test car: one measured wide photo (with a focus) and one that is not measured. */
+const staged = o => _.finalize(_.fromBaked([Object.assign({ status: 'AVAILABLE', car: '2024 Test <Car>', focus: '50% 60%', photos: ['stw-1.jpg', 'nometa-1.jpg'] }, o)]))[0];
+/* What drawGallery writes for a car: the order, the views, the strip of slides (phone or wide stage) and the thumbnails. */
+const draw = (c, wide) => {
+  const order = stage.orderOf(c), views = stage.viewsOf(stage.ratiosOf(c, order));
+  return { order: order, views: views, track: stage.trackHTML(c, order, views, wide ? views[0] || [] : [0]), strip: stage.stripHTML(c, order, JT.statusTone(c)) };
+};
+/* What the stage drew for the test car before clips existed, word for word (the same on a phone and on the wide stage). */
+const TRACK = '<div class="car-view"><button class="car-slide" type="button" data-car-open="0"><span class="bay__plate vt-photo" style="--ar:1.5000"><span class="bay__ph" aria-hidden="true">2024 Test &lt;Car&gt;</span><img class="bay__img" src="/img/stw-1.jpg" width="1500" height="1000" alt="2024 Test &lt;Car&gt;, photo 1 of 2" style="object-position:50% 60%" fetchpriority="high" decoding="async"></span></button></div>' +
+  '<div class="car-view"><button class="car-slide bay--unsized" type="button" data-car-open="1"><span class="bay__plate"><span class="bay__ph" aria-hidden="true">2024 Test &lt;Car&gt;</span><img class="bay__img" src="/img/nometa-1.jpg" alt="2024 Test &lt;Car&gt;, photo 2 of 2" loading="lazy" decoding="async"></span></button></div>';
+const STRIP = '<button class="bay bay--available car-thumb" type="button" data-car-go="0" style="--ar:1.5000" aria-label="Photo 1 of 2"><span class="bay__plate" style="--ar:1.5000"><img class="bay__img" src="/img/t/stw-1.jpg" width="960" height="640" alt="" loading="lazy" decoding="async"></span></button>' +
+  '<button class="bay bay--available car-thumb bay--unsized" type="button" data-car-go="1" aria-label="Photo 2 of 2"><span class="bay__plate"><img class="bay__img" src="/img/nometa-1.jpg" alt="" loading="lazy" decoding="async"></span></button>';
+/* The clip's plate (lazy), its slide on the stage and its thumbnail, for the test car with video:"clip.mp4". */
+const CLIP_PLATE = '<span class="bay__plate car-clip" style="--ar:0.8000"><img class="car-clip__poster" src="/vid/clip.jpg" alt="" loading="lazy" decoding="async">' +
+  '<span class="clip__play" aria-hidden="true"><svg class="icon icon--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>';
+const CLIP_SLIDE = '<button class="car-slide car-slide--clip" type="button" data-car-video aria-label="Watch the 2024 Test &lt;Car&gt; video">' + CLIP_PLATE + '</button>';
+const CLIP_THUMB = '<button class="bay bay--available car-thumb car-thumb--clip" type="button" data-car-go="1" style="--ar:0.8000" aria-label="Video">' + CLIP_PLATE + '</button>';
+const THREE = ['stw-1.jpg', 'stt-1.jpg', 'stt-2.jpg'];
+
+test('stage: the video slide stands second, right after the first photo, for a car with a clip that is not sold', () => {
+  eq(stage.orderOf(staged({ video: 'clip.mp4', photos: THREE })), [0, VIDEO, 1, 2]);
+  eq(stage.orderOf(staged({ video: 'clip.mp4', photos: ['stt-1.jpg'] })), [0, VIDEO]);
+  ['PENDING', 'COMING SOON'].forEach(s => eq(stage.orderOf(staged({ status: s, video: 'clip.mp4' })), [0, VIDEO, 1]));
+  eq(stage.orderOf(staged({ video: 'clip.mp4', photos: [] })), []);       // no photo: the stage stays "Photos coming"
+  eq(stage.orderOf(staged({ video: '../clip.mp4' })), [0, 1]);            // not a plain clip name: no clip, no slide
+  eq(stage.orderOf(staged({})), [0, 1]);
+});
+test('stage: the video slide is a button with the poster and the play glyph, spoken as "Watch the {car} video"', () => {
+  const d = draw(staged({ video: 'clip.mp4' }), false), at = TRACK.indexOf('<div class="car-view">', 1);
+  // the photos' slides are exactly as before (still "photo i of 2"); the video's view goes in between
+  eq(d.track, TRACK.slice(0, at) + '<div class="car-view">' + CLIP_SLIDE + '</div>' + TRACK.slice(at));
+  eq(d.track.match(/data-car-(open="\d"|video)/g), ['data-car-open="0"', 'data-car-video', 'data-car-open="1"']);
+  // beside a tall first photo on the wide stage it shares the first view, so its poster loads at once
+  const pair = draw(staged({ video: 'clip.mp4', photos: ['stt-1.jpg', 'stw-1.jpg'] }), true);
+  eq(pair.views, [[0, 1], [2]]);
+  assert.ok(pair.track.indexOf('<div class="car-view car-view--pair">') === 0, 'first view is a pair');
+  assert.ok(pair.track.indexOf('<img class="car-clip__poster" src="/vid/clip.jpg" alt="" decoding="async">') > 0, 'poster loads at once');
+});
+test('stage: drawn before the sheet is in, the video slide holds its place but not its poster (the car may be sold)', () => {
+  const c = staged({ video: 'clip.mp4', photos: ['stt-1.jpg', 'stw-1.jpg'] }), order = stage.orderOf(c), views = stage.viewsOf(stage.ratiosOf(c, order));
+  const held = stage.trackHTML(c, order, views, views[0], true), strip = stage.stripHTML(c, order, 'available', true);
+  // the same markup, the poster's src written as data-src (car.js moves it into src once the sheet confirms the clip)
+  eq(held, stage.trackHTML(c, order, views, views[0]).replace('<img class="car-clip__poster" src=', '<img class="car-clip__poster" data-src='));
+  eq(strip, stage.stripHTML(c, order, 'available').replace('<img class="car-clip__poster" src=', '<img class="car-clip__poster" data-src='));
+  [held, strip].forEach(html => assert.ok(!/ src="\/vid\//.test(html), 'no poster fetched'));
+  // a car with no clip is unaffected
+  eq(stage.trackHTML(staged({}), [0, 1], [[0], [1]], [0], true), TRACK);
+});
+test('stage: a car with no clip draws exactly what it drew before clips, on a phone and on the wide stage', () => {
+  [false, true].forEach(wide => {
+    const d = draw(staged({}), wide);
+    eq(d.order, [0, 1]); eq(d.track, TRACK); eq(d.strip, STRIP);
+  });
+  const solo = draw(staged({ car: 'Solo', focus: '', photos: ['stt-1.jpg'] }), false);
+  eq(solo.track, '<div class="car-view"><button class="car-slide" type="button" data-car-open="0"><span class="bay__plate vt-photo" style="--ar:0.8000"><span class="bay__ph" aria-hidden="true">Solo</span><img class="bay__img" src="/img/stt-1.jpg" width="800" height="1000" alt="Solo" fetchpriority="high" decoding="async"></span></button></div>');
+  eq(solo.strip, '');
+  eq(draw(staged({ photos: [] }), false).track, '<div class="car-slide car-slide--blank"><span class="bay__blank"><span class="label">Photos coming</span></span></div>');
+});
+test('stage: a sold car with a clip gets no video slide: the markup of the same car without one', () => {
+  const sold = staged({ status: 'SOLD', video: 'clip.mp4' });
+  [false, true].forEach(wide => {
+    const d = draw(sold, wide);
+    eq(d, draw(staged({ status: 'SOLD' }), wide));
+    eq(d.track, TRACK); eq(d.strip, STRIP.replace(/bay--available/g, 'bay--sold'));
+  });
+});
+test('stage: slides and photo numbers map both ways (the lightbox and alt text count photos only)', () => {
+  const c = staged({ video: 'clip.mp4', photos: THREE }), order = stage.orderOf(c);
+  eq([0, 1, 2, 3].map(k => order[k]), [0, VIDEO, 1, 2]);                      // slide -> photo
+  eq([0, 1, 2].map(i => stage.stageAt(order, i)), [0, 2, 3]);                // photo -> slide
+  order.forEach((i, k) => { if (i !== VIDEO) eq(stage.stageAt(order, i), k); });
+  // photo 2 is slide 3 and opens the lightbox at photo 2; the lightbox closing on photo 3 brings slide 4 back
+  eq(draw(c, false).track.match(/data-car-(open="\d"|video)/g), ['data-car-open="0"', 'data-car-video', 'data-car-open="1"', 'data-car-open="2"']);
+  eq(stage.stageAt(order, 2) + 1, 4);
+  eq(draw(c, false).track.match(/photo \d of \d/g), ['photo 1 of 3', 'photo 2 of 3', 'photo 3 of 3']);
+  // a photo past the end means the last photo (the stage always clamped); with no clip the numbers are the same
+  eq(stage.stageAt(order, 9), 3);
+  eq([0, 1, 2, 9].map(i => stage.stageAt(stage.orderOf(staged({ photos: THREE })), i)), [0, 1, 2, 2]);
+  eq(stage.stageAt([0, VIDEO], 4), 0); eq(stage.stageAt([], 0), 0);
+});
+test('stage: the counter counts every slide, the video included', () => {
+  const total = stage.orderOf(staged({ video: 'clip.mp4', photos: THREE })).length;
+  eq(total, 4);
+  eq(stage.countText([0], total), '1 / 4');
+  eq(stage.countText([1], total), '2 / 4');
+  eq(stage.countText([2, 3], total), '3–4 / 4');
+  eq(stage.countText([0], stage.orderOf(staged({ photos: THREE })).length), '1 / 3');
+});
+test('stage: to the shape logic the clip is a 4:5 photo, its own shape on a phone and a tall one on the wide stage', () => {
+  const wideFirst = staged({ video: 'clip.mp4', photos: ['stw-1.jpg', 'stt-2.jpg', 'stw-1.jpg'] });
+  const ratios = stage.ratiosOf(wideFirst, stage.orderOf(wideFirst));
+  eq(ratios, [1.5, 0.8, 0.75, 1.5]);
+  eq(stage.shapesOf(ratios, 0), [1.5, 0.8, 0.75, 1.5]);
+  eq(stage.viewsOf(ratios), [[0], [1, 2], [3]]);                         // beside the tall photo after it
+  eq(stage.viewsOf(stage.ratiosOf(staged({ video: 'clip.mp4', photos: THREE }), [0, VIDEO, 1, 2])), [[0], [1, 2], [3]]);
+  eq(stage.viewsOf([0.75, 0.8, 1.5]), [[0, 1], [2]]);                    // beside a tall first photo
+  eq(stage.viewsOf([1.5, 0.8, 1.5]), [[0], [1], [2]]);                   // alone between wide photos
+});
+test('stage: one thumbnail per slide; the clip\'s is its poster with a small glyph, labelled "Video"', () => {
+  const d = draw(staged({ video: 'clip.mp4' }), true), at = STRIP.indexOf('<button', 1);
+  eq(d.strip, STRIP.slice(0, at) + CLIP_THUMB + STRIP.slice(at).replace('data-car-go="1"', 'data-car-go="2"'));
+  // one photo and a clip are two slides, so the strip shows
+  eq(draw(staged({ video: 'clip.mp4', photos: ['stt-1.jpg'] }), true).strip.match(/aria-label="[^"]*"/g), ['aria-label="Photo 1 of 1"', 'aria-label="Video"']);
 });
 
 /* ----------------------------------------------------- tabs / filters */
