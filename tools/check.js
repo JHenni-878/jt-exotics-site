@@ -73,11 +73,11 @@ textFiles.forEach(f => {
 
 /* ---- pages --------------------------------------------------------------------------------- */
 /* Amounts that are wording, not car prices: the delivery range and the request form's budget choices on every page,
- * plus a page's own fixed lines (Revision 1: the request page's minimums and How It Works' worked example). */
+ * plus a page's own fixed lines (the request page's minimums). How It Works carries no dollar amounts, so any
+ * amount typed there fails. */
 const ALLOWED_MONEY = ['$800 to $1,400', '$15K–$25K', '$25K–$35K', '$35K–$50K', '$50K+', '$2,000–$3,000', '$3,000–$5,000', '$5,000+'];
 const PAGE_MONEY = {
-  'request/index.html': ['$15,000 down and $2,000 a month'],
-  'how-it-works/index.html': ['$100,000', '$40,000', '$60,000']
+  'request/index.html': ['$15,000 down and $2,000 a month']
 };
 const stripCode = html => html.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
 const decode = s => s.replace(/&ndash;/g, '–').replace(/&#8211;/g, '–').replace(/&amp;/g, '&').replace(/&#36;/g, '$');

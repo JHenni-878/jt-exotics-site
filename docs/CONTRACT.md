@@ -94,7 +94,7 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 | Is this legit? | `.section-head` + `.steps.steps--cols` for the four questions, then a `.cluster` of `.badge` for the status ledger |
 | Already gone | `.section-head` + `.card-grid.card-grid--rail`, cards built with `placard: true, save: false, count: false`. The Sold placard is the status there, so those cards carry no badge under the bay. |
 | How it works, What happens next | `.steps` |
-| How It Works: What lease to own means, the three options | `.section-head`, `.bay` (the Example panel), `.label`, `.num`; arranged by page CSS `.how-mean`, `.how-example`, `.how-block`, `.how-options` |
+| How It Works: What lease to own means, the three options | `.section-head`, `.bay` (the "Your three numbers" panel: words only, no dollar amounts), `.label`, `.num`; arranged by page CSS `.how-mean`, `.how-example`, `.how-block`, `.how-options` |
 | Empty floor | the stage as `.bay.bay--open` with a `.bay__placard`, then `.card-grid.card-grid--short` of prompts (the home page's featured grid shows the same six prompts when its one car is already on the stage) |
 | Inventory filters | `.sticky-bar` > `.tabs`; `.range` twice; `.search`; a `.select.input--sm` for the sort; the count line as `.label` |
 | Filter or tab comes up empty | `.bay.empty` |
