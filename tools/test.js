@@ -255,11 +255,51 @@ test('clips: the feed lists cars with a clip that are not sold, flagged first, t
   eq(cars.map(c => c.car).slice(0, 3), ['Pricey', 'Gone', 'Cheap']);   // the list itself is not reordered
 });
 test('clips: the resolver gives the clip and its poster, under /vid/ or the local preview folder', () => {
-  eq(JT.clip({ video: 'm4csl.mp4' }), { src: '/vid/m4csl.mp4', poster: '/vid/m4csl.jpg' });
-  eq(JT.clip({ video: 'URUS-white_2.MP4' }), { src: '/vid/URUS-white_2.MP4', poster: '/vid/URUS-white_2.jpg' });
-  eq(_.clipFor({ video: 'test-a.mp4' }, '/_preview/vid/'), { src: '/_preview/vid/test-a.mp4', poster: '/_preview/vid/test-a.jpg' });
+  eq(JT.clip({ video: 'm4csl.mp4' }), { src: '/vid/m4csl.mp4', poster: '/vid/m4csl.jpg', silent: false });
+  eq(JT.clip({ video: 'URUS-white_2.MP4' }), { src: '/vid/URUS-white_2.MP4', poster: '/vid/URUS-white_2.jpg', silent: false });
+  eq(_.clipFor({ video: 'test-a.mp4' }, '/_preview/vid/'), { src: '/_preview/vid/test-a.mp4', poster: '/_preview/vid/test-a.jpg', silent: false });
   [undefined, null, '', 'clip.mov', '../x.mp4', '/vid/x.mp4', 'https://example.com/x.mp4', 'a b.mp4', '.mp4'].forEach(v => eq(JT.clip({ video: v }), null));
   eq(JT.clip(null), null); eq(JT.clip({}), null);
+});
+/* silent:true: the clip has no sound track, so the viewer hides its Sound button (watch.js reads JT.clip(car).silent). */
+test('clips: silent:true rides with the clip through fromBaked and finalize; JT.clip says it as a real boolean', () => {
+  const cars = _.finalize(_.fromBaked([
+    { car: 'Quiet', photos: ['q-1.jpg'], video: 'q.mp4', silent: true },
+    { car: 'Loud', photos: ['l-1.jpg'], video: 'l.mp4' },
+    { car: 'Said No', photos: ['n-1.jpg'], video: 'n.mp4', silent: false },
+    { car: 'Not A Boolean', photos: ['b-1.jpg'], video: 'b.mp4', silent: 'yes' },
+    { car: 'No Clip', photos: ['x-1.jpg'], silent: true }
+  ]));
+  eq(cars.map(c => c.silent), [true, false, false, false, false]);
+  eq(cars.map(c => JT.clip(c) && JT.clip(c).silent), [true, false, false, false, null]);
+  eq(JT.clip(cars[0]), { src: '/vid/q.mp4', poster: '/vid/q.jpg', silent: true });
+  eq(_.clipFor(cars[0], '/_preview/vid/'), { src: '/_preview/vid/q.mp4', poster: '/_preview/vid/q.jpg', silent: true });
+  // the sample-cars preview reads its list through fromBaked too, written as JSON
+  eq(_.finalize(_.fromBaked(JSON.parse('[{"car":"Demo","photos":["d-1.jpg"],"video":"test-b.mp4","silent":true}]'))).map(c => c.silent), [true]);
+  // a silent car is still in the feed
+  eq(JT.watchList(cars).map(c => c.car), ['Quiet', 'Loud', 'Said No', 'Not A Boolean']);
+});
+test('clips: a sheet row takes silent from the baked entry it is matched to, by name or by its Photos cell', () => {
+  const baked = [{ car: 'Twin', photos: ['a-1.jpg'], video: 'a.mp4', silent: true }, { car: 'Twin', photos: ['b-1.jpg'], video: 'b.mp4' },
+    { car: 'Solo', photos: ['s-1.jpg'], video: 's.mp4', silent: true }];
+  let cars = build(HEAD + '\nAVAILABLE,Twin,1,1,,,,b-1.jpg,,\nAVAILABLE,Twin,2,2,,,,a-1.jpg,,\nAVAILABLE,solo,3,3,,,,,,', baked);
+  eq(cars.map(c => [c.photos[0], c.video, c.silent]), [['b-1.jpg', 'b.mp4', false], ['a-1.jpg', 'a.mp4', true], ['s-1.jpg', 's.mp4', true]]);
+  // a Photos cell that matches no baked entry: no clip, so not silent either
+  cars = build(HEAD + '\nAVAILABLE,Solo,1,1,,,,c-1.jpg,,', baked);
+  eq(cars.map(c => [c.video, c.silent]), [['', false]]);
+  // a row that is not baked has no clip and is not silent
+  eq(build(HEAD + '\nAVAILABLE,Brand New Car,1,1,,,,,,', baked).map(c => c.silent), [false]);
+});
+test('clips: a row that shares another row\'s photos but not its clip is not silent', () => {
+  const baked = [{ car: 'Urus', photos: ['u-1.jpg'], video: 'u.mp4', silent: true }];
+  const cars = build(HEAD + '\nAVAILABLE,Urus,1,1,,,,,,\nPENDING,Urus,2,2,,,,,,', baked);
+  eq(cars.map(c => [c.photos[0], c.video, c.silent]), [['u-1.jpg', 'u.mp4', true], ['u-1.jpg', '', false]]);
+  eq(JT.clip(cars[1]), null);
+});
+test('clips: silent is part of the change signature, so a page hears when it comes or goes', () => {
+  const one = s => _.finalize(_.fromBaked([{ car: 'Quiet', photos: ['q-1.jpg'], video: 'q.mp4', silent: s }]));
+  assert.notStrictEqual(_.signature(one(true)), _.signature(one(false)));
+  eq(_.signature(one(false)), _.signature(one(undefined)));
 });
 
 /* ------------------------------------------- the car page stage (car.js) */

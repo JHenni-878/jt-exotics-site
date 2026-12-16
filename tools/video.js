@@ -6,9 +6,10 @@
  *     node tools/video.js "../photos/2023 BMW M4 CSL/m4csl.mp4" m4csl
  *
  * Writes vid/<stem>.mp4 and its cover picture vid/<stem>.jpg, and prints the video:"..." line for the car's entry in
- * assets/js/inventory-data.js. The source must be vertical 9:16 (a phone held upright, or a 1080 x 1920 edit) and
+ * assets/js/inventory-data.js (with silent:true after it when the clip has no sound, so the viewer hides its Sound
+ * button; tools/check.js fails when the flag and the file disagree). The source must be vertical 9:16 (a phone held upright, or a 1080 x 1920 edit) and
  * 45 seconds at most; --start and --duration cut a longer one down. The clip is made 720 x 1280, upright, H.264
- * with AAC sound, set to start playing before it has finished downloading, and stripped of every piece of hidden
+ * with AAC sound (or none, when the source has none), set to start playing before it has finished downloading, and stripped of every piece of hidden
  * data (phones store the place a video was filmed and the phone's model; that must never reach a public site).
  * The cover is the frame at --poster-at seconds (0.7 by default): the car should be in shot by then.
  * ffmpeg is used when it is installed; otherwise the Mac's own video tools do the same job (tools/lib/clip.swift).
@@ -172,5 +173,5 @@ console.log('✓ vid/' + stem + '.mp4  ' + r.width + ' x ' + r.height + ', ' + r
 r.warnings.forEach(w => console.log('  ! ' + w));
 console.log('  Watch it start to finish before publishing: no plates, house numbers, street or dealer signs, or phone numbers.');
 console.log('\nPaste into the car\'s entry in assets/js/inventory-data.js:\n');
-console.log('  video:"' + stem + '.mp4",');
+console.log('  video:"' + stem + '.mp4",' + (r.audioCodec ? '' : ' silent:true,'));
 console.log('\nThen run:  node tools/build.js');

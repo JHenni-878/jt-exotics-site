@@ -179,7 +179,8 @@
         slug: str(b.slug),
         focus: str(b.focus),
         featured: !!b.featured,
-        video: str(b.video)
+        video: str(b.video),
+        silent: b.silent === true
       });
     });
     return out;
@@ -244,6 +245,7 @@
       copy.focus = (b && b.focus) ? String(b.focus) : '';
       copy.featured = !!(b && b.featured);
       copy.video = (b && b.video && !shared[i]) ? String(b.video).trim() : '';
+      copy.silent = !!copy.video && b.silent === true;   // the clip's own flag travels with it, and only with it
       return copy;
     });
   }
@@ -306,7 +308,8 @@
         slug: r.slug || '',
         focus: r.focus || '',
         featured: !!r.featured,
-        video: r.video ? String(r.video).trim() : ''
+        video: r.video ? String(r.video).trim() : '',
+        silent: r.silent === true && !!String(r.video || '').trim()   // a clip with no sound track (only with a clip)
       };
       c.downNum = parseMoney(c.down);
       c.moNum = parseMoney(c.monthly);
@@ -429,12 +432,13 @@
 
   /* ------------------------------------------------------------------- clips */
   /* A car's clip: the baked entry's video:"<stem>.mp4", published as vid/<stem>.mp4 with its poster vid/<stem>.jpg.
-   * { src, poster } under base, or null when the car has no clip or the name is not a plain file name. */
+   * { src, poster, silent } under base, or null when the car has no clip or the name is not a plain file name.
+   * silent is true when the entry says silent:true: the clip has no sound track, so the viewer offers no Sound button. */
   var CLIP_NAME = /^[a-z0-9][a-z0-9._-]*\.mp4$/i;
   function clipFor(c, base) {
     var file = c && c.video ? String(c.video).trim() : '';
     if (!CLIP_NAME.test(file)) return null;
-    return { src: base + file, poster: base + file.replace(/\.mp4$/i, '.jpg') };
+    return { src: base + file, poster: base + file.replace(/\.mp4$/i, '.jpg'), silent: c.silent === true };
   }
   /* The cars the clips feed shows: every car with a clip that is not sold, flagged cars first, then the way the
    * floor groups them (available, coming soon, deposit pending), lowest price first, then list order. */
@@ -536,7 +540,7 @@
 
   function signature(list) {
     return JSON.stringify(list.map(function (c) {
-      return [c.slug, c.status, c.car, c.down, c.monthly, c.term, c.miles, c.city, c.photos, c.note, c.sale, c.salePrice, c.focus, c.featured, c.video];
+      return [c.slug, c.status, c.car, c.down, c.monthly, c.term, c.miles, c.city, c.photos, c.note, c.sale, c.salePrice, c.focus, c.featured, c.video, c.silent];
     }));
   }
   function commit(list, src) {
@@ -739,7 +743,7 @@
     get previewNote() { return previewNote; },
     /* internals, exported for tools/test.js and tools/build.js */
     _: { parseCSV: parseCSV, parseSheet: parseSheet, fromBaked: fromBaked, mergeBaked: mergeBaked, finalize: finalize,
-         slugify: slugify, photoStem: photoStem, parseMoney: parseMoney, clipFor: clipFor }
+         slugify: slugify, photoStem: photoStem, parseMoney: parseMoney, clipFor: clipFor, signature: signature }
   };
 
   start();

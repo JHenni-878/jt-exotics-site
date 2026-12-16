@@ -144,14 +144,18 @@
 .watch__save[aria-pressed="true"] .icon { fill: currentColor; }
 .watch__save[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--c-silver-1); }
 
-/* Pause, sound and close at the top right of the clip's column. Previous and next only with a mouse or trackpad. */
+/* Pause, sound and close at the top right of the clip's column. Previous and next only with a mouse or trackpad.
+   Each button has its own column, so Pause and Close stay put when Sound is hidden (a clip with no sound). */
 .watch__top {
   position: absolute; z-index: 4; left: 0; right: 0; top: 0; margin-inline: auto; width: min(100%, 100vh * 9 / 16);
-  display: flex; justify-content: flex-end; gap: 4px;
+  display: grid; grid-template-columns: repeat(3, minmax(var(--tap), auto)); justify-content: end; gap: 4px;
   padding: calc(var(--safe-t) + 14px) max(6px, var(--safe-r)) 0 max(6px, var(--safe-l));
   pointer-events: none;
 }
-.watch__top > * { pointer-events: auto; }
+.watch__top > * { pointer-events: auto; grid-row: 1; }
+.watch__top > [data-watch-pause] { grid-column: 1; }
+.watch__top > [data-watch-sound] { grid-column: 2; }
+.watch__top > [data-close] { grid-column: 3; }
 @supports (height: 1dvh) { .watch__top { width: min(100%, 100dvh * 9 / 16); } }
 .watch__btn { background-color: rgba(var(--c-room-rgb), .6); color: var(--c-silver-1); }
 .watch__steps {

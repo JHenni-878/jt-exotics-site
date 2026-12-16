@@ -283,13 +283,21 @@
     '</section>';
   }
 
-  function syncSound() {
+  /* The Sound button says what the viewer holds (view.muted), and is not there at all while the clip on show has
+   * no sound (silent:true): hidden, so it takes no focus and is not read. The choice is kept, so the next clip with
+   * sound plays the way the visitor left it. Focus on the button as it goes moves to Pause. A silent clip stays
+   * muted whatever the choice. at: the slide about to be on show, before it is (open() asks before the dialog shows). */
+  function syncSound(at) {
     if (!view) return;
-    const on = !view.muted;
+    const on = !view.muted, s = at || cur(), quiet = !!(s && s.silent);
+    if (quiet !== view.sound.hidden) {
+      if (quiet && doc.activeElement === view.sound) view.pause.focus({ preventScroll: true });
+      view.sound.hidden = quiet;
+    }
     view.sound.setAttribute('aria-pressed', String(on));
     view.sound.innerHTML = svg(on ? PATHS.soundOn : PATHS.soundOff);
-    const s = cur();
-    if (s) s.video.muted = view.muted;
+    const c = cur();
+    if (c) c.video.muted = c.silent || view.muted;
   }
 
   /* Pause is pressed while the clip on show waits: stopped by the visitor, at rest after the pass, or refused. */
@@ -307,7 +315,7 @@
     const v = s.video;
     attach(v, 'auto');
     v.loop = false;
-    v.muted = view.muted;
+    v.muted = s.silent || view.muted;
     only(v);
     s.frame.classList.remove('is-paused');
     syncPause();
@@ -339,7 +347,7 @@
   function unlock() {
     const s = cur();
     view.slides.forEach(o => {
-      if (o === s || o.unlocked) return;
+      if (o === s || o.unlocked || o.silent) return;   // a clip with no sound is never unmuted
       const v = o.video, was = v.paused;
       o.unlocked = true;
       if (!was) return;
@@ -349,8 +357,11 @@
       v.muted = true;
     });
   }
+  /* While the clip on show has no sound there is nothing to turn on: the button is hidden and M does nothing. */
   function toggleSound() {
     if (!view) return;
+    const at = cur();
+    if (at && at.silent) return;
     view.muted = !view.muted;
     if (!view.muted) safely(unlock);
     syncSound();
@@ -369,6 +380,7 @@
     const was = doc.activeElement, from = was && view.d.contains(was) && was.closest('.watch__slide');
     view.i = k;
     view.held = false;
+    syncSound();
     view.slides.forEach((s, j) => {
       const on = j === k, next = n > 1 && j === (k + 1) % n;
       s.el.inert = !on;
@@ -451,7 +463,7 @@
     if (k === 'ArrowDown' || k === 'PageDown') { e.preventDefault(); step(1); }
     else if (k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); step(-1); }
     else if ((k === ' ' || k === 'Spacebar') && !onControl) { e.preventDefault(); toggle(); }
-    else if ((k === 'm' || k === 'M') && !e.shiftKey) { e.preventDefault(); toggleSound(); }
+    else if ((k === 'm' || k === 'M') && !e.shiftKey && !view.sound.hidden) { e.preventDefault(); toggleSound(); }   // no Sound button: M does nothing
   }
 
   function clear() {
@@ -476,7 +488,7 @@
     safely(pickRow);
   }
 
-  const listSig = list => list.map(c => [c.slug, c.car, c.video, c.status, c.down, c.monthly, c.salePrice, c.sale].join('~')).join('|');
+  const listSig = list => list.map(c => [c.slug, c.car, c.video, c.silent, c.status, c.down, c.monthly, c.salePrice, c.sale].join('~')).join('|');
   /* The slides, one per car on the list. */
   function fill(list) {
     clear();
@@ -487,7 +499,7 @@
       const frame = $('.watch__media', el), video = makeVideo(JT.clip(list[j]));
       frame.insertBefore(video, $('.watch__play', frame));
       wire(video, frame);
-      const s = { el: el, car: list[j], frame: frame, video: video, bar: $('.watch__bar > i', el) };
+      const s = { el: el, car: list[j], frame: frame, video: video, bar: $('.watch__bar > i', el), silent: JT.clip(list[j]).silent };
       video.addEventListener('ended', () => onEnded(s));
       el.inert = true;
       el.setAttribute('aria-hidden', 'true');
@@ -510,10 +522,11 @@
     if (row && row.active) { if (!row.active.video.paused) row.active.video.pause(); }
     view.muted = true;
     fill(list);
-    syncSound();
+    const at = Math.max(0, list.findIndex(c => c.slug === slug));
+    syncSound(view.slides[at]);   // a silent first clip: the Sound button is hidden before the viewer ever shows
     if (!ui.openDialog(view.d)) { clear(); safely(pickRow); return false; }
     if (row && row.active) release(row.active.video);
-    show(Math.max(0, list.findIndex(c => c.slug === slug)));
+    show(at);
     return true;
   }
 

@@ -13,7 +13,8 @@
  *   structure    every page has a title, description, viewport, language, link-preview image and at most one h1
  *   syntax       every script parses
  *   video        every clip a car names is in vid/ with its poster, nothing else is in vid/, each clip meets the
- *                clip spec (tools/lib/mp4.js), and the clips' labels carry no price
+ *                clip spec (tools/lib/mp4.js), a car says silent:true exactly when its clip has no sound, and the
+ *                clips' labels carry no price
  *   build        the generated files are up to date (tools/build.js --check)
  */
 'use strict';
@@ -222,19 +223,27 @@ const data = exists(path.join(ROOT, 'assets/js/inventory-data.js')) ? read(path.
   const has = (f, where) => {
     if (listing.indexOf(f) >= 0) return true;
     const near = listing.find(x => x.toLowerCase() === f.toLowerCase());
-    if (near) { named[near] = where; bad('video', where, 'names vid/' + f + ' but the file is vid/' + near + ' (the case must match exactly)'); }
+    if (near) { named[near] = where; if (f in silent) silent[near] = silent[f]; bad('video', where, 'names vid/' + f + ' but the file is vid/' + near + ' (the case must match exactly)'); }
     else bad('video', where, (/\.jpg$/i.test(f) ? 'has no poster vid/' : 'names vid/') + f + (/\.jpg$/i.test(f) ? '' : ', which does not exist'));
     return false;
   };
+  const silent = {};   // clip file -> does its car say silent:true
   baked.forEach((b, i) => {
-    if (!b || b.video === undefined || b.video === null || b.video === '') return;
+    if (!b) return;
     const where = 'assets/js/inventory-data.js entry ' + (i + 1) + (b.car ? ' (' + b.car + ')' : '');
+    const quiet = b.silent !== undefined && b.silent !== null && b.silent !== false;
+    if (quiet && b.silent !== true) bad('video', where, 'silent must be true or left out (got ' + JSON.stringify(b.silent) + ')');
+    if (b.video === undefined || b.video === null || b.video === '') {
+      if (b.silent === true) bad('video', where, 'says silent:true but has no video; silent:true goes only next to video:"<stem>.mp4"');
+      return;
+    }
     const file = String(b.video).trim();
     if (!/^[a-z0-9][a-z0-9._-]*\.mp4$/i.test(file)) { bad('video', where, 'video must be a plain file name ending in .mp4, like "m4csl.mp4" (got "' + b.video + '")'); return; }
     const poster = file.replace(/\.mp4$/i, '.jpg');
     if (named[file]) bad('video', where, 'uses the clip ' + file + ', which ' + named[file] + ' already uses');
     named[file] = where;
     named[poster] = where;
+    silent[file] = b.silent === true;
     has(file, where);
     has(poster, where);
   });
@@ -256,6 +265,11 @@ const data = exists(path.join(ROOT, 'assets/js/inventory-data.js')) ? read(path.
     try { r = mp4.inspect(file); } catch (e) { bad('video', 'vid/' + f, 'could not be read: ' + e.message); return; }
     if (!r || !r.ok) (r && r.problems && r.problems.length ? r.problems : ['does not meet the clip spec']).forEach(p => bad('video', 'vid/' + f, p));
     else if (r.bytes > 6 * 1024 * 1024) warn('video', 'vid/' + f, 'is ' + (r.bytes / 1048576).toFixed(1) + ' MB; aim for 6 MB or less so it starts fast on a phone');
+    /* The flag must match the file: the viewer hides its Sound button on a silent:true clip, and shows it on any other.
+       Only once the clip's tracks were read: a file that is not an MP4 at all has no sound to judge. */
+    const tracksRead = r && (r.videoCodec || r.duration);
+    if (tracksRead && r.audioCodec && silent[f]) bad('video', named[f], 'says silent:true but the clip has sound: remove silent:true, or remake the clip without sound');
+    else if (tracksRead && !r.audioCodec && !silent[f]) bad('video', 'vid/' + f, 'has no sound: add silent:true to its car, so the viewer hides the Sound button. Its car is ' + named[f]);
     const poster = path.join(vidDir, f.replace(/\.mp4$/i, '.jpg'));
     if (!exists(poster)) return;
     const size = jpegWidthHeight(fs.readFileSync(poster));
