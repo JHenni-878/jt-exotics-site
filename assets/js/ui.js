@@ -767,7 +767,7 @@
 
   /* ---------------------------------------- the clips (watch.js and watch.css) */
   /* Loaded only when a page has a clip to show. tools/build.js stamps both addresses with ?v=. Promise<JT.watch | null>. */
-  const WATCH_FILES = ['/assets/css/watch.css?v=f7288ef8', '/assets/js/watch.js?v=c8d511b8'];
+  const WATCH_FILES = ['/assets/css/watch.css?v=b4777599', '/assets/js/watch.js?v=29c502ff'];
   let watchLoad = null;
   function loadWatch() {
     if (!watchLoad) {
