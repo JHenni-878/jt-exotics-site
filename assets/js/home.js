@@ -1,8 +1,9 @@
 /* JT Exotics — home page.
  *
  * The static page already makes the whole pitch. Once JT.ready resolves this script puts the live floor into
- * it: the hero's carousel (or the restocking bay), the count on the slab, the featured grid (or the
- * open bays), the status ledger and the sold row. It runs again whenever the list changes.
+ * it: the hero's carousel (or the restocking bay), the count on the slab, the clips row (only while a car has
+ * a clip), the featured grid (or the open bays), the status ledger and the sold row. It runs again whenever the
+ * list changes.
  * Every word that depends on the data is computed here; nothing about a car is typed into the page.
  *
  * Which buttons the hero offers, whether its stage is the restocking bay and which section follows are one
@@ -261,6 +262,19 @@
     hide(el.ledger, empty || !rows.length);
   }
 
+  /* ---------------------------------------- the clips row */
+  /* "In motion": stays hidden, and watch.js and watch.css are never fetched, until a car on the list has a clip. */
+  const rail = $('[data-watch-rail]');
+  function watchRow(cars) {
+    if (!rail) return;
+    const list = JT.watchList(cars);
+    if (!list.length) {
+      if (JT.watch) JT.watch.rail(rail, []); else hide(rail, true);
+      return;
+    }
+    ui.loadWatch().then(w => { if (w) safely(() => w.rail(rail, JT.watchList(JT.inventory()))); });
+  }
+
   /* ---------------------------------------- the whole page, from the list */
   let floorCars = null;
 
@@ -313,6 +327,7 @@
       ledger(n, empty);
     });
     safely(() => mountGone(JT.sort(cars.filter(c => c.kind === 'sold'), 'default', 'sold')));
+    safely(() => watchRow(cars));
 
     /* With nothing on the floor, every general text link on the page asks for help finding a car instead. */
     safely(() => {

@@ -14,7 +14,8 @@
  *   2. measures every photo in img/ and writes assets/js/photo-meta.js
  *   3. makes the small card photos in img/t/ (and the same for the local-only _preview/img/)
  *   4. stamps tools/partials/*.html into every page between <!-- jt:NAME --> ... <!-- /jt:NAME -->
- *   5. stamps ?v=<hash> onto every local CSS / JS reference so browsers never mix old and new files,
+ *   5. stamps ?v=<hash> onto every local CSS / JS reference so browsers never mix old and new files (in the pages,
+ *      and in a script that loads another file itself, such as ui.js loading watch.js and watch.css on demand),
  *      and data-floor="clear" onto <html> while no car is built in, so pages open the right way round
  *   6. writes one page per baked car, cars/<slug>/index.html, with its own title and link preview, and the shape
  *      of its first photo (--car-first on <html>), so the page stands right before its script has run
@@ -276,6 +277,27 @@ function stampVersions(html, file) {
   });
 }
 
+/* A script that loads a file of the site on demand names it as a quoted '/assets/....js' or '.css' string. Those
+ * get the same ?v=<hash> as a page's references. Runs before the pages are stamped, so a page then picks up the
+ * script's own new hash. */
+function stampScripts() {
+  const dir = path.join(ROOT, 'assets/js');
+  if (!exists(dir)) return 0;
+  let n = 0;
+  fs.readdirSync(dir).filter(f => /\.js$/.test(f)).sort().forEach(f => {
+    const file = path.join(dir, f), src = read(file);
+    const out = src.replace(/(['"])(\/assets\/[^'"?#\s]+\.(?:css|js))(?:\?v=[0-9a-f]*)?\1/g, (m, q, url) => {
+      const target = path.join(ROOT, url);
+      if (!exists(target)) { errors.push(rel(file) + ' loads ' + url + ', which does not exist'); return m; }
+      if (path.resolve(target) === path.resolve(file)) return m;
+      if (!hashCache[url]) hashCache[url] = sha(fs.readFileSync(target));
+      return q + url + '?v=' + hashCache[url] + q;
+    });
+    if (out !== src && writeIfChanged(file, out)) n++;
+  });
+  return n;
+}
+
 /* Says on <html> what the built-in list holds: data-floor="clear" while it has no car that is not sold. The home
  * page and the inventory then stand as an empty floor from their first paint, before any script has run
  * (assets/css/home.css, inventory.css), in place of showing a full floor's buttons or a waiting grid and swapping
@@ -436,6 +458,8 @@ function main() {
 
   if (!NO_OG) buildOg(cars);
 
+  const scripts = stampScripts();
+  if (scripts && !CHECK) done.push(scripts + ' script' + (scripts === 1 ? '' : 's') + ' re-stamped');
   const partials = loadPartials();
   const pages = findPages(ROOT).filter(f => !isGenerated(f));
   const clear = !cars.some(c => c.kind !== 'sold');

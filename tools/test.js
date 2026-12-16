@@ -205,6 +205,58 @@ test('baked: fromBaked reads the documented entry shapes', () => {
   eq([cars[2].kind, cars[2].status, cars[2].term], ['soon', 'AVAILABLE', 'Flexible — ask']);
 });
 
+/* -------------------------------------------------------------- clips */
+test('clips: the video field rides through fromBaked and finalize, trimmed; absent means none', () => {
+  const cars = _.finalize(_.fromBaked([
+    { car: 'With Clip', photos: ['w-1.jpg'], video: ' wclip.mp4 ' },
+    { car: 'No Clip', photos: ['n-1.jpg'] },
+    { car: 'Null Clip', photos: ['x-1.jpg'], video: null }
+  ]));
+  eq(cars.map(c => c.video), ['wclip.mp4', '', '']);
+});
+test('clips: a sheet row matched by name keeps its baked clip; an unbaked row has none', () => {
+  const baked = [{ car: '2023 BMW M4 CSL', photos: ['m4csl-1.jpg'], video: 'm4csl.mp4' }];
+  const cars = build(HEAD + '\nAVAILABLE,2023 bmw m4 csl,1,1,,,,,,\nAVAILABLE,Brand New Car,2,2,,,,,,', baked);
+  eq(cars.map(c => [c.car, c.video]), [['2023 bmw m4 csl', 'm4csl.mp4'], ['Brand New Car', '']]);
+});
+test('clips: same-name rows matched by their Photos cell each keep their own clip', () => {
+  const baked = [{ car: 'Twin', photos: ['a-1.jpg'], video: 'a.mp4' }, { car: 'Twin', photos: ['b-1.jpg'], video: 'b.mp4' }];
+  let cars = build(HEAD + '\nAVAILABLE,Twin,1,1,,,,b-1.jpg,,\nAVAILABLE,Twin,2,2,,,,a-1.jpg,,', baked);
+  eq(cars.map(c => [c.photos[0], c.video]), [['b-1.jpg', 'b.mp4'], ['a-1.jpg', 'a.mp4']]);
+  // a Photos cell that matches no baked entry: the row has photos of its own and no clip
+  cars = build(HEAD + '\nAVAILABLE,Twin,1,1,,,,c-1.jpg,,', baked);
+  eq(cars.map(c => [c.photos[0], c.video]), [['c-1.jpg', '']]);
+});
+test('clips: two unsold rows sharing one baked set share its photos, but only the first keeps the clip', () => {
+  const baked = [{ car: 'Urus', photos: ['u-1.jpg'], video: 'u.mp4' }];
+  const cars = build(HEAD + '\nAVAILABLE,Urus,1,1,,,,,,\nPENDING,Urus,2,2,,,,,,', baked);
+  eq(cars.map(c => [c.photos[0], c.video]), [['u-1.jpg', 'u.mp4'], ['u-1.jpg', '']]);
+  eq(JT.watchList(cars).length, 1);
+});
+test('clips: the feed lists cars with a clip that are not sold, flagged first, then status, then price', () => {
+  const cars = _.finalize(_.fromBaked([
+    { status: 'AVAILABLE', car: 'Pricey', down: 50000, monthly: 5000, photos: ['p-1.jpg'], video: 'p.mp4' },
+    { status: 'SOLD', car: 'Gone', down: 1000, monthly: 100, photos: ['g-1.jpg'], video: 'g.mp4' },
+    { status: 'AVAILABLE', car: 'Cheap', down: 10000, monthly: 1000, photos: ['c-1.jpg'], video: 'c.mp4' },
+    { status: 'AVAILABLE', car: 'Silent', down: 9000, monthly: 900, photos: ['s-1.jpg'] },
+    { status: 'PENDING', car: 'Held', down: 2000, monthly: 200, photos: ['h-1.jpg'], video: 'h.mp4' },
+    { status: 'COMING SOON', car: 'Soon', photos: ['s-1.jpg'], video: 's.mp4' },
+    { status: 'AVAILABLE', car: 'Pinned', down: 90000, monthly: 9000, photos: ['f-1.jpg'], video: 'f.mp4', featured: true },
+    { status: 'AVAILABLE', car: 'Odd Name', down: 1, monthly: 1, photos: ['o-1.jpg'], video: '../o.mp4' }
+  ]));
+  eq(JT.watchList(cars).map(c => c.car), ['Pinned', 'Cheap', 'Pricey', 'Soon', 'Held']);
+  eq(JT.watchList([]), []); eq(JT.watchList(null), []);
+  eq(JT.watchList(cars.filter(c => !c.video)), []);
+  eq(cars.map(c => c.car).slice(0, 3), ['Pricey', 'Gone', 'Cheap']);   // the list itself is not reordered
+});
+test('clips: the resolver gives the clip and its poster, under /vid/ or the local preview folder', () => {
+  eq(JT.clip({ video: 'm4csl.mp4' }), { src: '/vid/m4csl.mp4', poster: '/vid/m4csl.jpg' });
+  eq(JT.clip({ video: 'URUS-white_2.MP4' }), { src: '/vid/URUS-white_2.MP4', poster: '/vid/URUS-white_2.jpg' });
+  eq(_.clipFor({ video: 'test-a.mp4' }, '/_preview/vid/'), { src: '/_preview/vid/test-a.mp4', poster: '/_preview/vid/test-a.jpg' });
+  [undefined, null, '', 'clip.mov', '../x.mp4', '/vid/x.mp4', 'https://example.com/x.mp4', 'a b.mp4', '.mp4'].forEach(v => eq(JT.clip({ video: v }), null));
+  eq(JT.clip(null), null); eq(JT.clip({}), null);
+});
+
 /* ----------------------------------------------------- tabs / filters */
 const LOT = build(HEAD + '\n' + [
   'AVAILABLE,Lease Cheap,5000,1000,6 months,,"Dallas, TX",,,',

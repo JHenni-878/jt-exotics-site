@@ -178,7 +178,8 @@
         order: idx,
         slug: str(b.slug),
         focus: str(b.focus),
-        featured: !!b.featured
+        featured: !!b.featured,
+        video: str(b.video)
       });
     });
     return out;
@@ -204,7 +205,7 @@
     var cells = rows.map(function (r) {
       return r.photoCell ? String(r.photoCell).split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
     });
-    var match = [];
+    var match = [], shared = [];
     rows.forEach(function (r, i) {                       // pass 1: rows that name their own photos
       if (!cells[i].length) return;
       var list = byName[nameKey(r.car)] || [];
@@ -229,7 +230,7 @@
       idx.forEach(function (i) {
         var e = free.shift();
         if (e) { e.used = true; match[i] = e.b; }
-        else if (!sold(i)) match[i] = byName[k][0].b;    // more unsold rows than sets: share the first set
+        else if (!sold(i)) { match[i] = byName[k][0].b; shared[i] = true; }   // more unsold rows than sets: share the first set's photos, not its clip
       });
     });
     return rows.map(function (r, i) {
@@ -242,6 +243,7 @@
       copy.slug = (b && b.slug) ? String(b.slug) : '';
       copy.focus = (b && b.focus) ? String(b.focus) : '';
       copy.featured = !!(b && b.featured);
+      copy.video = (b && b.video && !shared[i]) ? String(b.video).trim() : '';
       return copy;
     });
   }
@@ -303,7 +305,8 @@
         order: typeof r.order === 'number' ? r.order : i,
         slug: r.slug || '',
         focus: r.focus || '',
-        featured: !!r.featured
+        featured: !!r.featured,
+        video: r.video ? String(r.video).trim() : ''
       };
       c.downNum = parseMoney(c.down);
       c.moNum = parseMoney(c.monthly);
@@ -424,6 +427,26 @@
     return list.sort(function (a, b) { return b.n - a.n || a.i - b.i; }).slice(0, n || 3).map(function (x) { return x.town; });
   }
 
+  /* ------------------------------------------------------------------- clips */
+  /* A car's clip: the baked entry's video:"<stem>.mp4", published as vid/<stem>.mp4 with its poster vid/<stem>.jpg.
+   * { src, poster } under base, or null when the car has no clip or the name is not a plain file name. */
+  var CLIP_NAME = /^[a-z0-9][a-z0-9._-]*\.mp4$/i;
+  function clipFor(c, base) {
+    var file = c && c.video ? String(c.video).trim() : '';
+    if (!CLIP_NAME.test(file)) return null;
+    return { src: base + file, poster: base + file.replace(/\.mp4$/i, '.jpg') };
+  }
+  /* The cars the clips feed shows: every car with a clip that is not sold, flagged cars first, then the way the
+   * floor groups them (available, coming soon, deposit pending), lowest price first, then list order. */
+  function watchList(list) {
+    return (list || []).filter(function (c) { return c && c.status !== 'SOLD' && !!clipFor(c, '/'); })
+      .map(function (c, i) { return { c: c, i: i }; })
+      .sort(function (a, b) {
+        return ((b.c.featured ? 1 : 0) - (a.c.featured ? 1 : 0)) || (statusRank(a.c) - statusRank(b.c)) ||
+          (priceKey(a.c) - priceKey(b.c)) || (a.c.order - b.c.order) || (a.i - b.i);
+      }).map(function (x) { return x.c; });
+  }
+
   /* ---------------------------------------------------------------- messages */
   /* '?&body=' is the one spelling both iPhone and Android open with the number AND the message filled in. */
   function sms(body) { return 'sms:' + config.phoneE164 + '?&body=' + encodeURIComponent(body); }
@@ -500,7 +523,7 @@
 
   /* ------------------------------------------------------------ runtime state */
   var BAKED = (win && Array.isArray(win.JT_BAKED)) ? win.JT_BAKED : [];
-  var IMG_BASE = '/img/', THUMB_BASE = '/img/t/';
+  var IMG_BASE = '/img/', THUMB_BASE = '/img/t/', VID_BASE = '/vid/';
   var photoMeta = (win && win.JT_PHOTO_META) || {};
 
   var cars = finalize(fromBaked(BAKED));
@@ -513,7 +536,7 @@
 
   function signature(list) {
     return JSON.stringify(list.map(function (c) {
-      return [c.slug, c.status, c.car, c.down, c.monthly, c.term, c.miles, c.city, c.photos, c.note, c.sale, c.salePrice, c.focus, c.featured];
+      return [c.slug, c.status, c.car, c.down, c.monthly, c.term, c.miles, c.city, c.photos, c.note, c.sale, c.salePrice, c.focus, c.featured, c.video];
     }));
   }
   function commit(list, src) {
@@ -578,12 +601,23 @@
     try { if (want) localStorage.setItem('jt.preview', want); saved = localStorage.getItem('jt.preview'); } catch (e) {}
     preview = want || (MODES[saved] ? saved : 'demo');
   }
+  /* Promise<boolean>: did the file load? A file already asked for is not asked for again. */
+  var loading = {};
   function loadScript(src) {
-    return new Promise(function (res) {
+    if (loading[src]) return loading[src];
+    return (loading[src] = new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = src; s.onload = function () { res(true); }; s.onerror = function () { res(false); };
+      s.src = src; s.onload = function () { res(true); }; s.onerror = function () { delete loading[src]; s.remove(); res(false); };
       document.head.appendChild(s);
-    });
+    }));
+  }
+  function loadStyle(href) {
+    if (loading[href]) return loading[href];
+    return (loading[href] = new Promise(function (res) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = href; l.onload = function () { res(true); }; l.onerror = function () { delete loading[href]; l.remove(); res(false); };
+      document.head.appendChild(l);
+    }));
   }
   function startLive() {
     var c = readCache();
@@ -603,7 +637,7 @@
     if (preview === 'demo' || preview === 'bare') {
       Promise.all([loadScript('/_preview/photo-meta.js'), loadScript('/_preview/demo-inventory.js')]).then(function () {
         if (Array.isArray(win.JT_DEMO)) {
-          IMG_BASE = '/_preview/img/'; THUMB_BASE = '/_preview/img/t/';
+          IMG_BASE = '/_preview/img/'; THUMB_BASE = '/_preview/img/t/'; VID_BASE = '/_preview/vid/';
           photoMeta = win.JT_DEMO_PHOTO_META || {};
           var rows = fromBaked(win.JT_DEMO);
           if (preview === 'bare') rows.forEach(function (r) { r.photos = []; });
@@ -693,6 +727,8 @@
     onChange: function (fn) { listeners.push(fn); },
     refresh: refresh,
     bySlug: bySlug, carUrl: carUrl, photo: photo,
+    clip: function (c) { return clipFor(c, VID_BASE); }, watchList: watchList,
+    loadScript: loadScript, loadStyle: loadStyle,
     counts: counts, filter: filter, sort: sort, slidersApply: slidersApply,
     pickFeatured: pickFeatured, similar: similar, cities: cities,
     money: money, parseMoney: parseMoney, statusLabel: statusLabel, statusTone: statusTone, esc: esc,
@@ -703,7 +739,7 @@
     get previewNote() { return previewNote; },
     /* internals, exported for tools/test.js and tools/build.js */
     _: { parseCSV: parseCSV, parseSheet: parseSheet, fromBaked: fromBaked, mergeBaked: mergeBaked, finalize: finalize,
-         slugify: slugify, photoStem: photoStem, parseMoney: parseMoney }
+         slugify: slugify, photoStem: photoStem, parseMoney: parseMoney, clipFor: clipFor }
   };
 
   start();

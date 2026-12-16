@@ -36,7 +36,8 @@
     close: 'M5 5l14 14M19 5L5 19', text: 'M4 5h16v11H10l-4 3.5V16H4z',
     call: 'M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z',
     save: 'M6.5 4h11v16.5L12 16.6l-5.5 3.9z', menu: 'M3 8.5h18M8 15.5h13',
-    search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20', share: 'M12 15V4M8 7.5L12 4l4 3.5M5 12v8h14v-8'
+    search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20', share: 'M12 15V4M8 7.5L12 4l4 3.5M5 12v8h14v-8',
+    play: 'M8 5.5v13l11-6.5z'
   };
   const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[name] || '') + '"/></svg>';
   const tone = car => JT.statusTone(car);
@@ -117,13 +118,18 @@
     return bits.length ? bits.join(' · ') : 'Shipping available';
   }
 
+  /* A car that has a clip and is not sold carries a small Video badge on its card photo. It sits inside the card's
+   * one link, as decoration; a car without a clip gets exactly the markup it always had. */
+  const hasClip = car => car.status !== 'SOLD' && !!(JT.clip && JT.clip(car));
+  const CLIP_BADGE = '<span class="card__video" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="' + ICONS.play + '"/></svg>Video</span>';
+
   /* One car's card. o: { heading: 'h3', eager: false, save: true, count: true, placard: false } */
   function card(car, o, wide) {
     const t = tone(car), h = headingTag(o.heading), n = (car.photos || []).length;
     return '<article class="card card--' + t + (wide ? ' card--wide' : '') + '">' +
       bayHTML(car, { cls: 'card__bay', eager: o.eager, placard: o.placard }) +
       '<p class="card__status">' + (o.placard && t === 'sold' ? '' : badgeHTML(car)) + '</p>' +
-      '<' + h + ' class="card__name"><a class="card__link" href="' + esc(JT.carUrl(car)) + '">' + esc(car.car) + '</a></' + h + '>' +
+      '<' + h + ' class="card__name"><a class="card__link" href="' + esc(JT.carUrl(car)) + '">' + esc(car.car) + (hasClip(car) ? CLIP_BADGE : '') + '</a></' + h + '>' +
       '<p class="card__meta">' + esc(metaLine(car)) + '</p>' +
       priceHTML(car, { cls: 'card__price' }) +
       (o.count !== false && n ? '<span class="card__count">' + n + (n === 1 ? ' photo' : ' photos') + '</span>' : '') +
@@ -759,6 +765,19 @@
       '<nav aria-label="Preview data">' + MODES.map(m => '<a href="' + esc(link(m[0])) + '"' + (m === now ? ' aria-current="true"' : '') + '>' + m[1] + '</a>').join('') + '</nav>';
   }
 
+  /* ---------------------------------------- the clips (watch.js and watch.css) */
+  /* Loaded only when a page has a clip to show. tools/build.js stamps both addresses with ?v=. Promise<JT.watch | null>. */
+  const WATCH_FILES = ['/assets/css/watch.css?v=f7288ef8', '/assets/js/watch.js?v=c8d511b8'];
+  let watchLoad = null;
+  function loadWatch() {
+    if (!watchLoad) {
+      watchLoad = Promise.all([JT.loadStyle(WATCH_FILES[0]), JT.loadScript(WATCH_FILES[1])])
+        .then(ok => (ok[0] && ok[1] && JT.watch) || null);
+      watchLoad.then(w => { if (!w) watchLoad = null; });
+    }
+    return watchLoad;
+  }
+
   /* ---------------------------------------- wiring */
   /* Wires the hooks found under scope. It runs when the page loads, whenever HTML is added and when the list
    * of cars arrives; calling it yourself is only needed to have the hooks ready in the same tick. Safe to repeat. */
@@ -884,7 +903,7 @@
     icon: icon, badgeHTML: badgeHTML, priceHTML: priceHTML, priceLine: priceLine, bayHTML: bayHTML, carCta: carCta,
     openBayHTML: openBayHTML, skeletonCards: skeletonCards, mountCards: mountCards,
     upgrade: upgrade, textLink: textLink, openText: openText, setTextBar: setTextBar,
-    lightbox: lightbox, openGarage: openGarage,
+    lightbox: lightbox, openGarage: openGarage, openDialog: openDialog, closeDialog: closeDialog, loadWatch: loadWatch,
     toast: toast, copy: copy, share: share, reveal: reveal, isDarkPhoto: isDarkPhoto,
     _: { pack: pack }      // the packing rule on its own, for the style guide's proof
   };

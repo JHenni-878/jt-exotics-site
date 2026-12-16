@@ -90,6 +90,7 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 | Home hero | `.kicker`, `.display.display--1`, `.lede`; the High-demand inventory carousel (a `.kicker` label, a row of `.home-slide`s, each a `.bay` stage sized in `svh`, the middle one `--slide-w` wide: its share of the row, narrower when the first screen is short so that the bay keeps a landscape photo's shape; + `.floor` with the caption: `.title` or body text, one `.badge`, the numbers; `.segments` under it); `.slab`, `.btn--secondary.btn--block.btn--split` |
 | Credit check / Bank / Approval rows | `.facts` |
 | Places line (fixed text since Revision 1), proof strip, count lines | `.label` (in a `.cluster` for a strip) |
+| In motion (the clips row, between the proof strip and On the floor; `hidden` until a car has a clip) | `.section-head`, then a row of clip tiles drawn by `JT.watch.rail` (8.11) |
 | On the floor, More on the floor | `.section-head` + `.card-grid` (`.card-grid--rail` for a short row) |
 | Is this legit? | `.section-head` + `.steps.steps--cols` for the four questions, then a `.cluster` of `.badge` for the status ledger |
 | Already gone | `.section-head` + `.card-grid.card-grid--rail`, cards built with `placard: true, save: false, count: false`. The Sold placard is the status there, so those cards carry no badge under the bay. |
@@ -243,7 +244,7 @@ Other bay pieces:
   <article class="card card--{tone} card--wide">
     <div class="bay card__bay bay--{tone}"> …plate (6.4)… </div>
     <p class="card__status"><span class="badge badge--{tone}">{status}</span></p>
-    <h3 class="card__name"><a class="card__link" href="{JT.carUrl(car)}">{car}</a></h3>
+    <h3 class="card__name"><a class="card__link" href="{JT.carUrl(car)}">{car}[ Video badge, 8.11]</a></h3>
     <p class="card__meta">{city} · {miles} miles</p>
     <div class="card__price price-box"> …price block (6.6)… </div>
     <span class="card__count">9 photos</span>
@@ -259,6 +260,7 @@ Other bay pieces:
 - The whole card is clickable through `.card__link` (a stretched link). The save button sits above it and does not navigate.
 - States: saved = `aria-pressed="true"` on `.card__save` (the label stays `Save {car} to your garage`; the pressed state is what changes, so a screen reader hears "pressed" rather than a second name) · `card--sold` dims the name and numbers (always emit `card--{tone}`; sold is the only one with a rule today) · deposit pending and coming soon show through the bay and badge tones · long names clamp at three lines.
 - `.card__count`: `{n} photos` (`1 photo`); leave it out when there are none. Never a lot, bay or stock number.
+- `.card__video`: the Video badge, only on a car that has a clip and is not sold, written by `mountCards` as the last thing inside `.card__link`: `<span class="card__video" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>Video</span>`. It is positioned over the bay under `.card__count` (left 8px, top 36px; 12px / 40px from 768px), takes no taps and moves nothing. A card without a clip has exactly the markup it had before clips existed. Its style is in `site.css`, so it never waits for `watch.css`.
 - `.card__meta`: city and miles joined with ` · `; when both are blank, `Shipping available`. The sheet's miles value gets ` miles` added only when it starts with a digit and does not already say "mi" (`19,147` becomes `19,147 miles`; `30k+ miles` and `Delivery miles` stay as typed).
 - Name element: `h3` under a section `h2`; pass `heading: 'h2'` where the grid follows the page `h1` directly.
 
@@ -484,6 +486,10 @@ The header draws the ceiling light for every page: a hairline of light under it 
 | `data-garage`, `data-garage-list`, `data-garage-empty`, `data-garage-foot`, `data-garage-text` | `<dialog class="drawer" id="jt-garage">` | See the garage (8.7). |
 | `data-lightbox`, `data-lightbox-segments`, `data-lightbox-count`, `data-lightbox-stage`, `data-lightbox-prev`, `data-lightbox-next` | `<dialog class="lightbox" id="jt-lightbox">` | See the lightbox (8.6). |
 | `data-toast` | The toast | See `toast` (8.8). |
+| `data-watch-rail`, `data-watch-row` | Home: the In motion `<section>` (shipped `hidden`) and its `<ul>` | `home.js` asks `JT.watchList`; with cars it loads the clips (8.11) and `JT.watch.rail` fills the row and un-hides the section. With none the section stays hidden and nothing is fetched. |
+| `data-watch-open="{slug}"` | Any button: the row's tiles, the car page's Watch video button | A click opens the clips viewer at that car (8.11). Only works once `watch.js` is loaded, so only `watch.js` writes it. |
+| `data-watch-car` | The car page's Watch video button (written by `watch.js` into `[data-car-gallery]`) | Marks the one button `JT.watch.button` keeps. |
+| `data-watch`, `data-watch-track`, `data-watch-pause`, `data-watch-sound`, `data-watch-status`, `data-watch-prev`, `data-watch-next` | `<dialog class="watch">`, built by `watch.js` the first time the viewer opens (not in a partial) | See the viewer (8.11). |
 | `data-preview-ribbon` | A `<details>` the script appends to `<body>`, local preview only | See the ribbon (8.10). |
 
 Every hook is found wherever it is on the page and whenever it arrives: clicks are handled by one listener on the document, and HTML added later is wired on the next tick (8.3). A page never adds its own listener for any of them.
@@ -524,6 +530,13 @@ Every state the CSS or a screen reader picks up, and how it is switched on. Noth
 | Photo not measured | `bay--unsized` | `bayHTML` |
 | Preview mode showing | `aria-current="true"` on that ribbon link | ui.js |
 | Preview ribbon on the page | `has-ribbon` on `<html>`; `open` on the ribbon while it is expanded | ui.js, local preview only |
+| Clips row showing | `hidden` off `[data-watch-rail]` | `JT.watch.rail` |
+| A clip's picture is up | `is-live` on its `.clip-frame` (the video fades in over the poster) | watch.js, on the video's `playing` |
+| A clip waits for a tap | `is-paused` on a viewer slide's `.watch__media` (the big play glyph); `is-blocked` on a row tile (its play glyph stays) | watch.js: a tap, a refused `play()`, reduced motion, a row tile after its three passes |
+| A clip cannot load | `is-failed` on its `.clip-frame` (the poster stays, the video is hidden) | watch.js, on the video's `error` |
+| The viewer slide on show | the one slide without `inert` / `aria-hidden` | watch.js |
+| Sound in the viewer | `[data-watch-sound]` has the fixed label `Sound` and `aria-pressed="true"` while the sound is on (it starts off), with the matching icon | watch.js |
+| Pause in the viewer | `[data-watch-pause]` has the fixed label `Pause` and `aria-pressed="true"` while the clip on show waits (stopped, at rest after the pass, or refused); its icon is a play glyph then | watch.js |
 
 Header behaviour by width, all CSS: under 480px the bar is mark · Inventory · garage (only when it holds cars) · menu. From 480px "Call or text" joins. From 768px: the mark with the EXOTICS wordmark (under it at first, beside it from 820px), inline nav, garage, "Call or text"; the menu button, the phone Inventory link and the phone text bar are gone. From 1024px the garage button reads "Garage".
 
@@ -531,7 +544,7 @@ Header behaviour by width, all CSS: under 480px the bar is mark · Inventory · 
 
 `window.JT.ui`, ES2019, no modules, no dependencies. It adds no global but `JT.ui` and logs nothing. Every string from the sheet goes through `JT.esc()` before it enters HTML. Functions that return HTML return strings. Nothing throws when an element is missing, and one part failing does not stop the rest: on the live site a mistake inside a part is swallowed; on a local preview it is thrown again out of band, so it shows in the console.
 
-Everything it exposes: `icon`, `badgeHTML`, `priceHTML`, `priceLine`, `bayHTML`, `carCta` (8.1) · `openBayHTML`, `skeletonCards`, `mountCards` (8.2) · `upgrade` (8.3) · `textLink`, `openText` (8.4) · `setTextBar` (8.5) · `lightbox` (8.6) · `openGarage` (8.7) · `toast`, `copy`, `share` (8.8) · `reveal`, `isDarkPhoto` (8.10) · `_.pack` (the packing rule on its own, for the style guide's proof; not for pages).
+Everything it exposes: `icon`, `badgeHTML`, `priceHTML`, `priceLine`, `bayHTML`, `carCta` (8.1) · `openBayHTML`, `skeletonCards`, `mountCards` (8.2) · `upgrade` (8.3) · `textLink`, `openText` (8.4) · `setTextBar` (8.5) · `lightbox` (8.6) · `openGarage` (8.7) · `toast`, `copy`, `share` (8.8) · `openDialog`, `closeDialog` (8.9) · `reveal`, `isDarkPhoto` (8.10) · `loadWatch` (8.11) · `_.pack` (the packing rule on its own, for the style guide's proof; not for pages).
 
 ### 8.1 Small builders
 
@@ -685,7 +698,12 @@ JT.ui.share({ title, text, url })     // Promise<boolean>. url: default location
 - `copy` uses `navigator.clipboard.writeText` in a secure context. Where that is missing or refused it falls back to a hidden read-only `<textarea>` and `document.execCommand('copy')`; the helper is put inside the open dialog when there is one (the rest of the page is inert then), and focus goes back to where it was. It shows nothing itself.
 - `share` calls `navigator.share` where the browser has it: `true` when shared, `false` when the visitor closed the share sheet (nothing is shown). Without Web Share, or when it fails for any other reason, it copies `url` and toasts `Link copied` (or `Couldn't copy the link`), resolving with whether the copy worked.
 
-### 8.9 Dialog plumbing (all four)
+### 8.9 Dialog plumbing (all four, and the clips viewer)
+
+```js
+JT.ui.openDialog(dialog)    // showModal() with the plumbing below; true when it is open. For a dialog a component builds itself (the clips viewer)
+JT.ui.closeDialog(dialog)   // close() and tidy at once
+```
 
 - `has-modal` is on `<html>` while any dialog is open, and comes off when no `dialog[open]` remains. What follows a dialog closing (that class, `aria-expanded` on the menu button, emptying the lightbox, the focus fallback below) runs at once when the script closes it. When the browser closes it (Escape) it runs on the tick after the dialog's `cancel` event and again on its `close` event, which a browser may hold back while the page is hidden. Running twice changes nothing.
 - A click whose `event.target` is the dialog element itself is a click on the backdrop: it closes the text sheet and the garage drawer, provided the press began on the backdrop too (a drag that ends there does not close). The menu and the lightbox cover the whole screen.
@@ -722,6 +740,80 @@ JT.ui.isDarkPhoto(img)              // Promise<boolean>: after the image loads, 
 ```
   Each link is the current address with only `preview` changed: the path, the other query parameters and the hash are kept. `aria-current="true"` on the current mode only. The `<span>` is there only when `JT.previewNote` is set. It is a small chip, collapsed by default; open or closed is remembered in `localStorage['jt.ribbon']`. It is drawn again when `JT.ready` resolves and on `JT.onChange`. While it is on the page `<html>` carries `has-ribbon`, which gives the footer 44px more bottom padding so the chip never sits on the footer's last line.
 
+### 8.11 Clips (`assets/js/watch.js`, `assets/css/watch.css`)
+
+Short vertical videos of the cars on the floor: a row on the home page, a button on the car page, a badge on the card, and one full-screen viewer. **The feature is dormant until a car has a clip**: with none, no page fetches `watch.js`, `watch.css` or any video, the home section stays `hidden` (no height), and every card is unchanged.
+
+**Data (jt.js).** A baked entry may carry `video:"<stem>.mp4"`; the files are `vid/<stem>.mp4` and its poster `vid/<stem>.jpg` (clip spec: README, checked by `tools/check.js` through `tools/lib/mp4.js`). The field rides through `fromBaked`, `mergeBaked` (a sheet row takes the clip of the baked entry it is matched to, by name or by its Photos cell) and `finalize`, like `focus` and `featured`, and is part of the change signature.
+
+```js
+JT.clip(car)          // { src: '/vid/<stem>.mp4', poster: '/vid/<stem>.jpg' }, or null (no clip, or not a plain *.mp4 file name).
+                      // In the local sample-cars preview the folder is /_preview/vid/ (the test clips).
+JT.watchList(cars)    // the cars the clips show, a new array: every car with a clip that is not sold, flagged (featured) cars
+                      // first, then by status (available, coming soon, deposit pending), lowest price first, then list order
+JT.loadScript(src)    // Promise<boolean>; a file already asked for is not asked for again (a failed one may be retried)
+JT.loadStyle(href)    // the same for a stylesheet
+JT.ui.loadWatch()     // Promise<JT.watch | null>: loads watch.css and watch.js (both stamped ?v= by the build) once
+```
+
+A page calls `JT.ui.loadWatch()` only when it has something to show (`home.js`: `JT.watchList` is not empty; `car.js`: this car has a clip and is not sold), and again on `JT.onChange`. Then:
+
+```js
+JT.watch.rail(section, cars)   // fills [data-watch-row] inside section with a tile per car and un-hides it; [] hides it again
+JT.watch.button(gallery, car)  // puts "Watch video" over the top right corner of the car page's stage; null (or a sold car) removes it
+JT.watch.open(slug)            // opens the viewer on JT.watchList(JT.inventory()), at that car; true when it opened
+JT.watch.sync()                // remakes an open viewer's slides when the list changed (watch.js runs it from JT.onChange)
+```
+
+**A tile** (home row; a swipe on a phone at about 62% of the screen, 280px at most; four across from 768px, five from 1100px):
+
+```html
+<li class="home-watch__item">
+  <button class="clip" type="button" data-watch-open="{slug}" aria-label="Watch the {car} video">
+    <span class="clip-frame"><img class="clip__poster" src="{poster}" alt="" loading="lazy" decoding="async">
+      <video class="clip__video" …></video><span class="clip__play" aria-hidden="true">{play}</span></span>
+    <span class="clip__name">{car}</span>
+    <span class="clip__line">{JT.ui.priceLine(car, { short: true }), numerals in .num}</span>
+  </button>
+</li>
+```
+
+The frame is 9:16 through `padding-top`, never through a flex or grid item's own `aspect-ratio` (the Safari card bug, 6.5). The tile most in view (60% or more of it on screen, the first one on a tie) plays, muted and inline, up to three passes, then rests on its play glyph; it starts again when it comes back into view. Every other tile shows its poster and holds no source. With reduced motion, or `navigator.connection.saveData`, the row shows posters only. A tap opens the viewer at that car.
+
+**The car page button:** `<button class="btn btn--secondary btn--sm watch-open" data-watch-car data-watch-open="{slug}">{play} Watch video</button>`, the first child of `[data-car-gallery]`, absolutely placed over the stage's top right corner (the counter is top left, the arrows at the sides; the phone text bar is at the bottom of the screen). Keyboard order: after the back link, before the stage. It is not a slide in the gallery: `car.js` draws the gallery exactly as before.
+
+**The viewer** is `<dialog class="watch" data-watch aria-label="Videos">`, built once, opened with `JT.ui.openDialog` (8.9: `has-modal`, focus return to the tile or button, Escape). Inside: the top bar, as wide as the clip's column (`[data-watch-pause]` "Pause", `[data-watch-sound]` "Sound", `[data-close]` "Close"), `.watch__steps` with `[data-watch-prev]` "Previous video" and `[data-watch-next]` "Next video" (displayed only with `(hover: hover) and (pointer: fine)`, hidden with one clip), `[data-watch-track]` (`tabindex="-1" autofocus`, so first focus is the strip and Space is free for play), and a visually hidden live region `[data-watch-status]` that says "Saved to your garage" / "Removed from your garage" (the page's toast is behind the dialog). The track is a vertical scroll-snap strip, one slide per car (`scroll-snap-stop: always`), so a finger swipe moves one car natively:
+
+```html
+<section class="watch__slide" aria-label="{car}">
+  <div class="watch__col">                                     <!-- the whole slide on a phone; a 9:16 column on a wide screen -->
+    <div class="watch__media clip-frame"><img class="clip__poster" …><video class="clip__video" …></video>
+      <span class="clip__play watch__play" aria-hidden="true">{play}</span></div>
+    <div class="watch__bar" aria-hidden="true"><i></i></div>     <!-- progress: scaleX(currentTime / duration) -->
+    <div class="watch__info">
+      <p class="watch__name">{car}</p>
+      [<p class="watch__status">{badgeHTML(car, { chip: true })}</p>   only when the status is not AVAILABLE]
+      <p class="watch__price">{priceLine(car, { short: true })}</p>
+      <div class="watch__actions">
+        <a class="btn btn--primary btn--sm watch__ask" href="{sms}" data-text-car="{slug}">{text} {carCta(car).label}</a>
+        <a class="btn btn--secondary btn--sm watch__more" href="{JT.carUrl(car)}">View details</a>
+        <button class="icon-btn watch__save" type="button" data-garage-toggle="{slug}" aria-pressed="…" aria-label="Save {car} to your garage">{save}</button>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+- **Moving:** a swipe (it counts once the strip rests on a slide, so a drag past halfway and back does not restart the clip); ArrowDown / PageDown and ArrowUp / PageUp; the two buttons. It wraps both ways; the step from the last clip to the first is made at once, others scroll smoothly when motion is welcome. When a clip ends the next one comes in (not with reduced motion: the clip then waits on its play glyph). After one full pass through the list, and at least three clips (one clip plays three times), the viewer rests on its play glyph: nothing loops for good. A tap, Pause, Space or a step starts it again.
+- **Focus:** when the slide on show changes, focus on one of the old slide's controls moves to the same control on the new slide (or to the strip), so the keys keep working. The keys are listened for on the document while the viewer is open, and ignored when another dialog (the text sheet) is over it.
+- **The list changes while it is open** (the sheet arrives, a car sells or leaves): `JT.watch.sync()`, run from `JT.onChange`, makes the slides again on the same car, or the one that took its place, and closes the viewer when no car with a clip is left.
+- **Playing:** the slide on show plays; every other slide is paused and `inert`. A tap on the picture, the Pause button, or Space (when focus is not on a button), pauses and plays. M turns the sound on and off. The sound starts off, holds while the viewer is open and goes back off when it closes. The tap (or M) that turns the sound on also plays and at once pauses every other clip in the viewer, unmuted, because Safari allows sound per video and only from a tap; so the next clip keeps the sound. A text control in the viewer stops the clip (the text sheet opens over the viewer at a desk; a phone goes to Messages).
+- **Words over the picture** sit on a dark wash (`.watch__media::after`) with a text shadow, so they read over any footage. The text control and the save button are the shared hooks (7, 8.4, 8.7); the save button's pressed state and the live region are its feedback (a toast would be behind the dialog).
+- **Size:** `100vh`, then `100dvh` where known; the top bar, the bar and the words keep inside the safe areas. Nothing overflows sideways at 320px.
+- **Closing** (the button, Escape, a link followed): every clip stops and gives back its source, the slides are removed, and the home row may play again.
+
+**Media rules**, for every `<video>` here: `muted` and `playsinline` set as attributes and properties (plus `webkit-playsinline`) before it has a source; no `controls`; `preload="none"`; `disablepictureinpicture`, `disableremoteplayback`; the poster set; `object-fit: cover`; `aria-hidden="true"` and out of the tab order (the button or slide around it carries the words). The source is in `data-watch-src` and goes into `src` only for the tile or slide on show, and in the viewer the next slide (`preload="auto"`); any other video has `src` removed and `load()` called, so a phone holds two decoders at most. One video plays on the page at a time. `visibilitychange` to hidden pauses all of them. Every `play()` promise is handled: a refusal with sound (`NotAllowedError`) falls back to muted (and the sound button shows off); any other failure leaves the sound as it is; a refusal muted (Low Power Mode, autoplay blocked) leaves the poster and the play glyph, and a tap plays. A clip that fails (`error`) keeps its poster, hides its glyph in the viewer and never stops a move to the next clip; a poster that fails is removed and the frame keeps its size and tone.
+
 ## 9. Do and do not
 
 **Do**
@@ -741,7 +833,7 @@ JT.ui.isDarkPhoto(img)              // Promise<boolean>: after the image loads, 
 - Do not use lot, bay or stock numbers.
 - Do not add `filter: blur`, `backdrop-filter`, CSS nesting, `@import` or another web font.
 - Do not round corners. The one exception is the home carousel's bays (`.home-reel .home-bay`, 14px, home page only), because the owner asked for it.
-- Do not leave anything looping. A loop a page needs (the home carousel: one car every 3.5s, sliding sideways; arrows `[data-home-prev]` / `[data-home-next]` only from 900px with a fine pointer; swipe and the Arrow keys move one car; `[data-home-reel]` is the row) runs only when motion is allowed, and stops while its element is off screen or the tab is hidden. It also carries a 44px Pause toggle (`aria-pressed`), stops for good on a touch or pen press in the stage, and stops after one full pass (WCAG 2.2.2).
+- Do not leave anything looping. A loop a page needs (the home carousel: one car every 3.5s, sliding sideways; arrows `[data-home-prev]` / `[data-home-next]` only from 900px with a fine pointer; swipe and the Arrow keys move one car; `[data-home-reel]` is the row) runs only when motion is allowed, and stops while its element is off screen or the tab is hidden. It also carries a 44px Pause toggle (`aria-pressed`), stops for good on a touch or pen press in the stage, and stops after one full pass (WCAG 2.2.2). The clips row (8.11) plays only the tile in view, muted, for three passes at most, never with reduced motion, and a tap on it opens the viewer, where the Pause button stops any clip and the clips rest after one pass.
 - Do not nest a button inside a link (the card shows the pattern: stretched link plus a sibling button).
 - Do not write "check back", a testimonial, or a statistic that is not computed from the data on screen.
 - Do not use `--c-silver-4` for words.

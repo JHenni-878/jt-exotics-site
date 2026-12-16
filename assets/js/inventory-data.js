@@ -15,6 +15,7 @@
  *   featured:true        pin it to the home page
  *   focus:"50% 65%"      where the first photo is centred when a card has to crop it (x% y%)
  *   slug:"2022-urus-white"   fix the car's link by hand; needed when two cars share a name
+ *   video:"m4csl.mp4"   a short vertical clip: vid/m4csl.mp4 with its poster vid/m4csl.jpg (see README)
  *
  * The first photo is the one cards and link previews use.
  * Public file: never put an owner's name, an owner's price or a client's details in here.

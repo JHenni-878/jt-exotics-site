@@ -38,6 +38,32 @@ Commit and push. Pages publishes in about a minute. The car's link is `https://j
 
 Remove a car for good: delete its entry and its photos, then build, check, push. Mark it sold: set the sheet's Status cell to `SOLD`; no code. A sold car keeps showing under Sold for as long as it has photos; a sold row with no photos is left off the site entirely (that is how the old board, parked as `SOLD` in the sheet, stays invisible).
 
+## Video clips
+A car can have one short vertical clip. Nothing about clips shows on the site until a car has one.
+```bash
+node tools/video.js "../photos/2023 BMW M4 CSL/m4csl.mp4" m4csl   # -> vid/m4csl.mp4 + its cover vid/m4csl.jpg
+```
+Paste the `video:"m4csl.mp4"` line it prints into the car's entry in `assets/js/inventory-data.js`, then build, check and push as for photos. Watch the clip start to finish first: no plates, house numbers, street or dealer signs, or phone numbers.
+
+What the tool does: it makes the clip 720 x 1280, upright (a phone video stored on its side is turned), H.264 with AAC sound, set to start playing before it has finished downloading, and strips every piece of hidden data (phones store where a video was filmed and the phone's model). The cover is the frame at 0.7 s; `--poster-at 2` picks another. `--start` and `--duration` cut a longer source down. It uses ffmpeg when that is installed and the Mac's own video tools (`tools/lib/clip.swift`) when it is not. It checks its own output and keeps nothing if the clip fails the spec. `node tools/lib/mp4.js <file>` checks any clip by hand.
+
+The clip spec (`tools/lib/mp4.js` enforces it, and `node tools/check.js` runs it on every clip in `vid/`):
+- MP4 file, H.264 video, AAC sound or none.
+- Vertical 9:16, 720 to 1080 px wide, stored upright.
+- 45 seconds at most; 10 to 20 is the sweet spot.
+- The index at the front of the file (fast start).
+- No location data, no camera or phone make and model.
+- 12 MB at most. Above 6 MB is flagged: it is slow on a phone on cellular.
+- A cover picture next to it with the same name: JPEG, 720 px wide.
+
+The tool refuses a source that is not vertical 9:16, a clip over 45 s (cut it with `--duration`), and a stem that already has a clip. **A replacement clip gets a new stem** (`m4csl2`), the same rule as photos, so browsers never show the old one. Delete the old files when the entry points at the new ones.
+
+A car's clip comes from its baked entry. If you fill the sheet's `Photos` cell for a car that has a clip, keep the baked entry's first photo first in that cell, or the row no longer matches the entry and the clip (with the pinned slug) drops off. When two unsold rows share one baked entry, only the first row gets the clip.
+
+A run of `tools/video.js` stopped with Ctrl-C keeps nothing. If one is ever killed outright, the next run clears its hidden leftovers, and `node tools/check.js` fails on any hidden file in `vid/` so it is never pushed.
+
+Where clips live and when to move them. The clips sit in this repo and GitHub Pages serves them. Its limits: 100 MB a file, about 1 GB for the whole published site, about 100 GB of traffic a month. The domain is DNS-only at Cloudflare (grey cloud), so Cloudflare does not cache anything and every play is Pages traffic. At 3 to 5 MB a clip that is room for a lot of plays, but the repo keeps every clip ever committed, even after it is deleted. Move clips off the repo at about 60 clips or 300 MB of clips, whichever comes first: put them in Cloudflare R2 behind a media subdomain (for example `media.jtexotics.co`) and point the site's clip address there.
+
 ## Change the site
 - Shared header, footer and `<head>`: `tools/partials/*.html`, stamped into every page by the build. Never edit them inside a page.
 - Design system and shared components: `assets/css/site.css`, `assets/js/ui.js`. How to use them: `docs/CONTRACT.md`.

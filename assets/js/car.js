@@ -436,9 +436,19 @@
     else el.grid.textContent = '';
   }
 
+  /* "Watch video" over a corner of the stage, for a car that has a clip and is not sold. watch.js draws the button
+   * and the viewer; they are only fetched when this car has a clip. The gallery itself is not touched. */
+  const gallery = $('[data-car-gallery]');
+  function drawWatch(c) {
+    if (!gallery) return;
+    if (!c || c.status === 'SOLD' || !JT.clip(c)) { if (JT.watch) JT.watch.button(gallery, null); return; }
+    ui.loadWatch().then(w => { if (w && car === c) safely(() => w.button(gallery, c)); });
+  }
+
   /* The list is in and this car is not on it. */
   function missing() {
     car = null;
+    safely(() => drawWatch(null));
     hide(el.top, true);
     hide(el.next, true);
     if (!gone) {
@@ -465,7 +475,7 @@
     hide(el.top, false);
     hide(el.next, false);
     if (el.top) el.top.classList.remove('car-top--waiting');
-    [drawName, drawGallery, drawBuy, drawFacts, drawNote, drawSheet, drawSimilar].forEach(draw => safely(() => draw(c)));
+    [drawName, drawGallery, drawBuy, drawFacts, drawNote, drawSheet, drawSimilar, drawWatch].forEach(draw => safely(() => draw(c)));
   }
 
   /* ---------------------------------------- wiring */

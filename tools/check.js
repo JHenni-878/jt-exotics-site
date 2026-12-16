@@ -12,6 +12,8 @@
  *   external     no third-party scripts; the only outside stylesheet is Google Fonts
  *   structure    every page has a title, description, viewport, language, link-preview image and at most one h1
  *   syntax       every script parses
+ *   video        every clip a car names is in vid/ with its poster, nothing else is in vid/, each clip meets the
+ *                clip spec (tools/lib/mp4.js), and the clips' labels carry no price
  *   build        the generated files are up to date (tools/build.js --check)
  */
 'use strict';
@@ -201,6 +203,129 @@ const data = exists(path.join(ROOT, 'assets/js/inventory-data.js')) ? read(path.
   const body = data.slice(data.indexOf('window.JT_BAKED'));
   const m = body.match(re);
   if (m) bad('privacy', 'assets/js/inventory-data.js', 'contains "' + m[0] + '", which reads like private deal information');
+});
+
+/* ---- clips: vid/<stem>.mp4 + vid/<stem>.jpg for every video:"<stem>.mp4" in the baked list ------- */
+/* With no video field and no vid/ folder there is nothing to look at, and nothing here is loaded. */
+(function checkClips() {
+  const vidDir = path.join(ROOT, 'vid');
+  const dataFile = path.join(ROOT, 'assets/js/inventory-data.js');
+  let baked = [];
+  try {
+    const sandbox = { window: {} };
+    require('vm').runInNewContext(read(dataFile), sandbox, { filename: dataFile });
+    baked = Array.isArray(sandbox.window.JT_BAKED) ? sandbox.window.JT_BAKED : [];
+  } catch (e) { return; }   // the build reports a broken inventory file
+  const named = {};
+  const listing = exists(vidDir) ? fs.readdirSync(vidDir) : [];
+  /* Exact names only: the Mac's disk ignores case, GitHub Pages does not. */
+  const has = (f, where) => {
+    if (listing.indexOf(f) >= 0) return true;
+    const near = listing.find(x => x.toLowerCase() === f.toLowerCase());
+    if (near) { named[near] = where; bad('video', where, 'names vid/' + f + ' but the file is vid/' + near + ' (the case must match exactly)'); }
+    else bad('video', where, (/\.jpg$/i.test(f) ? 'has no poster vid/' : 'names vid/') + f + (/\.jpg$/i.test(f) ? '' : ', which does not exist'));
+    return false;
+  };
+  baked.forEach((b, i) => {
+    if (!b || b.video === undefined || b.video === null || b.video === '') return;
+    const where = 'assets/js/inventory-data.js entry ' + (i + 1) + (b.car ? ' (' + b.car + ')' : '');
+    const file = String(b.video).trim();
+    if (!/^[a-z0-9][a-z0-9._-]*\.mp4$/i.test(file)) { bad('video', where, 'video must be a plain file name ending in .mp4, like "m4csl.mp4" (got "' + b.video + '")'); return; }
+    const poster = file.replace(/\.mp4$/i, '.jpg');
+    if (named[file]) bad('video', where, 'uses the clip ' + file + ', which ' + named[file] + ' already uses');
+    named[file] = where;
+    named[poster] = where;
+    has(file, where);
+    has(poster, where);
+  });
+  const files = listing.filter(f => f !== '.DS_Store');
+  files.forEach(f => {
+    if (f[0] === '.') bad('video', 'vid/' + f, 'is a hidden file (a stopped tools/video.js run leaves these behind); delete it, GitHub Pages would publish it');
+    else if (!named[f]) bad('video', 'vid/' + f, 'is not named by any car in inventory-data.js (remove it, or add video:"' + f.replace(/\.jpg$/i, '.mp4') + '" to its car)');
+  });
+  const clips = files.filter(f => /\.mp4$/i.test(f) && named[f]);
+  if (!clips.length) return;
+  let mp4 = null;
+  try { mp4 = require('./lib/mp4.js'); } catch (e) {
+    bad('video', 'tools/lib/mp4.js', 'is missing or does not load, so the ' + clips.length + ' clip(s) in vid/ cannot be checked: ' + String(e.message || e).split('\n')[0]);
+    return;
+  }
+  clips.forEach(f => {
+    const file = path.join(vidDir, f);
+    let r;
+    try { r = mp4.inspect(file); } catch (e) { bad('video', 'vid/' + f, 'could not be read: ' + e.message); return; }
+    if (!r || !r.ok) (r && r.problems && r.problems.length ? r.problems : ['does not meet the clip spec']).forEach(p => bad('video', 'vid/' + f, p));
+    else if (r.bytes > 6 * 1024 * 1024) warn('video', 'vid/' + f, 'is ' + (r.bytes / 1048576).toFixed(1) + ' MB; aim for 6 MB or less so it starts fast on a phone');
+    const poster = path.join(vidDir, f.replace(/\.mp4$/i, '.jpg'));
+    if (!exists(poster)) return;
+    const size = jpegWidthHeight(fs.readFileSync(poster));
+    const leak = jpegHiddenData(fs.readFileSync(poster));
+    if (leak) bad('video', 'vid/' + path.basename(poster), 'carries ' + leak + '; remake it with tools/video.js, which writes a clean poster');
+    if (!size) bad('video', 'vid/' + path.basename(poster), 'is not a JPEG');
+    else {
+      if (size[0] !== 720) bad('video', 'vid/' + path.basename(poster), 'is ' + size[0] + ' px wide; a poster is 720 px wide');
+      if (r && r.width && r.height && Math.abs(size[1] / size[0] - r.height / r.width) > 0.02) {
+        bad('video', 'vid/' + path.basename(poster), 'is ' + size[0] + 'x' + size[1] + ', not the shape of its clip (' + r.width + 'x' + r.height + ')');
+      }
+    }
+  });
+})();
+/* [width, height] of a JPEG, or null when it is not one. */
+function jpegWidthHeight(buf) {
+  if (buf.length < 4 || buf[0] !== 0xFF || buf[1] !== 0xD8) return null;
+  let i = 2;
+  while (i + 9 < buf.length) {
+    if (buf[i] !== 0xFF) { i++; continue; }
+    const m = buf[i + 1];
+    if (m === 0xFF) { i++; continue; }
+    if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+    if (m === 0xD9 || m === 0xDA) break;
+    if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+}
+/* "location data" or "camera make/model" when a JPEG's EXIF (or XMP) holds them, else null. */
+function jpegHiddenData(buf) {
+  if (buf.length < 4 || buf[0] !== 0xFF || buf[1] !== 0xD8) return null;
+  const found = [];
+  let i = 2;
+  while (i + 4 < buf.length) {
+    if (buf[i] !== 0xFF) { i++; continue; }
+    const m = buf[i + 1];
+    if (m === 0xFF) { i++; continue; }
+    if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+    if (m === 0xD9 || m === 0xDA) break;
+    const len = buf.readUInt16BE(i + 2), seg = buf.subarray(i + 4, Math.min(buf.length, i + 2 + len));
+    if (m === 0xE1 && seg.subarray(0, 6).toString('latin1') === 'Exif\0\0') {
+      try {
+        const t = seg.subarray(6), le = t.toString('latin1', 0, 2) === 'II';
+        const u16 = o => (le ? t.readUInt16LE(o) : t.readUInt16BE(o)), u32 = o => (le ? t.readUInt32LE(o) : t.readUInt32BE(o));
+        const ifd = u32(4), n = u16(ifd);
+        for (let k = 0; k < n; k++) {
+          const tag = u16(ifd + 2 + k * 12);
+          if (tag === 0x8825) found.push('location data');
+          if (tag === 0x010F || tag === 0x0110) found.push('camera make/model');
+        }
+      } catch (e) { /* a short or odd EXIF block: nothing more to read */ }
+    } else if (m === 0xE1) {
+      const x = seg.toString('latin1');
+      if (/exif:GPS|GPSLatitude|GPSLongitude/.test(x)) found.push('location data');
+      if (/tiff:Make|tiff:Model/.test(x)) found.push('camera make/model');
+    }
+    i += 2 + len;
+  }
+  return found.length ? Array.from(new Set(found)).join(' and ') : null;
+}
+/* The clips' own words (labels, aria labels) are fixed text: a price there would be typed, not from the data. */
+['assets/js/watch.js', 'assets/css/watch.css'].forEach(n => {
+  const f = path.join(ROOT, n);
+  if (!exists(f)) return;
+  const code = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+  (code.match(/(['"`])(?:(?!\1)[^\\\n]|\\.)*\1/g) || []).forEach(str => {
+    const m = str.match(/\$\s?\d[\d,.]*\s?[kK]?/);
+    if (m) bad('video', n, 'has a price typed into a label (' + m[0] + '). Prices come from the inventory data only.');
+  });
 });
 
 /* ---- scripts parse --------------------------------------------------------------------------- */
