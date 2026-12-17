@@ -99,7 +99,7 @@ What each page part is built from (the arrangement is the page's CSS; the pieces
 | Empty floor | the stage as `.bay.bay--open` with a `.bay__placard`, then `.card-grid.card-grid--short` of prompts (the home page's featured grid shows the same six prompts when its one car is already on the stage) |
 | Inventory filters | `.sticky-bar` > `.tabs`; `.range` twice; `.search`; a `.select.input--sm` for the sort; the count line as `.label` |
 | Filter or tab comes up empty | `.bay.empty` |
-| Car page | the `h1.title` with the year over the name (`.title__year`); a `.bay` stage + `.floor` (a car with a clip has the clip's slide second, 8.11); `.segments` and a `.num` counter; `.price--lg` in a `.price-box`; `.fine`; `.facts`; the car button `.btn--primary.btn--block`; `.steps`; `.card-grid--rail` |
+| Car page | the `h1.title` with the year over the name (`.title__year`); a `.bay` stage + `.floor` (a car with a clip has the clip's slide last, 8.11); `.segments` and a `.num` counter; `.price--lg` in a `.price-box`; `.fine`; `.facts`; the car button `.btn--primary.btn--block`; `.steps`; `.card-grid--rail` |
 | Request form, ready message | `.slip` with `.field`s inside |
 | A closing call, a page that is only a message (404, a car that is off the board) | `.bay.bay--open.bay--sign` > `.sign` (6.10) |
 
@@ -783,7 +783,7 @@ The frame is 9:16 through `padding-top`, never through a flex or grid item's own
 
 **The car page button:** `<button class="btn btn--secondary btn--sm watch-open" data-watch-car data-watch-open="{slug}">{play} Watch video</button>`, the first child of `[data-car-gallery]`, absolutely placed over the stage's top right corner (the counter is top left, the arrows at the sides; the phone text bar is at the bottom of the screen). Keyboard order: after the back link, before the stage. It stays when the stage has the video slide too.
 
-**The car page's video slide.** When the car has a clip, is not sold (the button's rule) and has at least one photo, `car.js` puts one more slide on its stage, second, right after the first photo. With no photo the stage stays the "Photos coming" one. `car.js` draws it itself, so it never waits for `watch.js` or `watch.css` (its style is in `car.css`):
+**The car page's video slide.** When the car has a clip, is not sold (the button's rule) and has at least one photo, `car.js` puts one more slide on its stage, last, after every photo (Jude, Dec 16 2026: buyers swipe through all the photos, then get the video). With no photo the stage stays the "Photos coming" one. `car.js` draws it itself, so it never waits for `watch.js` or `watch.css` (its style is in `car.css`):
 
 ```html
 <button class="car-slide car-slide--clip" type="button" data-car-video aria-label="Watch the {car} video">

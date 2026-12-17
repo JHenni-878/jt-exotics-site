@@ -322,24 +322,28 @@ const CLIP_SLIDE = '<button class="car-slide car-slide--clip" type="button" data
 const CLIP_THUMB = '<button class="bay bay--available car-thumb car-thumb--clip" type="button" data-car-go="1" style="--ar:0.8000" aria-label="Video">' + CLIP_PLATE + '</button>';
 const THREE = ['stw-1.jpg', 'stt-1.jpg', 'stt-2.jpg'];
 
-test('stage: the video slide stands second, right after the first photo, for a car with a clip that is not sold', () => {
-  eq(stage.orderOf(staged({ video: 'clip.mp4', photos: THREE })), [0, VIDEO, 1, 2]);
+test('stage: the video slide stands last, after every photo, for a car with a clip that is not sold', () => {
+  eq(stage.orderOf(staged({ video: 'clip.mp4', photos: THREE })), [0, 1, 2, VIDEO]);
   eq(stage.orderOf(staged({ video: 'clip.mp4', photos: ['stt-1.jpg'] })), [0, VIDEO]);
-  ['PENDING', 'COMING SOON'].forEach(s => eq(stage.orderOf(staged({ status: s, video: 'clip.mp4' })), [0, VIDEO, 1]));
+  ['PENDING', 'COMING SOON'].forEach(s => eq(stage.orderOf(staged({ status: s, video: 'clip.mp4' })), [0, 1, VIDEO]));
   eq(stage.orderOf(staged({ video: 'clip.mp4', photos: [] })), []);       // no photo: the stage stays "Photos coming"
   eq(stage.orderOf(staged({ video: '../clip.mp4' })), [0, 1]);            // not a plain clip name: no clip, no slide
   eq(stage.orderOf(staged({})), [0, 1]);
 });
 test('stage: the video slide is a button with the poster and the play glyph, spoken as "Watch the {car} video"', () => {
-  const d = draw(staged({ video: 'clip.mp4' }), false), at = TRACK.indexOf('<div class="car-view">', 1);
-  // the photos' slides are exactly as before (still "photo i of 2"); the video's view goes in between
-  eq(d.track, TRACK.slice(0, at) + '<div class="car-view">' + CLIP_SLIDE + '</div>' + TRACK.slice(at));
-  eq(d.track.match(/data-car-(open="\d"|video)/g), ['data-car-open="0"', 'data-car-video', 'data-car-open="1"']);
-  // beside a tall first photo on the wide stage it shares the first view, so its poster loads at once
-  const pair = draw(staged({ video: 'clip.mp4', photos: ['stt-1.jpg', 'stw-1.jpg'] }), true);
-  eq(pair.views, [[0, 1], [2]]);
+  const d = draw(staged({ video: 'clip.mp4' }), false);
+  // the photos' slides are exactly as before (still "photo i of 2"); the video's view comes after them
+  eq(d.track, TRACK + '<div class="car-view">' + CLIP_SLIDE + '</div>');
+  eq(d.track.match(/data-car-(open="\d"|video)/g), ['data-car-open="0"', 'data-car-open="1"', 'data-car-video']);
+  // a car with one tall photo: on the wide stage the video shares the first view with it, so its poster loads at once
+  const pair = draw(staged({ video: 'clip.mp4', photos: ['stt-1.jpg'] }), true);
+  eq(pair.views, [[0, 1]]);
   assert.ok(pair.track.indexOf('<div class="car-view car-view--pair">') === 0, 'first view is a pair');
   assert.ok(pair.track.indexOf('<img class="car-clip__poster" src="/vid/clip.jpg" alt="" decoding="async">') > 0, 'poster loads at once');
+  // after a wide last photo it stands alone in the last view, and its poster waits
+  const alone = draw(staged({ video: 'clip.mp4', photos: ['stt-1.jpg', 'stw-1.jpg'] }), true);
+  eq(alone.views, [[0], [1], [2]]);
+  assert.ok(alone.track.indexOf('<img class="car-clip__poster" src="/vid/clip.jpg" alt="" loading="lazy" decoding="async">') > 0, 'poster waits');
 });
 test('stage: drawn before the sheet is in, the video slide holds its place but not its poster (the car may be sold)', () => {
   const c = staged({ video: 'clip.mp4', photos: ['stt-1.jpg', 'stw-1.jpg'] }), order = stage.orderOf(c), views = stage.viewsOf(stage.ratiosOf(c, order));
@@ -371,15 +375,15 @@ test('stage: a sold car with a clip gets no video slide: the markup of the same 
 });
 test('stage: slides and photo numbers map both ways (the lightbox and alt text count photos only)', () => {
   const c = staged({ video: 'clip.mp4', photos: THREE }), order = stage.orderOf(c);
-  eq([0, 1, 2, 3].map(k => order[k]), [0, VIDEO, 1, 2]);                      // slide -> photo
-  eq([0, 1, 2].map(i => stage.stageAt(order, i)), [0, 2, 3]);                // photo -> slide
+  eq([0, 1, 2, 3].map(k => order[k]), [0, 1, 2, VIDEO]);                      // slide -> photo
+  eq([0, 1, 2].map(i => stage.stageAt(order, i)), [0, 1, 2]);                // photo -> slide
   order.forEach((i, k) => { if (i !== VIDEO) eq(stage.stageAt(order, i), k); });
-  // photo 2 is slide 3 and opens the lightbox at photo 2; the lightbox closing on photo 3 brings slide 4 back
-  eq(draw(c, false).track.match(/data-car-(open="\d"|video)/g), ['data-car-open="0"', 'data-car-video', 'data-car-open="1"', 'data-car-open="2"']);
-  eq(stage.stageAt(order, 2) + 1, 4);
+  // every photo is the slide of its own number; the video is slide 4, and the lightbox closing on photo 3 brings slide 3 back
+  eq(draw(c, false).track.match(/data-car-(open="\d"|video)/g), ['data-car-open="0"', 'data-car-open="1"', 'data-car-open="2"', 'data-car-video']);
+  eq(stage.stageAt(order, 2) + 1, 3);
   eq(draw(c, false).track.match(/photo \d of \d/g), ['photo 1 of 3', 'photo 2 of 3', 'photo 3 of 3']);
   // a photo past the end means the last photo (the stage always clamped); with no clip the numbers are the same
-  eq(stage.stageAt(order, 9), 3);
+  eq(stage.stageAt(order, 9), 2);
   eq([0, 1, 2, 9].map(i => stage.stageAt(stage.orderOf(staged({ photos: THREE })), i)), [0, 1, 2, 2]);
   eq(stage.stageAt([0, VIDEO], 4), 0); eq(stage.stageAt([], 0), 0);
 });
@@ -392,18 +396,18 @@ test('stage: the counter counts every slide, the video included', () => {
   eq(stage.countText([0], stage.orderOf(staged({ photos: THREE })).length), '1 / 3');
 });
 test('stage: to the shape logic the clip is a 4:5 photo, its own shape on a phone and a tall one on the wide stage', () => {
-  const wideFirst = staged({ video: 'clip.mp4', photos: ['stw-1.jpg', 'stt-2.jpg', 'stw-1.jpg'] });
-  const ratios = stage.ratiosOf(wideFirst, stage.orderOf(wideFirst));
-  eq(ratios, [1.5, 0.8, 0.75, 1.5]);
-  eq(stage.shapesOf(ratios, 0), [1.5, 0.8, 0.75, 1.5]);
-  eq(stage.viewsOf(ratios), [[0], [1, 2], [3]]);                         // beside the tall photo after it
-  eq(stage.viewsOf(stage.ratiosOf(staged({ video: 'clip.mp4', photos: THREE }), [0, VIDEO, 1, 2])), [[0], [1, 2], [3]]);
+  const tallLast = staged({ video: 'clip.mp4', photos: ['stw-1.jpg', 'stw-1.jpg', 'stt-2.jpg'] });
+  const ratios = stage.ratiosOf(tallLast, stage.orderOf(tallLast));
+  eq(ratios, [1.5, 1.5, 0.75, 0.8]);
+  eq(stage.shapesOf(ratios, 0), [1.5, 1.5, 0.75, 0.8]);
+  eq(stage.viewsOf(ratios), [[0], [1], [2, 3]]);                         // beside the tall photo before it
+  eq(stage.viewsOf(stage.ratiosOf(staged({ video: 'clip.mp4', photos: THREE }), [0, 1, 2, VIDEO])), [[0], [1, 2], [3]]);   // two tall photos pair up; the clip has the last view alone
   eq(stage.viewsOf([0.75, 0.8, 1.5]), [[0, 1], [2]]);                    // beside a tall first photo
   eq(stage.viewsOf([1.5, 0.8, 1.5]), [[0], [1], [2]]);                   // alone between wide photos
 });
 test('stage: one thumbnail per slide; the clip\'s is its poster with a small glyph, labelled "Video"', () => {
-  const d = draw(staged({ video: 'clip.mp4' }), true), at = STRIP.indexOf('<button', 1);
-  eq(d.strip, STRIP.slice(0, at) + CLIP_THUMB + STRIP.slice(at).replace('data-car-go="1"', 'data-car-go="2"'));
+  const d = draw(staged({ video: 'clip.mp4' }), true);
+  eq(d.strip, STRIP + CLIP_THUMB.replace('data-car-go="1"', 'data-car-go="2"'));
   // one photo and a clip are two slides, so the strip shows
   eq(draw(staged({ video: 'clip.mp4', photos: ['stt-1.jpg'] }), true).strip.match(/aria-label="[^"]*"/g), ['aria-label="Photo 1 of 1"', 'aria-label="Video"']);
 });

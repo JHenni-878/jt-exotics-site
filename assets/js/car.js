@@ -44,12 +44,12 @@
         (o.eager ? (o.first ? ' fetchpriority="high"' : '') : ' loading="lazy"') + ' decoding="async"></span>';
     }
 
-    /* What stands on the stage, in order: every photo as its index, and the clip (VIDEO) second, right after the
-     * first photo, when the car has one and is not sold (the rule the Watch video button follows). A car with no
-     * photo gets no video slide: its stage stays the "Photos coming" one. */
+    /* What stands on the stage, in order: every photo as its index, and the clip (VIDEO) last, after every photo,
+     * when the car has one and is not sold (the rule the Watch video button follows). A car with no photo gets no
+     * video slide: its stage stays the "Photos coming" one. */
     function orderOf(c) {
       const order = c.photos.map((file, i) => i);
-      if (order.length && c.status !== 'SOLD' && JT.clip(c)) order.splice(1, 0, VIDEO);
+      if (order.length && c.status !== 'SOLD' && JT.clip(c)) order.push(VIDEO);
       return order;
     }
     /* Photos keep their own numbers (alt text, thumbnails, the lightbox); the stage counts slides. Slide k shows
