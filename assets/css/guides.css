@@ -1,0 +1,36 @@
+/* Guides: the list at /guides/ and each guide at /guides/<slug>/ (pages written by tools/build.js from tools/guides/*.md). */
+
+.guide__wrap { max-width: 52rem; }
+.guide__head { margin-bottom: var(--s-6); }
+.guide__title { font-size: var(--fs-d2); line-height: var(--lh-tight); }
+.guide__crumb { color: inherit; text-decoration: none; }
+.guide__crumb:hover { color: var(--c-silver-1); }
+.guide__date { margin-top: var(--s-1); }
+
+/* The guide's own words: a reading column, in the site's text face. */
+.guide__body { max-width: 38em; font-size: 1.0625rem; line-height: 1.65; color: var(--c-silver-2); }
+.guide__body > * + * { margin-top: var(--s-4); }
+.guide__body h2 {
+  position: relative; margin-top: var(--s-7); padding-top: var(--s-5);
+  font: 600 1.375rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1);
+}
+.guide__body h2::before { content: ""; position: absolute; left: 0; top: 0; width: 48px; height: 12px; background: var(--lamp-mark); }
+.guide__body h3 { margin-top: var(--s-6); font: 600 1.125rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
+.guide__body h2 + *, .guide__body h3 + * { margin-top: var(--s-3); }
+.guide__body strong { color: var(--c-silver-1); font-weight: 600; }
+.guide__body ul, .guide__body ol { padding-left: 1.25em; }
+.guide__body ul { list-style: disc; }
+.guide__body ol { list-style: decimal; }
+.guide__body li + li { margin-top: var(--s-2); }
+.guide__body li::marker { color: var(--c-silver-4); }
+.guide__body h2[id], .guide__body h3[id] { scroll-margin-top: calc(var(--header-h) + var(--s-5)); }
+
+/* The list of guides (the /guides/ page, and "More guides" under a guide). */
+.guide-list { border-top: 1px solid var(--c-line); }
+.guide-item { border-bottom: 1px solid var(--c-line); }
+.guide-item__link { display: grid; gap: var(--s-2); padding: var(--s-5) 0; color: inherit; text-decoration: none; }
+.guide-item__title { font: 600 1.25rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
+.guide-item__link p:last-child { max-width: 38em; color: var(--c-silver-2); }
+.guide-item__link:hover .guide-item__title, .guide-item__link:focus-visible .guide-item__title { text-decoration: underline; text-decoration-color: var(--c-line-strong); }
+.guide-empty { padding: var(--s-5) 0; color: var(--c-silver-2); }
+.guide-more__head { margin-bottom: var(--s-4); }

@@ -13,6 +13,8 @@ The public website for JT Exotics, an independent vehicle-leasing intermediary. 
 | `/cars/?c=<slug>` | `cars/index.html` | The same page for a car that is in the sheet but not built yet |
 | `/how-it-works/` | `how-it-works/index.html` | How lease-to-own works, and the questions people ask |
 | `/request/` | `request/index.html` | Request a vehicle (builds a text message; nothing is sent to a server) |
+| `/guides/` | `guides/index.html` | The list of guides (written by the build) |
+| `/guides/<slug>/` | generated | One page per guide, from `tools/guides/<slug>.md` |
 | any other address | `404.html` | Not found (also forwards old car links) |
 
 ## Where the cars come from
@@ -37,6 +39,15 @@ node tools/check.js      # must pass before every push
 Commit and push. Pages publishes in about a minute. The car's link is `https://jtexotics.co/cars/<slug>/` (the build prints it).
 
 Remove a car for good: delete its entry and its photos, then build, check, push. Mark it sold: set the sheet's Status cell to `SOLD`; no code. A sold car keeps showing under Sold for as long as it has photos; a sold row with no photos is left off the site entirely (that is how the old board, parked as `SOLD` in the sheet, stays invisible).
+
+## Guides and Google
+The site is open to Google (no `noindex` since Dec 17 2026, except on `404.html` and the `cars/index.html` template). The build writes `sitemap.xml` (every page, every car, every guide); `robots.txt` points Google to it.
+
+A guide is a Markdown file in `tools/guides/<slug>.md` (the format is at the top of `tools/lib/md.js`): a title, a description, a date and a kicker between `---` lines, then the text. The build turns each one into `/guides/<slug>/`, lists it on `/guides/` and under "More guides", and adds it to the sitemap. Remove the file and the page goes at the next build.
+```bash
+node tools/guide-lint.js tools/guides/<slug>.md   # wording, prices, links, length; with no file it checks every guide
+```
+A guide follows the same wording rules as every page (they live in `tools/lib/rules.js`): no dollar amounts, no buyout math, none of the banned words. The full writing brief is kept privately with the drafts.
 
 ## Video clips
 A car can have one short vertical clip. Nothing about clips shows on the site until a car has one. Once it does (and while it is not sold), the clip is in the home page's "In motion" row, a Video badge sits on the car's card, and the car's own page has a "Watch video" button over the photos and the clip's cover as the last slide, after its photos; either opens the full-screen viewer.
@@ -78,4 +89,4 @@ node tools/serve.js      # http://127.0.0.1:8765/, this computer only
 It answers the way GitHub Pages does: an unknown address gets `404.html` at any depth, and nothing is cached. (Any static server shows the pages, but most answer a missing address with their own error page, so old car links and the 404 page cannot be tried there.) On localhost only, a small ribbon switches the data: **Sample cars** (`?preview=demo`, needs the git-ignored `_preview/` folder), **No photos** (`?preview=bare`, the sample cars with their photos taken away), **Empty** (`?preview=empty`), **New cars** (`?preview=baked`, only what is in `inventory-data.js`), **Live sheet** (`?preview=live`, exactly what the public site does). None of that code runs on the real domain.
 
 ## Rules the checker enforces
-`node tools/check.js` fails when: a page loses its `noindex` tag (it stays until the lease-facilitator licence is filed); a word the business must not use about itself appears; any phone number but the business line appears; a price is typed into a page instead of coming from the data; a local link or file is missing; a clip is missing, off the spec, or its car's `silent:true` does not match whether it has sound; the local-only `_preview/` data is tracked or referenced; a third-party script is loaded; a script does not parse; the tests fail; or the build is out of date.
+`node tools/check.js` fails when: a page carries `noindex` (only `404.html` and the `cars/index.html` template must), `robots.txt` stops naming the sitemap, or `sitemap.xml` leaves out a page or lists one that does not exist; a word the business must not use about itself appears; any phone number but the business line appears; a price is typed into a page instead of coming from the data; a local link or file is missing; a clip is missing, off the spec, or its car's `silent:true` does not match whether it has sound; the local-only `_preview/` data is tracked or referenced; a third-party script is loaded (Cloudflare's visitor-stats beacon is the one exception); a script does not parse; the tests fail; or the build is out of date.

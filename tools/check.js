@@ -3,13 +3,16 @@
  * Exits 1 if any rule that must never break is broken. No dependencies.
  *
  * Rules (each one exists because breaking it costs money, privacy or credibility):
- *   noindex      every page carries the noindex tag (it stays until the lease-facilitator licence is filed)
+ *   index        Google may list every page: no page carries noindex but the 404 page and cars/index.html (the
+ *                template for a car that is only in the sheet), which must; robots.txt allows the site and names
+ *                the sitemap; sitemap.xml lists every listable page and nothing that does not exist
+ *                (noindex came off on Dec 17 2026, Jude's call)
  *   wording      none of the words the business must not use about itself appear anywhere that is served
  *   phone        the only phone number on the site is the business line
  *   prices       no price is typed into a page: prices only ever come from the inventory data
  *   links        every local link, script, stylesheet and image a page points at exists
  *   preview      the local-only sample data (_preview/) is not tracked and not referenced by pages
- *   external     no third-party scripts; the only outside stylesheet is Google Fonts
+ *   external     no third-party scripts but Cloudflare's visitor-stats beacon; the only outside stylesheet is Google Fonts
  *   structure    every page has a title, description, viewport, language, link-preview image and at most one h1
  *   syntax       every script parses
  *   video        every clip a car names is in vid/ with its poster, nothing else is in vid/, each clip meets the
@@ -48,11 +51,7 @@ const textFiles = served.filter(f => /\.(html|js|css|json|txt|xml|webmanifest|sv
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
 /* ---- wording ------------------------------------------------------------------------------- */
-const BANNED = [/\blicensed\b/i, /\bauthori[sz]ed\b/i, /\bguaranteed\b/i, /\bapproved\b/i, /\bdealerships?\b/i, /\bdealers?\b/i,
-  /\bfinanc/i, /\blenders?\b/i, /\bloans?\b/i];
-/* The sentences where a banned word is about someone else, not JT Exotics (Revision 1, How It Works):
- * "Who it's not for" (a dealership) and option 3 (no loan to pay off). */
-const NOT_US = [/a dealership will give you/gi, /No loan to pay off/g];
+const { BANNED, NOT_US, OURS, PHONE } = require('./lib/rules');
 textFiles.forEach(f => {
   const text = read(f);
   text.split('\n').forEach((line, i) => {
@@ -62,8 +61,6 @@ textFiles.forEach(f => {
 });
 
 /* ---- phone --------------------------------------------------------------------------------- */
-const OURS = '8329956761';
-const PHONE = /(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.-])\d{3}[\s.-]\d{4}\b|\+1\d{10}\b|(?:tel|sms):\+?\d{7,}/g;
 textFiles.forEach(f => {
   const text = read(f);
   let m;
@@ -107,7 +104,9 @@ function checkUrl(url, file, kind) {
     }
     if (/github\.io$/.test(host)) { bad('links', file, 'points at the github.io address, which must never be shared'); return; }
     const fontHost = host === 'fonts.googleapis.com' || host === 'fonts.gstatic.com';
-    if (kind === 'script') bad('external', file, 'loads a script from ' + host);
+    /* Cloudflare Web Analytics: visitor counts with no cookies, set up in the Cloudflare account that holds the domain. */
+    const beacon = host === 'static.cloudflareinsights.com' && /^\/beacon\.min\.js$/.test(new URL(url.replace(/^\/\//, 'https://')).pathname);
+    if (kind === 'script' && !beacon) bad('external', file, 'loads a script from ' + host);
     else if (kind === 'style' && !fontHost) bad('external', file, 'loads a stylesheet from ' + host);
     else if (kind === 'img') bad('external', file, 'loads an image from ' + host);
     else if (kind === 'a' && !/(^|\.)instagram\.com$|^ig\.me$/.test(host)) warn('external', file, 'links out to ' + host);
@@ -118,10 +117,15 @@ function checkUrl(url, file, kind) {
   if (!resolveLocal(url)) bad('links', file, url + ' does not exist');
 }
 
+/* The pages Google must never list: the not-found page, and the template a sheet-only car is shown in. */
+const UNLISTED = new Set(['404.html', 'cars/index.html']);
+
 pages.forEach(f => {
   const name = rel(f);
   const html = read(f);
-  if (!/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex[^"']*["']/i.test(html)) bad('noindex', name, 'is missing <meta name="robots" content="noindex, nofollow">');
+  const hidden = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex[^"']*["']/i.test(html);
+  if (UNLISTED.has(name) && !hidden) bad('index', name, 'must carry <meta name="robots" content="noindex"> (Google should never list it)');
+  if (!UNLISTED.has(name) && hidden) bad('index', name, 'carries noindex, so Google will never list it. Take it out (the site is open to Google since Dec 17 2026)');
   if (!/<html[^>]*\slang=/i.test(html)) bad('structure', name, 'has no lang attribute on <html>');
   if (!/<title>[^<]+<\/title>/i.test(html)) bad('structure', name, 'has no <title>');
   if (!/<meta\s+name=["']viewport["']/i.test(html)) bad('structure', name, 'has no viewport tag');
@@ -169,6 +173,32 @@ pages.forEach(f => {
   const og = html.match(/<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/i);
   if (og) { if (!/^https:\/\/jtexotics\.co\//.test(og[1])) bad('structure', name, 'og:image must be a full https://jtexotics.co/ address'); else checkUrl(og[1], name, 'asset'); }
 });
+
+/* ---- robots.txt + sitemap.xml ----------------------------------------------------------------- */
+(function checkIndex() {
+  const robotsFile = path.join(ROOT, 'robots.txt');
+  if (!exists(robotsFile)) bad('index', 'robots.txt', 'is missing');
+  else {
+    const robots = read(robotsFile);
+    if (/^\s*Disallow:\s*\/\s*$/im.test(robots)) bad('index', 'robots.txt', 'blocks the whole site (Disallow: /)');
+    if (!/^\s*Sitemap:\s*https:\/\/jtexotics\.co\/sitemap\.xml\s*$/im.test(robots)) bad('index', 'robots.txt', 'must name the sitemap: Sitemap: https://jtexotics.co/sitemap.xml');
+  }
+  const mapFile = path.join(ROOT, 'sitemap.xml');
+  if (!exists(mapFile)) { bad('index', 'sitemap.xml', 'is missing (node tools/build.js writes it)'); return; }
+  const locs = (read(mapFile).match(/<loc>[^<]+<\/loc>/g) || []).map(l => l.replace(/<\/?loc>/g, ''));
+  const listed = new Set();
+  locs.forEach(u => {
+    if (!/^https:\/\/jtexotics\.co\//.test(u)) { bad('index', 'sitemap.xml', 'lists an address off the site: ' + u); return; }
+    const p = u.replace(/^https:\/\/jtexotics\.co/, '');
+    listed.add(p);
+    if (!resolveLocal(p)) bad('index', 'sitemap.xml', 'lists ' + u + ', which does not exist');
+    else if (UNLISTED.has(rel(path.join(ROOT, p, /\/$/.test(p) ? 'index.html' : '')))) bad('index', 'sitemap.xml', 'lists ' + u + ', which Google must not list');
+  });
+  pages.map(rel).filter(n => /(^|\/)index\.html$/.test(n) && !UNLISTED.has(n)).forEach(n => {
+    const p = '/' + n.replace(/index\.html$/, '');
+    if (!listed.has(p)) bad('index', 'sitemap.xml', 'leaves out ' + p + ' (run: node tools/build.js)');
+  });
+})();
 
 /* ---- stylesheets: url() references --------------------------------------------------------- */
 served.filter(f => /\.css$/i.test(f)).forEach(f => {
