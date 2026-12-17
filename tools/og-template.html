@@ -13,6 +13,7 @@
     ?name=<car>&photo=../img/<file>            a car's card      ->  assets/og/<slug>.jpg
         &focus=<x% y%>                         optional: the part of a tall photo to keep when 5% of it is trimmed
         &kind=sale                             optional: the car is for sale only, so the lease line is not shown
+        &kind=lease                            optional: a lease with no buyout, so the card says "Lease", not "Lease-to-own"
 
   Rules: never a price, never a status (the picture is drawn once and the board changes daily).
   Every word comes from COPY.md. The query is read only when the file is opened from disk or
@@ -267,6 +268,7 @@ img, svg { display: block; }
   });
   var word = nameEl.querySelectorAll('span');
   if (q.get('kind') === 'sale') { fact[0].textContent = 'For sale'; fact[1].textContent = 'Text us'; }
+  else if (q.get('kind') === 'lease') fact[0].textContent = 'Lease';
   $('pitch').hidden = true;
   car.hidden = false;
 

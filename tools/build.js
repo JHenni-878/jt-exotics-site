@@ -307,12 +307,18 @@ function stampFloor(html, clear) {
 }
 
 /* ------------------------------------------------------------------ 6. one page per car */
+/* A lease with no buyout: the owner sells nothing at the end, so the car is a lease, not lease-to-own. */
+function leaseOnly(car) { return !car.sale && /lease only/i.test(String(car.term || '')); }
+
 function carMeta(car, ogUrl) {
   const title = car.car + ' — JT Exotics';
-  /* car.sale, the same test the link-preview card uses: a for-sale-only car reads as one whatever its status. */
+  /* car.sale, the same test the link-preview card uses: a for-sale-only car reads as one whatever its status.
+   * A car whose term says "Lease only" has no buyout, so it is never called lease-to-own (leaseOnly, below). */
   const desc = car.sale
     ? car.car + ', for sale through JT Exotics. Call or text 832-995-6761.'
-    : car.car + ', lease-to-own with JT Exotics. No credit check. No income check. Call or text 832-995-6761.';
+    : leaseOnly(car)
+      ? car.car + ', a lease through JT Exotics. No credit check. No income check. Call or text 832-995-6761.'
+      : car.car + ', lease-to-own with JT Exotics. No credit check. No income check. Call or text 832-995-6761.';
   const url = SITE_URL + '/cars/' + car.slug + '/';
   return [
     '<title>' + escHtml(title) + '</title>',
@@ -394,8 +400,8 @@ function buildOg(cars) {
     const st = fs.statSync(path.join(ROOT, 'img', photo));
     jobs.push({
       slug: car.slug,
-      key: sha([car.car, photo, st.size, car.focus, tplHash].join('|') + (car.sale ? '|sale' : ''), 12),
-      query: '?name=' + encodeURIComponent(car.car) + '&photo=' + encodeURIComponent('../img/' + photo) + (car.focus ? '&focus=' + encodeURIComponent(car.focus) : '') + (car.sale ? '&kind=sale' : '')
+      key: sha([car.car, photo, st.size, car.focus, tplHash].join('|') + (car.sale ? '|sale' : leaseOnly(car) ? '|lease' : ''), 12),
+      query: '?name=' + encodeURIComponent(car.car) + '&photo=' + encodeURIComponent('../img/' + photo) + (car.focus ? '&focus=' + encodeURIComponent(car.focus) : '') + (car.sale ? '&kind=sale' : leaseOnly(car) ? '&kind=lease' : '')
     });
   });
   const wantSlugs = new Set(jobs.map(j => j.slug));
