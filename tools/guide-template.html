@@ -10,6 +10,7 @@
 <body data-page="guide">
 <!-- jt:header -->
 <!-- /jt:header -->
+<div class="guide-progress" aria-hidden="true"><i data-guide-progress></i></div>
 
 <main id="main">
   <article class="section section--top guide" aria-labelledby="guide-title">
@@ -20,11 +21,13 @@
         <p class="lede">{{lede}}</p>
         <p class="fine guide__date">{{dateline}}</p>
       </header>
+      {{hero}}
       <div class="guide__body">
 {{body}}
       </div>
     </div>
   </article>
+{{cars}}
 {{more}}
   <section class="section" aria-labelledby="guide-next-title">
     <div class="container">
@@ -47,5 +50,6 @@
 
 <!-- jt:footer -->
 <!-- /jt:footer -->
+<script defer src="/assets/js/guide.js"></script>
 </body>
 </html>

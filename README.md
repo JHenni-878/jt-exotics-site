@@ -49,6 +49,12 @@ node tools/guide-lint.js tools/guides/<slug>.md   # wording, prices, links, leng
 ```
 A guide follows the same wording rules as every page (they live in `tools/lib/rules.js`): no dollar amounts, no buyout math, none of the banned words. The full writing brief is kept privately with the drafts.
 
+What a guide page shows besides its text (since Dec 17 2026), each written into the `.md` file:
+- `image:` + `alt:`: a photo from `img/` under the title, its thumbnail on the lists, and its link-preview picture.
+- `cars:`: "On the board now", a row of live cards from the inventory (`assets/js/guide.js`), the cars whose name has the word first (`urus`, `g63|g550`), the featured cars filling the rest; `all` is the featured cars. Hidden while nothing is listed.
+- Boxes: `> ` a pull quote, `:::compare` (what the bank wants, crossed out, against what lease to own asks for, lit), `:::need` (numbered tiles), `:::note Real talk` (a boxed aside), `:::faq` (questions that open on a tap); a numbered list shows as steps. The syntax is at the top of `tools/lib/md.js`; the build and `guide-lint.js` stop on a box written wrong.
+- A thin reading line across the top of the window that fills as the guide is read.
+
 ## Video clips
 A car can have one short vertical clip. Nothing about clips shows on the site until a car has one. Once it does (and while it is not sold), the clip is in the home page's "In motion" row, a Video badge sits on the car's card, and the car's own page has a "Watch video" button over the photos and the clip's cover as the last slide, after its photos; either opens the full-screen viewer.
 ```bash

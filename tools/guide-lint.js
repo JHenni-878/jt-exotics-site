@@ -4,7 +4,8 @@
  *
  * A draft that passes here will pass the site check once it is in tools/guides/ and built. The rules:
  *   format    title, description and a date like 2026-12-17 at the top; sections start with "## "; the file name is
- *             lowercase words joined by dashes (it becomes /guides/<name>/)
+ *             lowercase words joined by dashes (it becomes /guides/<name>/); an image: is a photo in img/ and has an
+ *             alt:; every ::: box is one tools/lib/md.js knows and is closed
  *   wording   none of the words the business must not use about itself (tools/lib/rules.js); "no income check"
  *             wherever "no credit check" is said; Jude's name stays off (it belongs only in the texts and on
  *             How It Works); nothing that says owners count on a buyer defaulting
@@ -52,6 +53,12 @@ files.forEach(file => {
   ['title', 'description', 'date'].forEach(k => { if (!meta[k]) problems.push('format: needs "' + k + ':" at the top, between the --- lines'); });
   if (meta.date && !/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) problems.push('format: date must look like 2026-12-17');
   if (/^#\s/m.test(body)) problems.push('format: uses a "# " heading; sections start with "## "');
+  md.render(body).problems.forEach(p => problems.push('format: ' + p));
+  if (meta.image) {
+    if (!exists('/img/' + meta.image) || /[\/]/.test(meta.image)) problems.push('format: image ' + meta.image + ' is not a photo in site/img/');
+    if (!meta.alt) problems.push('format: image needs "alt:" too, a few words saying what the photo shows');
+  } else warns.push('format: no "image:"; a photo from the board under the title makes the guide (and its link preview) much stronger');
+  if (meta.cars && !/^[a-z0-9 -]+(\|[a-z0-9 -]+)*$/i.test(meta.cars)) problems.push('format: cars: is words joined by | (like "g63|g550"), or "all"');
 
   text.split('\n').forEach((line, i) => {
     const said = NOT_US.reduce((l, re) => l.replace(re, ' '), line);
@@ -78,7 +85,7 @@ files.forEach(file => {
 
   if (meta.title && meta.title.length > 65) warns.push('length: the title is ' + meta.title.length + ' characters; Google cuts it off past about 65');
   if (meta.description && (meta.description.length < 70 || meta.description.length > 170)) warns.push('length: the description is ' + meta.description.length + ' characters; aim for 70 to 170');
-  const words = body.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').split(/\s+/).filter(w => /\w/.test(w)).length;
+  const words = body.replace(/^:::.*$/gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').split(/\s+/).filter(w => /\w/.test(w)).length;
   if (words < 350) problems.push('length: the body is ' + words + ' words; a guide needs at least 350 to be worth a page');
 
   console.log((problems.length ? '✗ ' : '✓ ') + path.relative(process.cwd(), file) + '  (' + words + ' words)');

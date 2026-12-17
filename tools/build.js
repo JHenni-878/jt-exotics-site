@@ -393,7 +393,7 @@ const longDate = iso => { const m = ISO_DATE.exec(iso || ''); return m ? MONTHS[
 /* The heading rule (docs/CONTRACT.md 5): the last two words never part, so a heading never ends on one word. */
 const bindLast = s => s.replace(/ ([^ ]+)$/, '&nbsp;$1');
 
-function loadGuides() {
+function loadGuides(photoMeta) {
   const dir = path.join(ROOT, 'tools/guides');
   if (!exists(dir)) return [];
   const out = [];
@@ -408,17 +408,48 @@ function loadGuides() {
     if (!ISO_DATE.test(meta.date)) return fail('date must look like 2026-12-17');
     if (meta.updated && !ISO_DATE.test(meta.updated)) return fail('updated must look like 2026-12-17');
     if (/^#\s/m.test(body)) return fail('uses a "# " heading; the title is the page\'s only top heading, so start sections with "## "');
-    out.push({ slug, file, meta, body });
+    if (meta.image && !(photoMeta || {})[meta.image]) return fail('image: ' + meta.image + ' is not a photo in img/');
+    if (meta.image && !meta.alt) return fail('image: needs "alt:" too, a few words saying what the photo shows');
+    if (meta.cars && !/^[a-z0-9 -]+(\|[a-z0-9 -]+)*$/i.test(meta.cars)) return fail('cars: words joined by | (like "g63|g550"), or "all"');
+    const rendered = md.render(body);
+    if (rendered.problems.length) return rendered.problems.forEach(fail);
+    out.push({ slug, file, meta, body, html: rendered.html, photo: meta.image ? photoMeta[meta.image] : null });
   });
   return out.sort((a, b) => b.meta.date.localeCompare(a.meta.date) || a.slug.localeCompare(b.slug));
 }
 
+/* A guide's photo as a thumbnail: the card-size copy in img/t/, which the build makes for every photo. */
+function guideThumb(g) {
+  if (!g.photo) return '';
+  const [w, h, cw, ch] = g.photo;
+  return '<span class="guide-item__thumb"><img src="/img/t/' + escHtml(g.meta.image) + '" width="' + (cw || w) + '" height="' + (ch || h) + '" alt="" loading="lazy" decoding="async"></span>';
+}
+
 function guideItems(list, tag) {
   return '<ol class="guide-list" role="list">\n' + list.map(g =>
-    '  <li class="guide-item"><a class="guide-item__link" href="/guides/' + g.slug + '/">' +
-    '<p class="kicker">' + escHtml(g.meta.kicker || 'Guide') + ' · <time datetime="' + g.meta.date + '">' + longDate(g.meta.date) + '</time></p>' +
+    '  <li class="guide-item"><a class="guide-item__link' + (g.photo ? ' guide-item__link--photo' : '') + '" href="/guides/' + g.slug + '/">' + guideThumb(g) +
+    '<div class="guide-item__words"><p class="kicker">' + escHtml(g.meta.kicker || 'Guide') + ' · <time datetime="' + g.meta.date + '">' + longDate(g.meta.date) + '</time></p>' +
     '<' + tag + ' class="guide-item__title">' + escHtml(g.meta.title) + '</' + tag + '>' +
-    '<p>' + escHtml(g.meta.description) + '</p></a></li>').join('\n') + '\n</ol>';
+    '<p>' + escHtml(g.meta.description) + '</p></div></a></li>').join('\n') + '\n</ol>';
+}
+
+/* The photo under a guide's title: the full photo for wide screens, the card copy for phones. It is the page's
+ * largest picture, so it is fetched first. */
+function guideHero(g) {
+  if (!g.photo) return '';
+  const [w, h, cw] = g.photo, f = escHtml(g.meta.image);
+  const set = cw && cw < w ? ' srcset="/img/t/' + f + ' ' + cw + 'w, /img/' + f + ' ' + w + 'w" sizes="(min-width: 900px) 832px, 100vw"' : '';
+  return '<figure class="guide__hero"><img src="/img/' + f + '"' + set + ' width="' + w + '" height="' + h + '" alt="' + escHtml(g.meta.alt) + '" fetchpriority="high" decoding="async"></figure>';
+}
+
+/* "On the board now": live cards from the inventory, filled in by assets/js/guide.js (hidden until it has cars). */
+function guideCars(g) {
+  if (!g.meta.cars) return '';
+  return '  <section class="section section--line guide-cars" data-guide-cars="' + escHtml(g.meta.cars.toLowerCase()) + '" aria-labelledby="guide-cars-title" hidden>\n' +
+    '    <div class="container">\n      <div class="section-head">\n        <p class="kicker" data-guide-cars-kicker>Real cars, real numbers</p>\n' +
+    '        <h2 class="display" id="guide-cars-title">On the board&nbsp;now</h2>\n' +
+    '        <a class="btn btn--quiet section-head__link" href="/inventory/">View Available Inventory <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>\n' +
+    '      </div>\n      <div class="card-grid card-grid--rail" data-guide-grid></div>\n    </div>\n  </section>';
 }
 
 function stampGuideList(html, guides) {
@@ -437,7 +468,7 @@ function ogDefault() {
 function guideMeta(g) {
   const url = SITE_URL + '/guides/' + g.slug + '/';
   const title = g.meta.title + ' — JT Exotics';
-  const og = ogDefault();
+  const og = g.photo ? SITE_URL + '/img/' + g.meta.image : ogDefault();
   const ld = {
     '@context': 'https://schema.org', '@type': 'Article',
     headline: g.meta.title, description: g.meta.description,
@@ -456,11 +487,12 @@ function guideMeta(g) {
     '<meta property="og:description" content="' + escHtml(g.meta.description) + '">',
     '<meta property="og:url" content="' + url + '">',
     '<meta property="og:image" content="' + og + '">',
-    '<meta property="og:image:width" content="1200">',
-    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:width" content="' + (g.photo ? g.photo[0] : 1200) + '">',
+    '<meta property="og:image:height" content="' + (g.photo ? g.photo[1] : 630) + '">',
+    g.photo ? '<meta property="og:image:alt" content="' + escHtml(g.meta.alt) + '">' : '',
     '<meta name="twitter:card" content="summary_large_image">',
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>'
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 function buildGuides(guides, partials, clear) {
@@ -485,7 +517,9 @@ function buildGuides(guides, partials, clear) {
       title: bindLast(escHtml(g.meta.title)),
       lede: bindLast(escHtml(g.meta.description)),
       dateline: 'Published <time datetime="' + g.meta.date + '">' + longDate(g.meta.date) + '</time>' + up,
-      body: md.render(g.body).html,
+      body: g.html,
+      hero: guideHero(g),
+      cars: guideCars(g),
       more
     };
     let html = tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in fill ? fill[k] : m))
@@ -615,7 +649,7 @@ function main() {
   const scripts = stampScripts();
   if (scripts && !CHECK) done.push(scripts + ' script' + (scripts === 1 ? '' : 's') + ' re-stamped');
   const partials = loadPartials();
-  const guides = loadGuides();
+  const guides = loadGuides(meta);
   const pages = findPages(ROOT).filter(f => !isGenerated(f));
   const clear = !cars.some(c => c.kind !== 'sold');
   let stamped = 0, template = null;
