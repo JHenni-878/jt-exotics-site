@@ -1,138 +1,245 @@
 /* ==========================================================================
    Lease Out Your Car (the owner page)
-   Page layout only. Type, buttons, the fact list, the bay, the steps, the
-   slab and the section header are the design system's (site.css) and keep
-   their looks here. The form is the request page's slip: this page loads
+   The one page for people who own a car. It is built to be read in half a
+   minute: one idea to a screen, a few words under each, and something to
+   look at in place of a paragraph (a three-part picture, six icons, four
+   lamps, one sheet of paper). No section is ruled off from the next: space
+   and one change of ground do that. The only hairlines above the form are
+   the band's lit top edge, the two signature lines and the ones between
+   the tap-open questions.
+
+   Type, buttons, the slab and the lit bay are the design system's
+   (site.css). The form is the request page's slip: this page loads
    request.css for it (.rq…), and owners.js drives it.
 
    Contents
-    1. Title, lede, the slab and the deal sheet
-    2. The handoff: Your side, Our side
-    3. Before it moves: four checks, then the release
-    4. Questions
-    5. The form's own pieces
+    1. The top: title, one line, the slab, and the picture
+    2. Who does what: three things, then six
+    3. Before it leaves: four lamps, then the truck
+    4. The contract: the page's one lit panel, drawn as a sheet
+    5. Questions, closed until tapped
+    6. The form's own pieces
    ========================================================================== */
 
+/* A section's heading, where it has one of its own. */
+.own-head { display: grid; gap: var(--s-3); margin-bottom: var(--s-6); }
+
 /* --------------------------------------------------------------------------
-   1. Title, lede, the slab and the deal sheet
-   On a phone the slab comes straight after the lede, so an owner who is
-   ready can go to the form from the first screen; the deal sheet (a lit bay
-   with six rows: what stays theirs, then what is checked) follows, then the
-   one sentence that says when the car may leave. From 768px the sheet
-   stands beside the words, and from 1240px beside the title as well.
+   1. The top
+   On a phone the words come first and the picture closes the first screen.
+   From 900px the title keeps the whole width (at its full size it needs
+   more than half a tablet), and under it the line and the slab stand on the
+   left with the picture on the right.
    -------------------------------------------------------------------------- */
-.own-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+.own-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5) var(--s-7); }
+.own-hero > .section-head { margin-bottom: 0; }
 .own-hero__go { margin-top: var(--s-5); }
-.own-deal { margin-top: var(--s-5); padding: var(--s-6) var(--s-4) var(--s-2); }
-.own-deal > * { position: relative; z-index: 3; }
-.own-deal > .kicker { margin-bottom: var(--s-3); }
-/* A row with no room for its label and its value side by side (a small phone, or text set large) breaks between
-   the two: the value takes its own line, still at the right edge, and is never squeezed to a sliver. */
-.own-deal .facts > div { flex-wrap: wrap; gap: 2px var(--s-4); }
-.own-deal .facts dt { flex: 0 1 auto; }
-.own-deal .facts dd { margin-left: auto; }
-.own-hero__more { max-width: 34em; margin-top: var(--s-5); text-wrap: pretty; }
+.own-flow { margin-top: var(--s-5); }
+
+/* The picture: who owns it, who runs it, who leases it. Three marks in a
+   row, joined by two short arrows drawn from each later cell back to the
+   one before it. The cells touch, so the arrows are measured from the
+   cell's own width: they start 38px right of the last mark's centre and
+   stop 38px short of this one's. */
+.own-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.own-flow > li {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: var(--s-3);
+  padding-inline: var(--s-1); text-align: center; text-wrap: balance;
+  font: 600 .9375rem/1.3 var(--font-text); color: var(--c-silver-1);
+}
+.own-flow__ico { width: 44px; height: 44px; stroke-width: 1.15; }
+.own-flow__mark { width: auto; height: 22px; margin-block: 11px; }
+.own-flow > li + li::before {
+  content: ""; position: absolute; top: 22px; left: calc(-50% + 38px); width: calc(100% - 76px); height: 1px;
+  background: var(--c-line-strong);
+}
+.own-flow > li + li::after {
+  content: ""; position: absolute; top: 19px; left: calc(50% - 45px); width: 6px; height: 6px;
+  border-top: 1px solid var(--c-silver-3); border-right: 1px solid var(--c-silver-3); transform: rotate(45deg);
+}
+/* The JT mark is wider than the two drawn marks, so each arrow is moved a little away from it and the gaps at
+   its two ends come out even. */
+.own-flow > li:nth-child(2)::before, .own-flow > li:nth-child(2)::after { margin-left: -4px; }
+.own-flow > li:nth-child(3)::before, .own-flow > li:nth-child(3)::after { margin-left: 4px; }
+@media (min-width: 900px) {
+  .own-hero { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; }
+  .own-hero > .section-head { grid-column: 1 / -1; }
+  .own-hero__go { max-width: 30rem; }
+  .own-flow { margin-top: 0; }
+  .own-flow > li { gap: var(--s-4); font-size: 1.0625rem; }
+  .own-flow__ico { width: 56px; height: 56px; }
+  .own-flow__mark { height: 28px; margin-block: 14px; }
+  .own-flow > li + li::before { top: 28px; left: calc(-50% + 48px); width: calc(100% - 96px); }
+  .own-flow > li + li::after { top: 25px; left: calc(50% - 55px); }
+  .own-flow > li:nth-child(2)::before, .own-flow > li:nth-child(2)::after { margin-left: -5px; }
+  .own-flow > li:nth-child(3)::before, .own-flow > li:nth-child(3)::after { margin-left: 5px; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Who does what
+   The owner's part is three short lines beside large quiet numerals. Ours
+   is six marks with a name and a few words each. The numerals are drawn by
+   the list's own counter: the order is the list's, the figure is decor.
+   -------------------------------------------------------------------------- */
+.own-do { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8) var(--s-7); }
+.own-you__list { display: grid; gap: var(--s-4); counter-reset: you; }
+.own-you__list > li {
+  display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; counter-increment: you;
+  font: 600 1.125rem/1.3 var(--font-text); color: var(--c-silver-1); text-wrap: balance;
+}
+.own-you__list > li::before { content: counter(you); font: 400 2.25rem/1 var(--font-display); color: var(--c-silver-4); }
+.own-we__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-4); }
+.own-we__list > li { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: start; gap: 2px; }
+.own-we__ico { width: 32px; height: 32px; margin-bottom: var(--s-3); stroke-width: 1.3; color: var(--c-silver-1); }
+.own-we__name { font: 600 1.0625rem/1.3 var(--font-text); color: var(--c-silver-1); }
+.own-we__list p { font-size: .9375rem; line-height: 1.4; color: var(--c-silver-2); text-wrap: balance; }
+@media (min-width: 600px) {
+  .own-we__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7) var(--s-5); }
+}
+/* On a tablet the three things stand in a row, numeral over line, on the same three columns as the six
+   marks under them. */
+@media (min-width: 768px) and (max-width: 1239.98px) {
+  .own-you__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+  .own-you__list > li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s-3); }
+}
+/* Side by side only where the left column holds "THREE THINGS." on one line. The column is never narrower
+   than that heading: a heading wider than its box loses the letters past the edge (its fill stops there),
+   which is what a browser set to larger text would otherwise do to it. */
+@media (min-width: 1240px) {
+  .own-do { grid-template-columns: minmax(max-content, 6fr) minmax(0, 7fr); }
+}
+
+/* --------------------------------------------------------------------------
+   3. Before it leaves
+   The page's one change of ground: a band a shade lighter than the room,
+   brightest at its top edge. On it, four lamps, each lit over one word, and
+   under them the truck.
+   -------------------------------------------------------------------------- */
+.own-gate { background: linear-gradient(180deg, var(--c-raised), var(--c-wall) 72%); box-shadow: inset 0 1px 0 var(--c-line-strong); }
+.own-lights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-4); }
+.own-lights > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; padding-top: var(--s-5); }
+.own-lights > li::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 20px; pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 100% 2px no-repeat,
+    radial-gradient(ellipse 60% 100% at 50% 0, rgba(255, 255, 255, .26), transparent 75%);
+}
+.own-lights__name { font: 600 1.0625rem/1.3 var(--font-text); color: var(--c-silver-1); }
+.own-lights p { font-size: .9375rem; line-height: 1.4; color: var(--c-silver-2); text-wrap: balance; }
+.own-ships {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: var(--s-1) var(--s-4);
+  margin-top: var(--s-7);
+}
+.own-ships__ico { grid-row: span 2; align-self: start; width: 40px; height: 40px; stroke-width: 1.2; color: var(--c-silver-1); }
+.own-ships > p:last-child { max-width: 30em; color: var(--c-silver-2); text-wrap: pretty; }
 @media (min-width: 768px) {
-  .own-hero { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto auto 1fr; column-gap: var(--s-7); }
-  .own-hero__head { grid-column: 1 / -1; }
-  .own-hero__lede, .own-hero__more, .own-hero__go { grid-column: 1; }
-  .own-hero__more { grid-row: 3; margin-top: var(--s-3); }
-  .own-hero__go { grid-row: 4; align-self: start; max-width: 30rem; }
-  .own-deal { grid-column: 2; grid-row: 2 / span 3; align-self: start; margin-top: 0; }
+  .own-lights { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--s-5); }
+}
+
+/* --------------------------------------------------------------------------
+   4. The contract
+   The only lit bay above the form, so its lamp means something. It is drawn
+   as a sheet of paper: the top right corner is cut off and folded down, and
+   two signature lines close it. The fold and the signatures are decor; the
+   words on the sheet are the three rights, set larger than anything else in
+   the body of the page.
+   -------------------------------------------------------------------------- */
+.own-cover { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+.own-cover__head { display: grid; gap: var(--s-4); }
+.own-sheet {
+  max-width: 520px; padding: var(--s-7) var(--s-5) var(--s-5);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+}
+.own-sheet > * { position: relative; z-index: 3; }
+.own-sheet::after {
+  content: ""; position: absolute; z-index: 3; top: 0; right: 0; width: 28px; height: 28px;
+  background: linear-gradient(to bottom left, transparent 50%, var(--c-silver-5) 50%);
+}
+.own-sheet__tag { color: var(--c-silver-2); }
+.own-sheet__lead { max-width: 24em; margin-top: var(--s-3); color: var(--c-silver-2); text-wrap: pretty; }
+.own-rights { display: grid; gap: var(--s-3); margin-top: var(--s-5); }
+.own-rights > li {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center;
+  font: 600 clamp(1.125rem, 1rem + .7vw, 1.375rem)/1.25 var(--font-text); color: var(--c-silver-1);
+}
+.own-rights__tick { width: 22px; height: 22px; stroke-width: 2; }
+.own-sign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-7); }
+.own-sign > div { display: grid; }
+.own-sign__ink { width: 100%; max-width: 132px; height: 28px; fill: none; stroke: var(--c-silver-2); stroke-width: 1.25; }
+.own-sign span {
+  padding-top: var(--s-2); border-top: 1px solid var(--c-line-strong);
+  font: 600 var(--fs-label)/1.3 var(--font-text); letter-spacing: .1em; text-transform: uppercase; color: var(--c-silver-3);
+}
+.own-cover__more { max-width: 30em; color: var(--c-silver-2); text-wrap: pretty; }
+@media (min-width: 600px) {
+  .own-sheet { padding: var(--s-8) var(--s-7) var(--s-6); }
 }
 @media (min-width: 1240px) {
-  .own-hero { grid-template-columns: minmax(0, 1fr) 400px; column-gap: var(--s-8); }
-  .own-hero__head { grid-column: 1; }
-  .own-deal { grid-row: 1 / span 4; padding-inline: var(--s-5); }
+  .own-cover { grid-template-columns: minmax(max-content, 6fr) minmax(0, 5fr); grid-template-rows: auto auto; align-content: center; column-gap: var(--s-8); }
+  .own-cover__head { grid-column: 1; grid-row: 1; align-self: end; }
+  .own-cover__more { grid-column: 1; grid-row: 2; align-self: start; }
+  .own-sheet { grid-column: 2; grid-row: 1 / span 2; justify-self: end; width: 100%; }
 }
 
 /* --------------------------------------------------------------------------
-   2. The handoff
-   Two bays. "Your side" is four short lines under a lamp turned low; "Our
-   side" is six rows under a full one. The difference in how much each holds
-   is the point, so from 900px they stand side by side at one height, the
-   short list in the narrow bay with bare wall under it. Rows hang from
-   hairlines, as the fact list and the steps do.
+   5. Questions
+   Each answer stays shut until its question is tapped: a <details>, so it
+   works with no script. The plus turns to a cross when open. From 1240px
+   the small heading stands at the left of the list.
    -------------------------------------------------------------------------- */
-.own-hand { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-.own-side { padding: var(--s-6) var(--s-4) var(--s-3); }
-.own-side > * { position: relative; z-index: 3; }
-.own-side--yours { --lamp-level: .3; }
-.own-side__tag { color: var(--c-silver-1); }
-.own-yours, .own-ours { margin-top: var(--s-4); border-top: 1px solid var(--c-line); }
-.own-yours { counter-reset: yours; }
-.own-yours > li {
-  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline;
-  padding: 13px 0; border-bottom: 1px solid var(--c-line); counter-increment: yours;
-  font-weight: 500; line-height: 1.35; color: var(--c-silver-1);
+.own-qs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+.own-faq { max-width: 46rem; border-top: 1px solid var(--c-line); }
+.own-faq__item { border-bottom: 1px solid var(--c-line); }
+.own-faq__q {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+  min-height: 60px; padding: var(--s-3) 0; cursor: pointer; list-style: none;
+  font: 600 1.0625rem/1.35 var(--font-text); color: var(--c-silver-1);
 }
-.own-yours > li::before {
-  content: counter(yours, decimal-leading-zero);
-  font: 400 var(--fs-xs)/1.7 var(--font-display); color: var(--c-silver-3);
+.own-faq__q::-webkit-details-marker { display: none; }
+.own-faq__q::after {
+  content: ""; flex: none; width: 16px; height: 16px; background: var(--c-silver-2);
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M4 12h16' stroke='%23000' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
 }
-.own-ours > div { display: grid; align-content: start; gap: 6px; padding: var(--s-4) 0; border-bottom: 1px solid var(--c-line); }
-.own-yours > li:last-child, .own-ours > div:last-child { border-bottom: 0; }
-.own-ours dt { font: 600 1.0625rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
-.own-ours dd { max-width: 34em; text-wrap: pretty; }
-@media (min-width: 600px) {
-  .own-side { padding: var(--s-7) var(--s-5) var(--s-4); }
+.own-faq__item[open] > .own-faq__q::after { transform: rotate(45deg); }
+.own-faq__a { display: grid; justify-items: start; gap: var(--s-2); max-width: 36em; padding-bottom: var(--s-5); text-wrap: pretty; }
+@media (hover: hover) {
+  .own-faq__q:hover { color: #fff; }
 }
-@media (min-width: 900px) {
-  .own-hand { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--card-gap); }
-  .own-side { padding-inline: var(--s-6); }
-  /* Two columns of three, read across. The last row of each column has no line under it. */
-  .own-ours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
-  .own-ours > div:nth-last-child(-n + 2) { border-bottom: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .own-faq__q::after { transition: transform var(--dur) var(--ease-out); }
 }
-
-/* --------------------------------------------------------------------------
-   3. Before it moves
-   The four checks are the shared steps, numbered by the system. They stand
-   in rows that always come out even: one column, two by two, four across.
-   Under them the release hangs from a brighter line with a lamp at its left
-   end, the way a section head is marked.
-   -------------------------------------------------------------------------- */
-@media (min-width: 600px) {
-  .own-gate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* High-contrast mode paints no backgrounds, and the plus is one: it is given the text colour there. */
+@media (forced-colors: active) {
+  .own-faq__q::after { forced-color-adjust: none; background: CanvasText; }
 }
-@media (min-width: 1100px) {
-  .own-gate { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-.own-out {
-  position: relative; display: grid; gap: var(--s-2);
-  margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--c-line-strong);
-}
-.own-out::before { content: ""; position: absolute; left: 0; top: -1px; width: 64px; height: 14px; pointer-events: none; background: var(--lamp-mark); }
-
-/* --------------------------------------------------------------------------
-   4. Questions
-   One column of questions, each answer under its question, hung from
-   hairlines. From 1100px the heading stands at the left and stays in view
-   while the answers pass. Not sooner: the heading never breaks, so on a
-   narrower screen it would leave the answers a strip. The breakpoint is in
-   em (68.75em is 1100px at the usual text size) so that a browser set to
-   larger text keeps the one column.
-   -------------------------------------------------------------------------- */
-.own-split { display: grid; grid-template-columns: minmax(0, 1fr); }
-.own-faq { border-top: 1px solid var(--c-line); }
-.own-q { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); padding: var(--s-5) 0; border-bottom: 1px solid var(--c-line); }
-.own-q__title { font: 600 1.0625rem/1.35 var(--font-text); color: var(--c-silver-1); }
-.own-q__body { display: grid; justify-items: start; gap: var(--s-2); max-width: 34em; text-wrap: pretty; }
-@media (min-width: 68.75em) {
-  .own-split { grid-template-columns: minmax(max-content, 4fr) minmax(0, 7fr); column-gap: var(--s-8); align-items: start; }
-  .own-split__head { position: sticky; top: calc(var(--header-h) + var(--s-5)); }
+@media (min-width: 1240px) {
+  .own-qs { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--s-8); align-items: start; }
+  .own-qs > .display { padding-top: 19px; }
 }
 
 /* --------------------------------------------------------------------------
-   5. The form's own pieces
-   The note under the money-owed question, the line under the finished text
-   that says whose number it is and what happens next, and the five reasons.
+   6. The form's own pieces
+   The notes under two of the questions, the line under the finished text
+   that says whose number it is and what happens next, the miles and the
+   city side by side, and the five reasons.
    request.css stands every answer of a group in one row once the form is
    560px wide, which suits three or four short answers. Five longer ones
    stand three over two, so each label keeps to one line.
    -------------------------------------------------------------------------- */
 .own-note { margin-top: var(--s-2); }
 .own-next { padding-top: var(--s-3); border-top: 1px solid var(--c-line); }
+/* Two short answers share a row wherever the form is wide enough for both, a 360px phone included. Each keeps
+   its label and box at the top when the other's error runs to a second line. */
+.own-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+.own-pair > .field { align-content: start; }
+@container (min-width: 280px) {
+  .own-pair { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-3); }
+}
+/* The text's stage is shorter here than on the request page: less empty floor above the button on a phone. */
+@media (max-width: 767.98px) {
+  [data-ow] .rq__bay.bay--open { min-height: 204px; }
+}
 /* The longest answer ("Make some money") needs nearly the whole plate on a 360px phone, and a pixel more in
    Safari than in Chrome: this form's plates give their labels the room, so none breaks in two there. */
 [data-ow] .rq__opt > span { padding-inline: 4px; }

@@ -130,6 +130,12 @@
 
 /* With scripting off the fields cannot write the text, so they and the bay
    step aside and the slip is the button alone: it still opens a text to JT Exotics. */
+/* High-contrast mode drops backgrounds and shadows, which is all that tells a picked answer from the others:
+   each plate gets an edge, and the picked one the system's own highlight. The owner form uses these too. */
+@media (forced-colors: active) {
+  .rq__opt > span { border: 1px solid ButtonBorder; }
+  .rq__opt > input:checked + span { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+}
 @media (scripting: none) {
   .rq { display: block; max-width: 34rem; }
   .rq__fields, .rq__bay.bay--open { display: none; }

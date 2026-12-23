@@ -118,6 +118,8 @@
 .guide-faq__a { padding: 0 0 var(--s-4); }
 .guide-faq__a > * + * { margin-top: var(--s-3); }
 @media (prefers-reduced-motion: reduce) { .guide-faq__q::after { transition: none; } }
+/* High-contrast mode paints no backgrounds, and the plus is one: it is given the text colour there. */
+@media (forced-colors: active) { .guide-faq__q::after { forced-color-adjust: none; background: CanvasText; } }
 
 /* The list of guides (the /guides/ page, and "More guides" under a guide). */
 .guide-list { border-top: 1px solid var(--c-line); }

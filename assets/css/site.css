@@ -658,6 +658,10 @@ dialog:not([open]) { display: none; }
 }
 .textarea { min-height: 124px; resize: vertical; }
 .input--sm { min-height: var(--tap); padding-block: 10px; }
+/* High-contrast mode drops shadows, and a field's edge is one: it gets a real border there. */
+@media (forced-colors: active) {
+  .input, .textarea, .select { border: 1px solid ButtonBorder; }
+}
 .select {
   padding-right: 44px; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23c6c9ce%27 stroke-width=%271.5%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E");
@@ -859,7 +863,7 @@ dialog:not([open]) { display: none; }
     radial-gradient(ellipse 64% 100% at 50% 0, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03) 46%, transparent 74%);
 }
 .site-header__bar { display: flex; align-items: center; gap: var(--s-1); min-height: var(--header-h); }
-.site-header__brand { display: flex; align-items: center; gap: 14px; min-height: var(--tap); margin-right: auto; padding-right: var(--s-2); }
+.site-header__brand { flex: none; display: flex; align-items: center; gap: 14px; min-height: var(--tap); margin-right: auto; padding-right: var(--s-2); }
 .site-header__mark { width: auto; height: 22px; }
 .site-header__word { display: none; width: auto; height: 9px; }
 .site-header__nav { display: none; }
@@ -873,6 +877,13 @@ dialog:not([open]) { display: none; }
   content: ""; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 2px; background: #fff;
 }
 .site-header__nav a:focus-visible { outline-offset: -6px; }
+/* The owner page's link. In the full bar it reads "Lease Out Your Car" once there is room for that and
+   "For Owners" until then. On a phone it is a second shortcut beside Inventory, shown from 360px. A saved
+   car brings the Garage button into the bar and takes 44px of it: the shortcut then goes away under 375px,
+   and reads just "Owners" up to 400px and again from 480px (where "Call or text" joins) to 540px. The
+   Garage button comes first in the markup so that those rules can see it. The widths this link added
+   (22.5em, 60em, 77.5em) are in em, so a browser set to larger text gets the roomier arrangement later. */
+.site-header__long, .site-header__own { display: none; }
 .site-header__text { display: none; margin-left: var(--s-1); }
 .site-header__menu { margin-right: -11px; }
 .icon-btn {
@@ -893,6 +904,23 @@ dialog:not([open]) { display: none; }
   .site-header__nav a:hover, .site-header__inv:hover { color: #fff; }
   .icon-btn:hover { background-color: rgba(255, 255, 255, .07); }
 }
+@media (max-width: 767.98px) {
+  .site-header__inv { padding: 0 8px; letter-spacing: .1em; white-space: nowrap; }
+}
+@media (min-width: 22.5em) and (max-width: 767.98px) {
+  .site-header__own { display: inline-flex; }
+}
+/* Last resort, for text enlarged in a way no width query sees: the owner shortcut gives up its own width
+   (cut short, never wrapped) before the menu button is pushed off the screen. At normal sizes it has room. */
+@media (max-width: 767.98px) {
+  .site-header__own { min-width: 0; overflow: hidden; }
+}
+@media (max-width: 374.98px) {
+  .site-header__garage:not([data-count="0"]) ~ .site-header__own { display: none; }
+}
+@media (max-width: 399.98px), (min-width: 480px) and (max-width: 539.98px) {
+  .site-header__garage:not([data-count="0"]) ~ .site-header__own > .site-header__for { display: none; }
+}
 @media (min-width: 480px) {
   .site-header__text { display: inline-flex; }
 }
@@ -907,13 +935,24 @@ dialog:not([open]) { display: none; }
   .site-header__garage[data-count="0"] { display: inline-flex; }
   .site-header__nav a[aria-current="page"]::after { bottom: 0; }
 }
-@media (min-width: 820px) {
-  .site-header__brand { flex-direction: row; align-items: center; gap: 14px; }
-  .site-header__word { width: auto; height: 9px; }
+/* Four links, the Garage and the text button fill a tablet's bar: the links sit a little closer there. */
+@media (min-width: 768px) and (max-width: 819.98px) {
+  .site-header__nav a { padding: 0 8px; }
+  .site-header__nav a[aria-current="page"]::after { left: 8px; right: 8px; }
 }
 @media (min-width: 900px) {
   .site-header__nav { gap: clamp(0px, 1.4vw, 20px); margin-right: clamp(4px, 1.6vw, 24px); }
   .site-header__nav a { letter-spacing: .14em; }
+}
+@media (min-width: 60em) {
+  .site-header__long { display: inline; }
+  .site-header__short { display: none; }
+}
+/* The wordmark moves beside the mark only once the bar has room for it next to four links (it did so
+   from 820px while there were three). */
+@media (min-width: 77.5em) {
+  .site-header__brand { flex-direction: row; align-items: center; gap: 14px; }
+  .site-header__word { width: auto; height: 9px; }
 }
 @media (min-width: 1024px) {
   .site-header__garage { padding: 0 10px; font: 600 var(--fs-label)/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--c-silver-2); }

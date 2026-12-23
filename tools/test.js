@@ -588,7 +588,7 @@ test('messages: the owner page offers exactly the answers the text knows', () =>
   const html = require('fs').readFileSync(path.join(__dirname, '..', 'lease-out-your-car', 'index.html'), 'utf8');
   const onPage = name => { const out = []; html.replace(new RegExp('<input type="radio" name="' + name + '" value="([^"]*)"', 'g'), (m, v) => { out.push(v); return m; }); return out; };
   Object.keys(JT.OWNER).forEach(k => eq(onPage(k), JT.OWNER[k], k));
-  /* The Miles field invites a rough answer ("Roughly is fine"), so it has to hold one: "about 12,400 miles" is 18 characters. */
+  /* The Miles field invites a rough answer (its placeholder is "Roughly"), so it has to hold one: "about 12,400 miles" is 18 characters. */
   const room = html.match(/id="ow-miles"[^>]*\smaxlength="(\d+)"/);
   assert.ok(room && Number(room[1]) >= 24, 'the Miles field is too short for a rough answer');
   /* Every answer adds its own sentence, but for the two that are there to add none. */
@@ -605,6 +605,38 @@ test('messages: the owner text never uses a word the site must not, or a dollar 
     assert.ok(!MONEY.test(t), t);
     assert.ok(/^Yo Jude! /.test(t) && / What numbers could it do\?$/.test(t), t);
   })));
+});
+/* Jude, Dec 23 2026: he could not find the owner page from the site ("put it at the top of the bar... we want it to be
+ * up there"), and its first version read as "so many words and so much going on". These two hold both fixes in place. */
+test('owner page: the top bar, the phone shortcut and the phone menu all lead to it', () => {
+  const header = require('fs').readFileSync(path.join(__dirname, 'partials', 'header.html'), 'utf8');
+  const inside = (open, close) => { const a = header.indexOf(open), b = header.indexOf(close, a); assert.ok(a !== -1 && b !== -1, open); return header.slice(a, b); };
+  const link = '<a href="/lease-out-your-car/" data-nav="/lease-out-your-car/">';
+  assert.ok(inside('<nav class="site-header__nav"', '</nav>').includes(link), 'the header nav has no link to the owner page');
+  assert.ok(inside('<nav class="menu__nav"', '</nav>').includes(link), 'the phone menu has no link to the owner page');
+  /* The phone shortcut hides itself while the Garage button shows, with a rule that only sees the button when it comes first. */
+  const garage = header.indexOf('site-header__garage'), own = header.indexOf('site-header__own');
+  assert.ok(own !== -1, 'the phone header has no owner shortcut');
+  assert.ok(garage !== -1 && garage < own, 'the Garage button has to come before the owner shortcut in the markup');
+  assert.ok(/class="site-header__inv site-header__own" href="\/lease-out-your-car\/" data-nav="\/lease-out-your-car\/"/.test(header), 'the owner shortcut needs its link and data-nav');
+  /* The styles that show it: hidden by default, on from a phone's width, and stepping aside for the Garage button only on the narrowest phones. */
+  const css = require('fs').readFileSync(path.join(__dirname, '..', 'assets', 'css', 'site.css'), 'utf8');
+  assert.ok(/\.site-header__own \{ display: inline-flex; \}/.test(css), 'site.css no longer shows the owner shortcut on a phone');
+  assert.ok(css.includes('.site-header__garage:not([data-count="0"]) ~ .site-header__own { display: none; }'), 'site.css no longer makes room for the Garage button');
+  assert.ok(/\.site-header__long \{ display: inline; \}/.test(css) && /\.site-header__short \{ display: none; \}/.test(css), 'site.css no longer swaps the short label for the long one');
+});
+test('owner page: stays light above the form, with every answer shut until it is tapped', () => {
+  const html = require('fs').readFileSync(path.join(__dirname, '..', 'lease-out-your-car', 'index.html'), 'utf8');
+  const start = html.indexOf('<main'), form = html.indexOf('<form');
+  assert.ok(start !== -1 && form > start);
+  const top = html.slice(start, form);
+  const items = top.match(/<details\b[^>]*>/g) || [];
+  assert.ok(items.length >= 4, 'the questions are missing');
+  items.forEach(d => assert.ok(!/\sopen\b/.test(d), 'a question is open before it is tapped: ' + d));
+  /* What a visitor sees before tapping anything: everything but the answers and the drawings. */
+  const seen = top.replace(/<div class="own-faq__a">[\s\S]*?<\/div>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+  const words = seen.split(/\s+/).filter(Boolean).length;
+  assert.ok(words <= 300, 'the owner page shows ' + words + ' words above the form; keep it to 300. A new fact goes into a question, not a new paragraph');
 });
 
 /* -------------------------------------------------------------- misc */

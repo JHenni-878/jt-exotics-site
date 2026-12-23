@@ -13,7 +13,7 @@ The public website for JT Exotics, an independent vehicle-leasing intermediary. 
 | `/cars/?c=<slug>` | `cars/index.html` | The same page for a car that is in the sheet but not built yet |
 | `/how-it-works/` | `how-it-works/index.html` | How lease-to-own works, and the questions people ask |
 | `/request/` | `request/index.html` | Request a vehicle (builds a text message; nothing is sent to a server) |
-| `/lease-out-your-car/` | `lease-out-your-car/index.html` | For car owners: what we do, what is checked before a car moves, and a form that builds a text message (nothing is sent to a server). Linked from the footer and the home page only |
+| `/lease-out-your-car/` | `lease-out-your-car/index.html` | For car owners: what we do, what is checked before a car moves, and a form that builds a text message (nothing is sent to a server). Linked from the header (its fourth link, a "For Owners" shortcut on a phone, and the phone menu), the footer and the home page |
 | `/guides/` | `guides/index.html` | The list of guides (written by the build) |
 | `/guides/<slug>/` | generated | One page per guide, from `tools/guides/<slug>.md` |
 | any other address | `404.html` | Not found (also forwards old car links) |
