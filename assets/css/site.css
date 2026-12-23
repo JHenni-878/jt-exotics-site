@@ -967,7 +967,9 @@ dialog:not([open]) { display: none; }
   .site-footer__contact a:hover { text-decoration-color: currentColor; }
 }
 @media (min-width: 768px) {
-  .site-footer__grid { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-8); align-items: start; }
+  /* The logo's column never goes under 180px: a row of links too long for what is left wraps to a second row
+     (it did not before a fifth link was added, and the links then squeezed the logo to half size on a tablet). */
+  .site-footer__grid { grid-template-columns: minmax(180px, 1fr) minmax(0, auto); column-gap: var(--s-8); align-items: start; }
   .site-footer__brand { grid-row: 1 / span 2; }
   .site-footer__nav, .site-footer__contact { justify-content: flex-end; }
   .site-footer__fine { grid-column: 1 / -1; }

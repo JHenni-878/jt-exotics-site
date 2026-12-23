@@ -79,8 +79,11 @@ const ALLOWED_MONEY = ['$800 to $1,400', '$15K–$25K', '$25K–$35K', '$35K–$
 const PAGE_MONEY = {
   'request/index.html': ['$15,000 down and $2,000 a month']
 };
+/* The owner page says nothing about what a car makes or what the service costs: those are worked out per car, by
+ * text. So no dollar amount at all (not even the ones allowed elsewhere) and no percentage. */
+const NO_MONEY = new Set(['lease-out-your-car/index.html']);
 const stripCode = html => html.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
-const decode = s => s.replace(/&ndash;/g, '–').replace(/&#8211;/g, '–').replace(/&amp;/g, '&').replace(/&#36;/g, '$');
+const decode = s => s.replace(/&nbsp;|&#160;/g, ' ').replace(/&ndash;/g, '–').replace(/&#8211;/g, '–').replace(/&amp;/g, '&').replace(/&#36;/g, '$');
 
 function resolveLocal(url) {
   let p = url.split('#')[0].split('?')[0];
@@ -147,6 +150,10 @@ pages.forEach(f => {
   ALLOWED_MONEY.concat(PAGE_MONEY[name] || []).forEach(a => { text = text.split(a).join(' '); });
   const price = text.match(/\$\s?\d[\d,.]*\s?[kK]?/);
   if (price) bad('prices', name, 'has a price typed into the page (' + price[0].trim() + '). Prices come from the inventory data only.');
+  if (NO_MONEY.has(name)) {
+    const amount = decode(stripCode(html).replace(/<[^>]+>/g, ' ')).match(/\$\s?\d[\d,.]*\s?[kK]?|\d[\d,.]*\s?(?:%|percent\b)|\b\d[\d,.]*\s?(?:grand|dollars|bucks)\b/i);
+    if (amount) bad('prices', name, 'has an amount on the owner page (' + amount[0].trim() + '). That page carries no dollar amounts and no percentages: numbers are worked out per car, by text.');
+  }
 
   let m;
   /* Look at tags in the markup only: drop comments and whatever sits inside <script> / <style>. */

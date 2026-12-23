@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Lease Out Your Car (the owner page)
+   Page layout only. Type, buttons, the fact list, the bay, the steps, the
+   slab and the section header are the design system's (site.css) and keep
+   their looks here. The form is the request page's slip: this page loads
+   request.css for it (.rq…), and owners.js drives it.
+
+   Contents
+    1. Title, lede, the slab and the deal sheet
+    2. The handoff: Your side, Our side
+    3. Before it moves: four checks, then the release
+    4. Questions
+    5. The form's own pieces
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Title, lede, the slab and the deal sheet
+   On a phone the slab comes straight after the lede, so an owner who is
+   ready can go to the form from the first screen; the deal sheet (a lit bay
+   with six rows: what stays theirs, then what is checked) follows, then the
+   one sentence that says when the car may leave. From 768px the sheet
+   stands beside the words, and from 1240px beside the title as well.
+   -------------------------------------------------------------------------- */
+.own-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+.own-hero__go { margin-top: var(--s-5); }
+.own-deal { margin-top: var(--s-5); padding: var(--s-6) var(--s-4) var(--s-2); }
+.own-deal > * { position: relative; z-index: 3; }
+.own-deal > .kicker { margin-bottom: var(--s-3); }
+/* A row with no room for its label and its value side by side (a small phone, or text set large) breaks between
+   the two: the value takes its own line, still at the right edge, and is never squeezed to a sliver. */
+.own-deal .facts > div { flex-wrap: wrap; gap: 2px var(--s-4); }
+.own-deal .facts dt { flex: 0 1 auto; }
+.own-deal .facts dd { margin-left: auto; }
+.own-hero__more { max-width: 34em; margin-top: var(--s-5); text-wrap: pretty; }
+@media (min-width: 768px) {
+  .own-hero { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto auto 1fr; column-gap: var(--s-7); }
+  .own-hero__head { grid-column: 1 / -1; }
+  .own-hero__lede, .own-hero__more, .own-hero__go { grid-column: 1; }
+  .own-hero__more { grid-row: 3; margin-top: var(--s-3); }
+  .own-hero__go { grid-row: 4; align-self: start; max-width: 30rem; }
+  .own-deal { grid-column: 2; grid-row: 2 / span 3; align-self: start; margin-top: 0; }
+}
+@media (min-width: 1240px) {
+  .own-hero { grid-template-columns: minmax(0, 1fr) 400px; column-gap: var(--s-8); }
+  .own-hero__head { grid-column: 1; }
+  .own-deal { grid-row: 1 / span 4; padding-inline: var(--s-5); }
+}
+
+/* --------------------------------------------------------------------------
+   2. The handoff
+   Two bays. "Your side" is four short lines under a lamp turned low; "Our
+   side" is six rows under a full one. The difference in how much each holds
+   is the point, so from 900px they stand side by side at one height, the
+   short list in the narrow bay with bare wall under it. Rows hang from
+   hairlines, as the fact list and the steps do.
+   -------------------------------------------------------------------------- */
+.own-hand { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+.own-side { padding: var(--s-6) var(--s-4) var(--s-3); }
+.own-side > * { position: relative; z-index: 3; }
+.own-side--yours { --lamp-level: .3; }
+.own-side__tag { color: var(--c-silver-1); }
+.own-yours, .own-ours { margin-top: var(--s-4); border-top: 1px solid var(--c-line); }
+.own-yours { counter-reset: yours; }
+.own-yours > li {
+  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline;
+  padding: 13px 0; border-bottom: 1px solid var(--c-line); counter-increment: yours;
+  font-weight: 500; line-height: 1.35; color: var(--c-silver-1);
+}
+.own-yours > li::before {
+  content: counter(yours, decimal-leading-zero);
+  font: 400 var(--fs-xs)/1.7 var(--font-display); color: var(--c-silver-3);
+}
+.own-ours > div { display: grid; align-content: start; gap: 6px; padding: var(--s-4) 0; border-bottom: 1px solid var(--c-line); }
+.own-yours > li:last-child, .own-ours > div:last-child { border-bottom: 0; }
+.own-ours dt { font: 600 1.0625rem/var(--lh-snug) var(--font-text); color: var(--c-silver-1); }
+.own-ours dd { max-width: 34em; text-wrap: pretty; }
+@media (min-width: 600px) {
+  .own-side { padding: var(--s-7) var(--s-5) var(--s-4); }
+}
+@media (min-width: 900px) {
+  .own-hand { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--card-gap); }
+  .own-side { padding-inline: var(--s-6); }
+  /* Two columns of three, read across. The last row of each column has no line under it. */
+  .own-ours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
+  .own-ours > div:nth-last-child(-n + 2) { border-bottom: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Before it moves
+   The four checks are the shared steps, numbered by the system. They stand
+   in rows that always come out even: one column, two by two, four across.
+   Under them the release hangs from a brighter line with a lamp at its left
+   end, the way a section head is marked.
+   -------------------------------------------------------------------------- */
+@media (min-width: 600px) {
+  .own-gate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .own-gate { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.own-out {
+  position: relative; display: grid; gap: var(--s-2);
+  margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--c-line-strong);
+}
+.own-out::before { content: ""; position: absolute; left: 0; top: -1px; width: 64px; height: 14px; pointer-events: none; background: var(--lamp-mark); }
+
+/* --------------------------------------------------------------------------
+   4. Questions
+   One column of questions, each answer under its question, hung from
+   hairlines. From 1100px the heading stands at the left and stays in view
+   while the answers pass. Not sooner: the heading never breaks, so on a
+   narrower screen it would leave the answers a strip. The breakpoint is in
+   em (68.75em is 1100px at the usual text size) so that a browser set to
+   larger text keeps the one column.
+   -------------------------------------------------------------------------- */
+.own-split { display: grid; grid-template-columns: minmax(0, 1fr); }
+.own-faq { border-top: 1px solid var(--c-line); }
+.own-q { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); padding: var(--s-5) 0; border-bottom: 1px solid var(--c-line); }
+.own-q__title { font: 600 1.0625rem/1.35 var(--font-text); color: var(--c-silver-1); }
+.own-q__body { display: grid; justify-items: start; gap: var(--s-2); max-width: 34em; text-wrap: pretty; }
+@media (min-width: 68.75em) {
+  .own-split { grid-template-columns: minmax(max-content, 4fr) minmax(0, 7fr); column-gap: var(--s-8); align-items: start; }
+  .own-split__head { position: sticky; top: calc(var(--header-h) + var(--s-5)); }
+}
+
+/* --------------------------------------------------------------------------
+   5. The form's own pieces
+   The note under the money-owed question, the line under the finished text
+   that says whose number it is and what happens next, and the five reasons.
+   request.css stands every answer of a group in one row once the form is
+   560px wide, which suits three or four short answers. Five longer ones
+   stand three over two, so each label keeps to one line.
+   -------------------------------------------------------------------------- */
+.own-note { margin-top: var(--s-2); }
+.own-next { padding-top: var(--s-3); border-top: 1px solid var(--c-line); }
+/* The longest answer ("Make some money") needs nearly the whole plate on a 360px phone, and a pixel more in
+   Safari than in Chrome: this form's plates give their labels the room, so none breaks in two there. */
+[data-ow] .rq__opt > span { padding-inline: 4px; }
+@container (min-width: 560px) {
+  .own-why { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .own-why .rq__opt { grid-column: span 2; }
+  .own-why .rq__opt:nth-child(n + 4), .own-why .rq__opt:last-child:nth-child(odd) { grid-column: span 3; }
+}

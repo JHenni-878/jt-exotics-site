@@ -508,6 +508,21 @@
       }
       if (!skip(f.when)) out += ' Timing: ' + clean(f.when).toLowerCase() + '.';
       return out;
+    },
+    /* An owner who wants to lease a car out. fields: { name, car, miles, city, owe, buyout, why }; only what was
+     * filled in is said, and it always ends on the question the reply answers. */
+    owner: function (f) {
+      f = f || {};
+      var name = clean(f.name).replace(/[.!?\s]+$/, '');
+      var car = clean(f.car).replace(/[.!?\s]+$/, '').replace(/^(?:my|a|an|the)\s+/i, '');
+      /* "Where is the car?" is often answered "In Miami": the sentence has its own "in". */
+      var miles = ownerMiles(f.miles), city = clean(f.city).replace(/[.\s]+$/, '').replace(/^in\s+/i, '');
+      var out = 'Yo Jude! ' + (name ? 'My name is ' + name + '. ' : '') + 'I want to lease out my ' + (car || 'car') + '.';
+      if (miles && city) out += ' It has ' + miles + " miles and it's in " + city + '.';
+      else if (miles) out += ' It has ' + miles + ' miles.';
+      else if (city) out += " It's in " + city + '.';
+      ['owe', 'buyout', 'why'].forEach(function (k) { var say = ownerSay(k, f[k]); if (say) out += ' ' + say; });
+      return out + ' What numbers could it do?';
     }
   };
 
@@ -523,6 +538,33 @@
     v = clean(v).replace(/[.\s]+$/, '');
     var m = /^(.+?)\s*\+$/.exec(v) || /^(.+?)\s+or\s+more$/i.exec(v);
     return m ? { over: true, amount: m[1] } : { over: false, amount: v };
+  }
+
+  /* The owner form's tap-to-pick answers (the Lease Out Your Car page), in the order the form shows them. Each is the
+   * value of its radio button; OWNER_SAY is the sentence that answer adds to the text, and '' adds nothing. */
+  var OWNER = {
+    owe: ['No', 'Yes'],
+    buyout: ['Yes, lease to own', 'Lease only', 'Not sure yet'],
+    why: ['It sits too much', 'Put it to work', 'Make some money', 'Cover its costs', 'Something else']
+  };
+  var OWNER_SAY = {
+    owe: { 'No': "I don't owe anything on it.", 'Yes': 'I still owe on it.' },
+    buyout: { 'Yes, lease to own': "I'm open to a buyout.", 'Lease only': 'I want a lease only, no buyout.', 'Not sure yet': '' },
+    why: { 'It sits too much': "It doesn't get driven enough.", 'Put it to work': 'I want to put it to work.',
+      'Make some money': 'I want to make some money with it.', 'Cover its costs': 'I want it to cover its costs.', 'Something else': '' }
+  };
+  function ownerSay(group, v) {
+    v = clean(v);
+    return Object.prototype.hasOwnProperty.call(OWNER_SAY[group], v) ? OWNER_SAY[group][v] : '';
+  }
+  /* The miles as a person would type them: "12400" -> "12,400"; "about 12k" stays as written; a trailing "miles" goes,
+   * because the sentence says it. */
+  function ownerMiles(v) {
+    /* "12k miles now", "12,400 miles on it": nothing after the unit is kept, since the sentence says "miles" itself. */
+    var s = clean(v).replace(/[.!?\s]+$/, '').replace(/(\d\s*k?\+?)\s*(?:miles?|mi)\b.*$/i, '$1')
+      .replace(/\s*(?:miles?|mi)$/i, '').replace(/[.!?\s]+$/, '');
+    var digits = s.replace(/[,\s]/g, '');
+    return /^\d{1,7}$/.test(digits) ? Number(digits).toLocaleString('en-US') : s;
   }
 
   /* ------------------------------------------------------------ runtime state */
@@ -724,7 +766,7 @@
   if (hasDOM) win.addEventListener('storage', function (e) { if (e.key === GARAGE_KEY) garageListeners.slice().forEach(function (fn) { try { fn(garageRead()); } catch (err) {} }); });
 
   var api = {
-    config: config, TABS: TABS, SORTS: SORTS, BUDGETS: BUDGETS,
+    config: config, TABS: TABS, SORTS: SORTS, BUDGETS: BUDGETS, OWNER: OWNER,
     ready: ready,
     inventory: function () { return cars; },
     source: function () { return source; },

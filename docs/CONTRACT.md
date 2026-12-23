@@ -55,7 +55,7 @@ Read by the script: `--card-cols` on `.card-grid` (2 on phones, 4 from 768px). A
 ## 3. Page recipe
 
 1. Copy an existing shell (`how-it-works/index.html`). Keep the `<!-- jt:head -->`, `<!-- jt:meta -->`, `<!-- jt:header -->`, `<!-- jt:footer -->` blocks exactly; the build fills them. Never edit header or footer markup in a page.
-2. `<body data-page="home|inventory|car|how|request|notfound">`, then `<main id="main">` (the skip link targets it).
+2. `<body data-page="home|inventory|car|how|request|owners|notfound">`, then `<main id="main">` (the skip link targets it).
 3. One `<h1>` in the static HTML. Page CSS in `assets/css/<page>.css`, page script in `assets/js/<page>.js` with `defer` (a page with nothing to script, such as How It Works, has none). No inline `<script>`, `<style>` or `on*=`.
 4. Build the page from sections:
 
@@ -342,6 +342,8 @@ Hairline rows, label left, value right. Also used for the home page's three rows
 ```
 
 The request page's two budget groups are tap-to-pick radio rows (`<fieldset id="rq-down">` and `<fieldset id="rq-monthly">`, choices from `JT.BUDGETS`, page CSS `.rq__opt`). Nothing is picked at first; both are required and show the same inline error as the Name field. `.select` is still the shared select (the inventory sort uses it).
+
+The owner page (`/lease-out-your-car/`, `data-page="owners"`) is the same slip for the other side of a deal. It loads `request.css` before its own `owners.css` and uses the `.rq…` classes unchanged, so a change to `.rq…` is checked on both pages. Its script is its own (`owners.js`; hooks `data-ow…`, ids `ow-…`, `sessionStorage` key `jt.owner.v1`) and never touches the request form. Its three pick groups are `JT.OWNER` (`owe` is required and starts empty; `buyout` starts on "Not sure yet"; `why` is optional), its text is `JT.msg.owner`, and `tools/test.js` fails if the page offers an answer the text does not know. On that page every general text link outside the form, and the phone's text bar, opens with the owner's line (`JT.msg.owner({})`) instead of the buyer's. The page is linked from the footer and the home page's owner band only: it is not in the header or the phone menu.
 
 - States: hover, `:focus`, `aria-invalid="true"` (warm outline; show the `.field__error`), `:disabled`. All controls are 16px so iOS does not zoom.
 - `.input--sm` on an `.input` or `.select` makes it 44px tall for a toolbar.

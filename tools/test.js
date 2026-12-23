@@ -563,6 +563,49 @@ test('messages: request budgets read like a person wrote them', () => {
   eq(r('Not sure yet', 'not sure'), '');
   eq(r('20000', '3k'), 'Working with about 20000 down. Looking to stay around 3k a month.');
 });
+test('messages: owner form builds only from filled answers', () => {
+  eq(JT.msg.owner({}), 'Yo Jude! I want to lease out my car. What numbers could it do?');
+  eq(JT.msg.owner(null), JT.msg.owner({}));
+  eq(JT.msg.owner({ name: ' Sam. ', car: 'my 2022 Lamborghini Urus.' }), 'Yo Jude! My name is Sam. I want to lease out my 2022 Lamborghini Urus. What numbers could it do?');
+  eq(JT.msg.owner({ name: 'Sam', car: '2022 Urus', miles: '12400', city: 'Miami, FL.', owe: 'Yes', buyout: 'Yes, lease to own', why: 'It sits too much' }),
+    "Yo Jude! My name is Sam. I want to lease out my 2022 Urus. It has 12,400 miles and it's in Miami, FL. I still owe on it. I'm open to a buyout. It doesn't get driven enough. What numbers could it do?");
+  eq(JT.msg.owner({ car: 'G63', miles: 'about 12k miles', owe: 'No', buyout: 'Not sure yet', why: 'Something else' }),
+    "Yo Jude! I want to lease out my G63. It has about 12k miles. I don't owe anything on it. What numbers could it do?");
+  eq(JT.msg.owner({ car: 'G63', city: 'Dallas', buyout: 'Lease only', why: 'Cover its costs' }),
+    "Yo Jude! I want to lease out my G63. It's in Dallas. I want a lease only, no buyout. I want it to cover its costs. What numbers could it do?");
+  eq(JT.msg.owner({ car: 'X', miles: '8,900 mi.' }), 'Yo Jude! I want to lease out my X. It has 8,900 miles. What numbers could it do?');
+  eq(JT.msg.owner({ car: 'X', miles: ' 0 ' }), 'Yo Jude! I want to lease out my X. It has 0 miles. What numbers could it do?');
+  /* Loose answers: words after the unit, and a city given as "In …", do not double a word in the sentence. */
+  eq(JT.msg.owner({ car: 'X', miles: '12k miles now' }), 'Yo Jude! I want to lease out my X. It has 12k miles. What numbers could it do?');
+  eq(JT.msg.owner({ car: 'X', miles: '12,400 miles on it', city: 'In Miami' }), "Yo Jude! I want to lease out my X. It has 12,400 miles and it's in Miami. What numbers could it do?");
+  eq(JT.msg.owner({ car: 'X', miles: '12400mi', city: 'in miami, FL' }), "Yo Jude! I want to lease out my X. It has 12,400 miles and it's in miami, FL. What numbers could it do?");
+  eq(JT.msg.owner({ car: 'X', miles: '30k+ miles', city: 'Indianapolis, IN' }), "Yo Jude! I want to lease out my X. It has 30k+ miles and it's in Indianapolis, IN. What numbers could it do?");
+  eq(JT.msg.owner({ car: 'X', miles: 'about 12,400 miles' }), 'Yo Jude! I want to lease out my X. It has about 12,400 miles. What numbers could it do?');
+  /* An answer the form does not offer (an old tab, a value typed by hand) adds nothing. */
+  eq(JT.msg.owner({ car: 'X', owe: 'constructor', buyout: 'maybe', why: 'toString' }), 'Yo Jude! I want to lease out my X. What numbers could it do?');
+});
+test('messages: the owner page offers exactly the answers the text knows', () => {
+  const html = require('fs').readFileSync(path.join(__dirname, '..', 'lease-out-your-car', 'index.html'), 'utf8');
+  const onPage = name => { const out = []; html.replace(new RegExp('<input type="radio" name="' + name + '" value="([^"]*)"', 'g'), (m, v) => { out.push(v); return m; }); return out; };
+  Object.keys(JT.OWNER).forEach(k => eq(onPage(k), JT.OWNER[k], k));
+  /* The Miles field invites a rough answer ("Roughly is fine"), so it has to hold one: "about 12,400 miles" is 18 characters. */
+  const room = html.match(/id="ow-miles"[^>]*\smaxlength="(\d+)"/);
+  assert.ok(room && Number(room[1]) >= 24, 'the Miles field is too short for a rough answer');
+  /* Every answer adds its own sentence, but for the two that are there to add none. */
+  const base = JT.msg.owner({ car: 'X' });
+  eq(JT.OWNER.owe.filter(v => JT.msg.owner({ car: 'X', owe: v }) === base), []);
+  eq(JT.OWNER.buyout.filter(v => JT.msg.owner({ car: 'X', buyout: v }) === base), ['Not sure yet']);
+  eq(JT.OWNER.why.filter(v => JT.msg.owner({ car: 'X', why: v }) === base), ['Something else']);
+});
+test('messages: the owner text never uses a word the site must not, or a dollar amount', () => {
+  const { BANNED, MONEY } = require('./lib/rules');
+  JT.OWNER.owe.forEach(o => JT.OWNER.buyout.forEach(b => JT.OWNER.why.forEach(w => {
+    const t = JT.msg.owner({ name: 'A', car: 'B', miles: '1200', city: 'C', owe: o, buyout: b, why: w });
+    BANNED.forEach(re => assert.ok(!re.test(t), t));
+    assert.ok(!MONEY.test(t), t);
+    assert.ok(/^Yo Jude! /.test(t) && / What numbers could it do\?$/.test(t), t);
+  })));
+});
 
 /* -------------------------------------------------------------- misc */
 test('esc: neutralises markup from the sheet', () => {
