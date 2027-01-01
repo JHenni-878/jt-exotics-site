@@ -5,8 +5,11 @@
  "2019-rolls-royce-dawn-black-badge": "3a40e55310a7",
  "2020-lamborghini-urus": "cf2e14f928a7",
  "2020-mclaren-600lt": "fbe922278a1f",
+ "2020-rolls-royce-cullinan-black-on-tiffany-blue": "5dd0ed5fb5a1",
+ "2020-rolls-royce-cullinan-white-on-orange": "6dd59ad7a769",
  "2021-ram-trx-soflo-omega-rex": "17f0a07ac063",
  "2021-rolls-royce-cullinan": "027826477d7e",
+ "2022-chevrolet-corvette-c8-stingray-z51": "036672832828",
  "2022-lamborghini-urus-blue-on-red": "ee20d6ceb5e2",
  "2022-lamborghini-urus-mansory": "f117a9501be0",
  "2022-lamborghini-urus-mansory-green-interior": "a426a6a0bb1b",
@@ -23,5 +26,6 @@
  "2026-mansory-rolls-royce-phantom": "f36bfa49e9ef",
  "2026-porsche-911-carrera-gts-cabriolet": "f414f66303a4",
  "2027-bmw-x6-m60i": "4a186df47126",
- "default": "f2a49ad48591"
+ "default": "f2a49ad48591",
+ "mercedes-amg-gle-53-coupe": "beb4dc5a86cf"
 }
